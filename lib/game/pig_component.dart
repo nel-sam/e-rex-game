@@ -1,0 +1,194 @@
+import 'dart:math';
+import 'dart:ui';
+
+import 'package:flame/components.dart';
+
+import '../core/chart.dart';
+import '../core/round.dart';
+import 'flight_game.dart';
+import 'pig_painter.dart';
+
+/// ブイちゃん, seen from behind while flying and from the front after landing.
+class PigComponent extends Component with HasGameReference<FlightGame> {
+  PigComponent() : super(priority: 30);
+
+  static const _flyingScale = 220 / 300;
+  static const _arrivedScale = 0.3;
+  static const _happyScale = 0.6;
+  static const _oopsScale = 0.66;
+
+  /// On shorter screens the result sheet covers the space below the chart.
+  static const _oopsMinHeight = 760.0;
+  static const _maxTilt = 10 * pi / 180;
+
+  final _beat = WingBeat();
+  double _time = 0;
+  double _tilt = 0;
+
+  void flap() => _beat.start();
+
+  @override
+  void update(double dt) {
+    _time += dt;
+    _beat.update(dt);
+    final flight = game.round.flight;
+    final target = game.reducedMotion
+        ? 0.0
+        : flight.vx / flight.tuning.maxSteerSpeed * _maxTilt;
+    _tilt += (target - _tilt) * (1 - exp(-12 * dt));
+  }
+
+  @override
+  void render(Canvas canvas) {
+    final round = game.round;
+    switch (round.phase) {
+      case RoundPhase.ready || RoundPhase.flying:
+        _fly(canvas, round);
+      case RoundPhase.landing:
+        _land(canvas, round);
+      case RoundPhase.result:
+        _showResult(canvas, round);
+    }
+  }
+
+  void _fly(Canvas canvas, Round round) {
+    final floating = round.phase == RoundPhase.ready || round.flight.resting;
+    final bob = floating && !game.reducedMotion ? sin(_time * 3) * 5 : 0.0;
+    _paint(
+      canvas,
+      'baby_back.webp',
+      PigView.back,
+      at: Offset(round.flight.x, round.flight.y + bob),
+      scale: _flyingScale,
+      tilt: _tilt,
+    );
+    if (_beat.active) _airLines(canvas, round.flight.x, round.flight.y);
+  }
+
+  void _land(Canvas canvas, Round round) {
+    final t = round.landingProgress * round.landingProgress;
+    final from = round.flight;
+    final to = round.landingPoint!;
+    _paint(
+      canvas,
+      'baby_back.webp',
+      PigView.back,
+      at: Offset(lerpDouble(from.x, to.x, t)!, lerpDouble(from.y, to.y, t)!),
+      scale: lerpDouble(_flyingScale, _arrivedScale, t)!,
+      tilt: _tilt * (1 - t),
+    );
+  }
+
+  void _showResult(Canvas canvas, Round round) {
+    final bob = game.reducedMotion ? 0.0 : sin(_time * 3) * 3;
+    if (round.answer == Answer.best) {
+      final cut = game.content.chart[round.target];
+      final top = round.placement.toScreen(Pt(cut.labelAnchor.x, cut.top));
+      _paint(
+        canvas,
+        'baby_front_happy.webp',
+        PigView.front,
+        at: Offset(top.x, top.y + 6 - PigPainter.feet * _happyScale),
+        scale: _happyScale,
+        tilt: 0,
+        wingAngle: bob * 0.05,
+      );
+    } else if (game.layout.height >= _oopsMinHeight) {
+      _paint(
+        canvas,
+        'baby_front_oops.webp',
+        PigView.front,
+        at: Offset(198, game.layout.chartTop + 300 + bob),
+        scale: _oopsScale,
+        tilt: game.reducedMotion ? 0 : -_maxTilt,
+      );
+    }
+  }
+
+  void _paint(
+    Canvas canvas,
+    String image,
+    PigView view, {
+    required Offset at,
+    required double scale,
+    required double tilt,
+    double? wingAngle,
+  }) {
+    final images = game.content.images;
+    // Result artwork loads during the first flight; skip it if still missing.
+    if (!images.containsKey(image)) return;
+    final stretch = game.reducedMotion ? 0.0 : _beat.amount * 0.06;
+    canvas.save();
+    canvas.translate(at.dx, at.dy);
+    canvas.rotate(tilt);
+    canvas.scale(scale * (1 - stretch), scale * (1 + stretch));
+    canvas.translate(-PigPainter.origin.dx, -PigPainter.origin.dy);
+    PigPainter(
+      body: images.fromCache(image),
+      wing: images.fromCache('baby_wing.webp'),
+      view: view,
+    ).paint(canvas, wingAngle: wingAngle ?? _beat.angle);
+    canvas.restore();
+  }
+
+  /// The short white curves the mockups show under beating wings.
+  void _airLines(Canvas canvas, double x, double y) {
+    final paint = Paint()
+      ..color = const Color(0xFFFFFFFF).withValues(alpha: _beat.amount)
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round
+      ..strokeWidth = 5;
+    for (final side in const [-1.0, 1.0]) {
+      canvas.drawPath(
+        Path()
+          ..moveTo(x + side * 82, y + 62)
+          ..quadraticBezierTo(x + side * 72, y + 80, x + side * 53, y + 83)
+          ..moveTo(x + side * 63, y + 58)
+          ..quadraticBezierTo(x + side * 56, y + 69, x + side * 43, y + 72),
+        paint,
+      );
+    }
+  }
+}
+
+/// The dotted line showing where the pig came from.
+class TrailComponent extends Component with HasGameReference<FlightGame> {
+  TrailComponent() : super(priority: 25);
+
+  static const _interval = 0.13;
+  static const _driftSpeed = 130.0;
+
+  final _dots = <Offset>[];
+  final _paint = Paint()..color = const Color(0xFFFFFFFF);
+  double _sinceLast = 0;
+
+  void clear() => _dots.clear();
+
+  @override
+  void update(double dt) {
+    final round = game.round;
+    if (round.phase != RoundPhase.flying) {
+      if (round.phase == RoundPhase.result) _dots.clear();
+      return;
+    }
+    for (var i = 0; i < _dots.length; i++) {
+      _dots[i] = _dots[i].translate(0, _driftSpeed * dt);
+    }
+    _dots.removeWhere((dot) => dot.dy > game.layout.height);
+    _sinceLast += dt;
+    if (_sinceLast >= _interval) {
+      _sinceLast = 0;
+      _dots.add(Offset(round.flight.x, round.flight.y + 84));
+    }
+  }
+
+  @override
+  void render(Canvas canvas) {
+    for (final dot in _dots) {
+      canvas.drawOval(
+        Rect.fromCenter(center: dot, width: 8, height: 7),
+        _paint,
+      );
+    }
+  }
+}

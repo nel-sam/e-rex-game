@@ -1,0 +1,26 @@
+#!/bin/bash
+# Convert the supplied 3x PNG artwork to lossless WebP for the app.
+# Needs cwebp (brew install webp). Outputs are committed, so CI does not run this.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+src=handoff/assets
+
+convert() { # source png, output name, extra cwebp options
+  cwebp -quiet -lossless -z 9 -m 6 -metadata none "${@:3}" "$1" -o "$2"
+}
+
+out=assets/images
+convert $src/png/chart/cloud_base.png $out/cloud_base.webp
+convert $src/png/chart/cloud_face.png $out/cloud_face.webp
+convert $src/png/scenery/cloud_bank_1.png $out/cloud_bank_1.webp
+convert $src/png/scenery/cloud_bank_2.png $out/cloud_bank_2.webp
+convert $src/png/scenery/cloud_puff_1.png $out/cloud_puff_1.webp
+convert $src/png/scenery/cloud_puff_2.png $out/cloud_puff_2.webp
+convert $src/png/ui/reticle.png $out/reticle.webp
+convert $src/png/ui/tap_hand.png $out/tap_hand.webp
+convert $src/png/characters/baby/back.png $out/baby_back.webp
+convert $src/png/characters/baby/wing.png $out/baby_wing.webp
+convert $src/png/characters/baby/front_happy.png $out/baby_front_happy.webp
+convert $src/png/characters/baby/front_oops.png $out/baby_front_oops.webp
+convert $src/brand/erex_mark.png $out/erex_mark.webp -resize 204 0
+convert $src/brand/erex_logo.png web/loading/erex_logo.webp -resize 510 0

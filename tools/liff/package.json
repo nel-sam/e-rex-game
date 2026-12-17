@@ -1,0 +1,17 @@
+{
+  "name": "buibui-liff-bridge",
+  "private": true,
+  "description": "Very thin LIFF bridge for the web build. See src/liff_bridge.ts.",
+  "type": "module",
+  "scripts": {
+    "check": "tsc --noEmit",
+    "build": "esbuild src/liff_bridge.ts --bundle --minify --format=esm --target=es2020,safari14 --outfile=../../web/liff_bridge.js"
+  },
+  "dependencies": {
+    "@line/liff": "2.32.1"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "typescript": "7.0.2"
+  }
+}

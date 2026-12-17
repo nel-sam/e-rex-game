@@ -1,0 +1,44 @@
+name: tonde_buibui
+description: "A small game for learning the Japanese cuts of pork."
+publish_to: none
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.14.3
+  flutter: ">=3.50.3"
+
+dependencies:
+  flame: 1.38.2
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  flutter_web_plugins:
+    sdk: flutter
+  # Version is pinned by flutter_localizations.
+  intl: any
+
+dev_dependencies:
+  flutter_lints: ^6.0.0
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  generate: true
+  assets:
+    - assets/data/
+    - assets/images/
+  # Subsets written by tools/subset_fonts.py. Re-run it when any text changes.
+  fonts:
+    - family: MochiyPopOne
+      fonts:
+        - asset: assets/fonts/MochiyPopOne-Regular.ttf
+    - family: ZenMaruGothic
+      fonts:
+        - asset: assets/fonts/ZenMaruGothic-Bold.ttf
+          weight: 700
+    # Flutter web downloads Roboto from Google at startup unless a family with
+    # that name exists. This alias prevents the extra request.
+    - family: Roboto
+      fonts:
+        - asset: assets/fonts/ZenMaruGothic-Bold.ttf

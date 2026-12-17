@@ -1,0 +1,2 @@
+# Build-time only: font subsetting.
+fonttools==4.69.1

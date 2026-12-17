@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <base href="$FLUTTER_BASE_HREF">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="ぶた肉の部位をおぼえるゲーム">
+  <meta name="theme-color" content="#F5EDEA">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="とんで！ブイブイ">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="icon" type="image/png" href="icons/favicon.png">
+  <link rel="manifest" href="manifest.json">
+  <link rel="preload" href="loading/erex_logo.webp" as="image" type="image/webp">
+  <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+  <title>とんで！ブイブイ</title>
+  <style>
+    html, body { margin: 0; height: 100%; background: #F5EDEA; overflow: hidden; }
+    /* Shown at once, before Flutter starts. Removed on Flutter's first frame. */
+    #loading {
+      position: fixed; inset: 0; z-index: 1; background: #F5EDEA;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+    }
+    #loading img { width: 65vw; max-width: 254px; height: auto; }
+    #loading .dots { display: flex; gap: 12px; margin-top: 40px; }
+    #loading .dots i {
+      width: 10px; height: 10px; border-radius: 50%; background: #61BD38;
+      animation: hop 1s infinite ease-in-out;
+    }
+    #loading .dots i:nth-child(2) { animation-delay: .15s; }
+    #loading .dots i:nth-child(3) { animation-delay: .3s; }
+    @keyframes hop { 0%, 60%, 100% { transform: none; } 30% { transform: translateY(-10px); } }
+    @media (prefers-reduced-motion: reduce) { #loading .dots i { animation: none; } }
+  </style>
+</head>
+<body>
+  <div id="loading" role="status" aria-label="よみこみ中">
+    <img src="loading/erex_logo.webp" width="510" height="360" alt="E-REX">
+    <div class="dots" aria-hidden="true"><i></i><i></i><i></i></div>
+  </div>
+  <script>
+    addEventListener('flutter-first-frame', function () {
+      performance.mark('game-ready');
+      document.getElementById('loading').remove();
+    }, { once: true });
+  </script>
+  <script src="flutter_bootstrap.js" async></script>
+</body>
+</html>

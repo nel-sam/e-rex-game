@@ -1,0 +1,16 @@
+{
+    "name": "とんで！ブイブイ",
+    "short_name": "ブイブイ",
+    "description": "ぶた肉の部位をおぼえるゲーム",
+    "lang": "ja",
+    "start_url": ".",
+    "display": "standalone",
+    "background_color": "#F5EDEA",
+    "theme_color": "#F5EDEA",
+    "orientation": "portrait-primary",
+    "icons": [
+        { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+        { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+        { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    ]
+}

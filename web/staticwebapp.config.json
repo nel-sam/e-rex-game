@@ -1,0 +1,22 @@
+{
+  "routes": [
+    { "route": "/flutter_bootstrap.js", "headers": { "cache-control": "no-cache" } },
+    { "route": "/flutter_service_worker.js", "headers": { "cache-control": "no-cache" } },
+    { "route": "/flutter.js", "headers": { "cache-control": "no-cache" } },
+    { "route": "/liff_bridge.js", "headers": { "cache-control": "no-cache" } },
+    { "route": "/assets/*", "headers": { "cache-control": "public, max-age=31536000, immutable" } },
+    { "route": "/*.{js,mjs,wasm}", "headers": { "cache-control": "public, max-age=31536000, immutable" } }
+  ],
+  "globalHeaders": {
+    "cache-control": "no-cache",
+    "x-content-type-options": "nosniff",
+    "referrer-policy": "strict-origin-when-cross-origin"
+  },
+  "mimeTypes": {
+    ".json": "application/json",
+    ".mjs": "text/javascript",
+    ".ttf": "font/ttf",
+    ".wasm": "application/wasm",
+    ".webp": "image/webp"
+  }
+}

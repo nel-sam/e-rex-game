@@ -1,0 +1,133 @@
+{
+  "@@locale": "ja",
+  "appTitle": "とんで！ブイブイ",
+  "tagline": "ぶた肉の部位をおぼえるゲーム",
+  "start": "はじめる",
+  "closet": "きせかえ",
+  "guide": "ずかん",
+  "howToTitle": "あそびかた",
+  "howTo1Title": "タップで はばたく",
+  "howTo1Body": "画面をタップすると、ふわっと上へ。",
+  "howTo2Title": "左右に うごかす",
+  "howTo2Body": "指を左右にすべらせて、むきを変えよう。",
+  "howTo3Title": "部位に とびこむ",
+  "howTo3Body": "上の札に書かれた部位をめざそう。",
+  "whereIsCut": "この部位はどこ？",
+  "whichCut": "どの部位かな？",
+  "tapToFlap": "タップではばたく",
+  "correct": "せいかい！",
+  "best": "ベスト！",
+  "alsoCorrectTitle": "それもあり！",
+  "addedToGuide": "ずかんに登録したよ",
+  "recommended": "おすすめ",
+  "bestIs": "ベストは「{cut}」",
+  "@bestIs": {
+    "placeholders": {
+      "cut": {
+        "type": "String"
+      }
+    }
+  },
+  "alsoTasty": "この部位でも、おいしい",
+  "nextCut": "つぎの部位へ",
+  "nextQuestion": "つぎの問題へ",
+  "seeProduct": "E-REXの{cut}を見る",
+  "@seeProduct": {
+    "placeholders": {
+      "cut": {
+        "type": "String"
+      }
+    }
+  },
+  "close": "おしい！",
+  "thatWas": "そこは「{cut}」だよ",
+  "@thatWas": {
+    "placeholders": {
+      "cut": {
+        "type": "String"
+      }
+    }
+  },
+  "remaining": "のこり",
+  "flyAgain": "もう一度とぶ",
+  "missedChart": "雲のはしっこ！もう一度",
+  "stages": "ステージ",
+  "stageNumber": "ステージ{n}",
+  "@stageNumber": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "stage1Sky": "あさ",
+  "stage2Sky": "夕やけ",
+  "stage3Sky": "よぞら",
+  "stage4Sky": "うちゅう",
+  "stage1Goal": "名前をみて さがす",
+  "stage2Goal": "図の名前が きえる",
+  "stage3Goal": "とくちょうで 考える",
+  "stage4Goal": "料理から 考える",
+  "youAreHere": "いまここ",
+  "wind": "風",
+  "birds": "鳥",
+  "windAndBirds": "風と鳥",
+  "windHint": "風と はんたいに うごこう",
+  "birdHint": "鳥がきたら、よけよう",
+  "bump": "ごっつん！",
+  "bumpHint": "少し落ちただけ。もう一度はばたこう",
+  "levelUp": "レベルアップ！",
+  "level": "Lv.{n}",
+  "@level": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "newWings": "あたらしい羽をゲット",
+  "later": "あとで",
+  "wearAndFly": "つけてとぶ",
+  "owned": "もってるよ",
+  "wearing": "つけてるよ",
+  "unlockAt": "Lv.{n}でゲット",
+  "@unlockAt": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "toNextLevel": "あと{n}つ正解で Lv.{level}",
+  "@toNextLevel": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "level": {
+        "type": "int"
+      }
+    }
+  },
+  "guideTitle": "部位ずかん",
+  "notFound": "まだ見つけていない",
+  "collectAll": "ぜんぶ集めて、部位マスターになろう",
+  "master": "部位マスター！",
+  "masterLine": "おぼえた部位を、\n食卓で。",
+  "seeProducts": "E-REXの商品を見る",
+  "playAgain": "もう一度あそぶ",
+  "paused": "ひとやすみ",
+  "resume": "つづける",
+  "quitStage": "ステージをやめる",
+  "stageFailed": "もうひといき！",
+  "retryStage": "もう一度ちょうせん",
+  "stageClear": "ステージクリア！",
+  "settings": "せってい",
+  "sound": "おと",
+  "language": "ことば",
+  "credits": "クレジット",
+  "back": "もどる",
+  "shareResult": "LINEでシェア",
+  "share": "シェア",
+  "loading": "よみこみ中…"
+}

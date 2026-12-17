@@ -1,0 +1,78 @@
+name: Web
+
+# Pull requests: test and build.
+# Push to main: also deploy to "development".
+# Manual run: deploy to the chosen environment.
+#
+# Each GitHub environment (development, review, production) holds:
+#   secret    AZURE_STATIC_WEB_APPS_API_TOKEN  deployment token from Azure
+#   variable  LIFF_ID                          LIFF ID, or empty for no LINE features
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Where to deploy
+        type: choice
+        options: [development, review, production]
+        default: development
+
+permissions:
+  contents: read
+
+concurrency:
+  group: web-${{ github.event_name }}-${{ inputs.environment || github.ref }}
+
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    environment: ${{ github.event_name != 'pull_request' && (inputs.environment || 'development') || '' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+
+      - name: Install Flutter
+        run: |
+          git clone --quiet --depth 1 --branch "$(cat .flutter-version)" https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+
+      - name: Install font tools
+        run: pip install -r tools/requirements.txt
+
+      - run: flutter pub get --enforce-lockfile
+      - run: flutter analyze
+      - run: flutter test
+
+      - name: Build
+        env:
+          LIFF_ID: ${{ vars.LIFF_ID }}
+        run: tools/build_web.sh
+
+      - name: Check for a deployment token
+        id: token
+        if: github.event_name != 'pull_request'
+        env:
+          TOKEN: ${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN }}
+        run: |
+          if [ -n "$TOKEN" ]; then
+            echo "found=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::AZURE_STATIC_WEB_APPS_API_TOKEN is not set, so nothing was deployed."
+          fi
+
+      - name: Deploy to Azure Static Web Apps
+        if: steps.token.outputs.found == 'true'
+        uses: Azure/static-web-apps-deploy@1a947af9992250f3bc2e68ad0754c0b0c11566c9 # v1
+        with:
+          azure_static_web_apps_api_token: ${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN }}
+          action: upload
+          app_location: build/web
+          skip_app_build: true
+          skip_api_build: true

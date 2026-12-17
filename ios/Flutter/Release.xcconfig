@@ -1,0 +1,2 @@
+#include "../../config/app_id.xcconfig"
+#include "Generated.xcconfig"
