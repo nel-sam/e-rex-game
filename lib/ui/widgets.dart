@@ -4,6 +4,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
+import '../l10n/app_localizations.dart';
 import 'style.dart';
 
 /// Shared press, keyboard and screen reader behaviour for all buttons.
@@ -328,7 +329,6 @@ class Lives extends StatelessWidget {
     required this.total,
     required this.full,
     required this.empty,
-    required this.label,
     this.direction = Axis.horizontal,
     this.gap = 10,
   });
@@ -338,14 +338,12 @@ class Lives extends StatelessWidget {
   final ui.Image full;
   final ui.Image empty;
 
-  /// For screen readers, for example 「のこり」.
-  final String label;
   final Axis direction;
   final double gap;
 
   @override
   Widget build(BuildContext context) => Semantics(
-    label: '$label $left/$total',
+    label: AppLocalizations.of(context).a11yLivesLeft(left),
     excludeSemantics: true,
     child: Flex(
       direction: direction,

@@ -593,6 +593,94 @@ void main() {
     expect(player.heard.last, 'music off');
   });
 
+  for (final language in ['ja', 'en']) {
+    testWidgets('screen readers hear the a11y labels, in $language', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      final ja = language == 'ja';
+      await open(
+        tester,
+        const Size(390, 844),
+        // Level 5, 60% of the way to level 6. Stages 3 and 4 are locked.
+        progress: Progress(knowsHowTo: true, points: 46, clearedStages: {1}),
+        language: language,
+      );
+      await tester.runAsync(() async {
+        await content.loadCloset();
+        await content.loadStage(2);
+      });
+      Finder label(String text) =>
+          find.bySemanticsLabel(RegExp(RegExp.escape(text)));
+      // Past the fade-in, which hides a screen from screen readers.
+      Future<void> go(Finder finder) async {
+        await tapAndSettle(tester, finder);
+        await tester.pump(const Duration(milliseconds: 300));
+      }
+
+      await go(find.text(ja ? 'きせかえ' : 'Outfits'));
+      expect(
+        label(ja ? 'つぎのレベルまで60パーセント' : '60 percent to the next level'),
+        findsOneWidget,
+      );
+      // butterfly, origami and gold are locked.
+      expect(label(ja ? 'まだ つかえない' : 'Locked'), findsNWidgets(3));
+      await go(find.byType(BackButton));
+
+      await go(find.byType(PillButton).first);
+      expect(label(ja ? 'まだ つかえない' : 'Locked'), findsNWidgets(2));
+      await go(find.byKey(const ValueKey('stage2')));
+      await tester.pump();
+      expect(label(ja ? '一時停止' : 'Pause'), findsNothing, reason: 'ready');
+      expect(find.byType(PlayScreen), findsOneWidget);
+      await tester.tapAt(const Offset(195, 500));
+      await tester.pump();
+      await tester.pump();
+      expect(label(ja ? '一時停止' : 'Pause'), findsOneWidget);
+      expect(label(ja ? 'のこり3回' : '3 lives left'), findsOneWidget);
+      expect(
+        label(ja ? 'ぶたの形をした部位図の雲' : 'Pig-shaped cloud showing the cuts'),
+        findsOneWidget,
+      );
+      semantics.dispose();
+      await tester.pumpWidget(const SizedBox());
+    });
+  }
+
+  testWidgets('the bird warning is read out', (tester) async {
+    final semantics = tester.ensureSemantics();
+    await open(
+      tester,
+      const Size(390, 844),
+      progress: Progress(knowsHowTo: true, clearedStages: {1, 2}),
+    );
+    await tester.runAsync(() => content.loadStage(3));
+    await tapAndSettle(tester, find.byType(PillButton).first);
+    await tapAndSettle(tester, find.byKey(const ValueKey('stage3')));
+    await tester.pump();
+    // Birds come from the second question.
+    await landOn(tester);
+    await goOn(tester);
+    await tester.tapAt(const Offset(195, 500));
+    await tester.pump();
+    final flight = game(tester);
+    final warning = find.bySemanticsLabel('ちゅうい');
+    var heard = false;
+    for (var i = 0; i < 300 && !heard; i++) {
+      // Hold the pig still, high above the chart.
+      flight.round.flight
+        ..x = 195
+        ..y = 300
+        ..vx = 0
+        ..vy = 0;
+      await tester.pump(const Duration(milliseconds: 50));
+      heard = warning.evaluate().isNotEmpty;
+    }
+    expect(heard, isTrue);
+    semantics.dispose();
+    await tester.pumpWidget(const SizedBox());
+  });
+
   testWidgets('every button is at least 44 x 44 and named, at 360 x 640', (
     tester,
   ) async {

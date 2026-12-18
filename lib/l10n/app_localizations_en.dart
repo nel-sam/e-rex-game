@@ -261,9 +261,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get next => 'Next';
 
   @override
-  String get locked => 'Locked';
-
-  @override
   String foundCount(int found, int total) {
     return '$found/$total';
   }

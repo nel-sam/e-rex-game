@@ -150,7 +150,7 @@ class _StageCard extends StatelessWidget {
       (false, false) => null,
     };
     final status = locked
-        ? l10n.locked
+        ? l10n.a11yLocked
         : cleared
         ? l10n.stageClear
         : current

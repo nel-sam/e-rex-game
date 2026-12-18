@@ -170,7 +170,7 @@ class ClosetScreen extends StatelessWidget {
     final name = look.name.of(language);
     final image = '${look.id}_card.webp';
     return Pressable(
-      label: '$name、$status',
+      label: unlocked ? '$name、$status' : '$name、${l10n.a11yLocked}、$status',
       onPressed: unlocked && !wearing ? () => onWear(look) : null,
       builder: (pressed) => AnimatedScale(
         scale: pressed ? 0.95 : 1,
@@ -225,7 +225,10 @@ class _LevelBar extends StatelessWidget {
   final double progress;
 
   @override
-  Widget build(BuildContext context) => ExcludeSemantics(
+  Widget build(BuildContext context) => Semantics(
+    label: AppLocalizations.of(context)
+        .a11yLevelProgress((progress.clamp(0, 1) * 100).round()),
+    excludeSemantics: true,
     child: Padding(
       padding: const EdgeInsets.symmetric(horizontal: 45),
       child: Container(

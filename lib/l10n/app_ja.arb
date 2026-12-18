@@ -134,10 +134,6 @@
   "@next": {
     "description": "Button after the last answer of a stage, before stage clear or stage failed."
   },
-  "locked": "ロック中",
-  "@locked": {
-    "description": "Screen reader text for a stage that cannot be played yet."
-  },
   "foundCount": "{found}/{total}",
   "@foundCount": {
     "description": "Counter: cuts found in the guide, or the question number in a stage.",

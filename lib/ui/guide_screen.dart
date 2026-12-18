@@ -103,7 +103,9 @@ class GuideScreen extends StatelessWidget {
               ),
               SizedBox(
                 height: 313,
-                child: ExcludeSemantics(
+                child: Semantics(
+                  label: l10n.a11yChart,
+                  excludeSemantics: true,
                   child: CustomPaint(
                     painter: Illustration((canvas, size) {
                       _paintStars(canvas);

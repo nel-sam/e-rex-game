@@ -266,6 +266,7 @@ class _PlayScreenState extends State<PlayScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Focus(
       autofocus: true,
       onKeyEvent: _onKey,
@@ -284,7 +285,10 @@ class _PlayScreenState extends State<PlayScreen> {
             onPointerUp: (event) => _game.steering.up(event.pointer),
             onPointerCancel: (event) => _game.steering.up(event.pointer),
             // Flame's own focus would swallow every key press.
-            child: GameWidget(game: _game, autofocus: false),
+            child: Semantics(
+              label: l10n.a11yChart,
+              child: GameWidget(game: _game, autofocus: false),
+            ),
           ),
           ValueListenableBuilder(
             valueListenable: _game.phase,
@@ -294,6 +298,17 @@ class _PlayScreenState extends State<PlayScreen> {
                   ? _resultLayer(context)
                   : _flightLayer(context, phase),
             ),
+          ),
+          // Read out when a bird's warning sign appears.
+          ValueListenableBuilder(
+            valueListenable: _game.birdWarning,
+            builder: (context, warning, _) => warning
+                ? Semantics(
+                    container: true,
+                    liveRegion: true,
+                    label: l10n.a11yWarning,
+                  )
+                : const SizedBox(),
           ),
           ValueListenableBuilder(
             valueListenable: _game.hint,
@@ -356,7 +371,7 @@ class _PlayScreenState extends State<PlayScreen> {
         Positioned(
           left: 18,
           top: 48 + shift,
-          child: PauseButton(label: l10n.paused, onPressed: _pause),
+          child: PauseButton(label: l10n.a11yPause, onPressed: _pause),
         ),
       Positioned(
         left: 0,
@@ -376,7 +391,6 @@ class _PlayScreenState extends State<PlayScreen> {
           total: _run.startingLives,
           full: images.fromCache('life_full.webp'),
           empty: images.fromCache('life_empty.webp'),
-          label: l10n.remaining,
           direction: Axis.vertical,
           gap: 5,
         ),

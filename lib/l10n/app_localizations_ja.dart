@@ -261,9 +261,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get next => 'つぎへ';
 
   @override
-  String get locked => 'ロック中';
-
-  @override
   String foundCount(int found, int total) {
     return '$found/$total';
   }

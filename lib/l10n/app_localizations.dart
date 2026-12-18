@@ -569,12 +569,6 @@ abstract class AppLocalizations {
   /// **'つぎへ'**
   String get next;
 
-  /// Screen reader text for a stage that cannot be played yet.
-  ///
-  /// In ja, this message translates to:
-  /// **'ロック中'**
-  String get locked;
-
   /// Counter: cuts found in the guide, or the question number in a stage.
   ///
   /// In ja, this message translates to:

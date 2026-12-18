@@ -221,7 +221,6 @@ class ResultSheet extends StatelessWidget {
             total: startingLives,
             full: content.images.fromCache('life_full.webp'),
             empty: content.images.fromCache('life_empty.webp'),
-            label: l10n.remaining,
           ),
         ],
       ),

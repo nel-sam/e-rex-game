@@ -61,6 +61,10 @@ class FlightGame extends FlameGame {
 
   /// The hint to show at the bottom of the screen, if any.
   final hint = ValueNotifier<Hint?>(null);
+
+  /// A warning sign is showing for a bird about to fly in, for screen
+  /// readers.
+  final birdWarning = ValueNotifier(false);
   double _hintLeft = 0;
   int _bumpsHinted = 0;
   final steering = Steering();
@@ -161,6 +165,9 @@ class FlightGame extends FlameGame {
   /// Shows each obstacle's hint the first time it appears, and the bump
   /// hint after every bump.
   void _updateHints(double dt) {
+    birdWarning.value =
+        round.phase == RoundPhase.flying &&
+        (round.birds?.birds.any((bird) => !bird.flying) ?? false);
     if (round.phase != RoundPhase.flying) return _hide();
     if (round.wind?.phase == WindPhase.warning && seenHints.add('wind')) {
       _show(Hint.wind, 4);
