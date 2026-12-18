@@ -79,7 +79,5 @@ In the LINE Developers Console, set the LIFF endpoint URL to the site root.
   leave-the-game card, the e-rex.jp button, the stage 4 dish names in
   `questions.json`, and the readings added for 日本語, 作りました,
   しょうが焼き and 角煮.
-- Opening e-rex.jp on iOS and Android needs a package such as `url_launcher`,
-  to be vetted and approved. Until then the link shows on the web only.
-- iOS was not built or run in phase 2. Android was built but not run.
+- iOS and Android were built (iOS unsigned) but not run in phase 2.
 - Final app ID, LIFF IDs and Azure details.

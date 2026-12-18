@@ -135,8 +135,8 @@ Choices made where the brief left room, with the reason for each.
 - **Every web page is asked for first**, because children may play: a card
   says the player is leaving the game and to look with a grown-up, with ひらく
   and やめる. The web build opens the page in a new tab (LINE's own browser
-  inside LINE). iOS and Android need a package such as `url_launcher` to open
-  pages; until one is vetted and approved, the link is hidden there.
+  inside LINE); the iOS and Android apps open the phone's browser through
+  `url_launcher`.
 - **Pictures of looks are put together from parts** (front, wing) with the
   happy face, as in mockups 18, 19 and 22. Locked looks in the outfit screen are
   `full_front` filled with one flat colour, as the brief says.
@@ -269,6 +269,10 @@ Choices made where the brief left room, with the reason for each.
 - `shared_preferences` 2.5.6 (flutter.dev): saving on the device. Vetted on
   2026-12-18: verified publisher, maintained since 2017, BSD-3-Clause. The one
   known advisory affected only `shared_preferences_android` 2.3.3.
+- `url_launcher` 6.3.3 (flutter.dev): opens e-rex.jp from the iOS and Android
+  apps. Vetted on 2026-12-19: verified publisher, maintained since 2017,
+  BSD-3-Clause, no known advisories for it or its platform packages. The web
+  build keeps its own `window.open`; the package adds 1 KB to the first visit.
 - `flame`: the game engine. `intl`, `flutter_localizations`,
   `flutter_web_plugins`: part of, or pinned by, the Flutter SDK.
 - `@line/liff`, `esbuild`, `typescript`: the LINE bridge only. Installed with
