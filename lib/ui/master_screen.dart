@@ -1,5 +1,7 @@
 import 'dart:math';
 
+import 'furigana_text.dart';
+
 import 'package:flutter/rendering.dart' show OverflowBoxFit;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -112,7 +114,7 @@ class MasterScreen extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Expanded(
-                            child: Text(
+                            child: FuriganaText(
                               l10n.masterLine,
                               style: headingStyle(21).copyWith(height: 1.55),
                             ),
@@ -172,7 +174,7 @@ class _TextLink extends StatelessWidget {
       alignment: Alignment.center,
       child: Opacity(
         opacity: pressed ? 0.6 : 1,
-        child: Text(
+        child: FuriganaText(
           text,
           style: headingStyle(17).copyWith(
             decoration: TextDecoration.underline,

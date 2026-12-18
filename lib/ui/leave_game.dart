@@ -1,3 +1,5 @@
+import 'furigana_text.dart';
+
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
@@ -117,18 +119,18 @@ class _Question extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Text(
+                    FuriganaText(
                       l10n.leaveTitle,
                       textAlign: TextAlign.center,
                       style: headingStyle(22),
                     ),
                     const SizedBox(height: 10),
-                    Text(
+                    FuriganaText(
                       l10n.leaveBody,
                       textAlign: TextAlign.center,
                       style: bodyStyle(16).copyWith(height: 1.5),
                     ),
-                    Text(
+                    FuriganaText(
                       url.host,
                       textAlign: TextAlign.center,
                       style: bodyStyle(16, color: Palette.greenText),

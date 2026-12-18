@@ -1,6 +1,8 @@
 import 'dart:math';
 import 'dart:ui' as ui;
 
+import 'furigana_text.dart';
+
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
@@ -119,7 +121,7 @@ class PillButton extends StatelessWidget {
             fit: BoxFit.scaleDown,
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 8),
-              child: Text(
+              child: FuriganaText(
                 label,
                 style: headingStyle(
                   fontSize,
@@ -298,7 +300,7 @@ class OutlinedHeading extends StatelessWidget {
         child: Stack(
           children: [
             ExcludeSemantics(
-              child: Text(
+              child: FuriganaText(
                 text,
                 maxLines: 1,
                 style: TextStyle(
@@ -313,7 +315,11 @@ class OutlinedHeading extends StatelessWidget {
                 ),
               ),
             ),
-            Text(text, maxLines: 1, style: headingStyle(size, color: color)),
+            FuriganaText(
+              text,
+              maxLines: 1,
+              style: headingStyle(size, color: color),
+            ),
           ],
         ),
       ),

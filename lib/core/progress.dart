@@ -13,6 +13,7 @@ class Progress {
     this.masterShown = false,
     this.language,
     this.muted = false,
+    this.furigana = true,
   }) : clearedStages = clearedStages ?? {},
        foundCuts = foundCuts ?? {},
        seenHints = seenHints ?? {};
@@ -44,6 +45,9 @@ class Progress {
         _ => null,
       },
       muted: json['muted'] == true,
+      // Added in phase 2 without a new version: older saves lack it, and get
+      // the default, on.
+      furigana: json['furigana'] != false,
     );
   }
 
@@ -76,6 +80,9 @@ class Progress {
   /// Sound is switched off in settings.
   bool muted;
 
+  /// Readings over kanji in Japanese, switched in settings. On by default.
+  bool furigana;
+
   Map<String, dynamic> toJson() => {
     'version': version,
     'knowsHowTo': knowsHowTo,
@@ -87,6 +94,7 @@ class Progress {
     'masterShown': masterShown,
     'language': ?language,
     'muted': muted,
+    'furigana': furigana,
   };
 
   /// Stage 1 is always open. Each later stage opens when the one before it

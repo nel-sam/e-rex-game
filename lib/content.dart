@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 
 import 'core/chart.dart';
 import 'core/cuts.dart';
+import 'core/furigana.dart';
 import 'core/looks.dart';
 import 'core/stage_run.dart';
 import 'core/tuning.dart';
@@ -17,6 +18,7 @@ class GameContent {
     required this.questions,
     required this.tuning,
     required this.levelUpText,
+    required this.readings,
     required this.images,
   });
 
@@ -138,6 +140,10 @@ class GameContent {
 
   /// What the level-up screen says about each look it unlocks, by look id.
   final Map<String, LevelUpText> levelUpText;
+
+  /// The supplied furigana for Japanese text: furigana_ja.json for the
+  /// language file, furigana_data_ja.json for the data files.
+  final Readings readings;
   final Images images;
 
   static Future<GameContent> load() async {
@@ -146,12 +152,14 @@ class GameContent {
             as Map<String, dynamic>;
 
     final images = Images();
-    final (chart, cuts, questions, tuning, levelUp, _) = await (
+    final (chart, cuts, questions, tuning, levelUp, ui, data, _) = await (
       json('chart_regions'),
       json('cuts'),
       json('questions'),
       json('tuning'),
       json('level_up_text'),
+      json('furigana_ja'),
+      json('furigana_data_ja'),
       images.loadAll(startupImages),
     ).wait;
     return GameContent(
@@ -166,8 +174,25 @@ class GameContent {
       ],
       tuning: Tuning.fromJson(tuning),
       levelUpText: LevelUpText.parse(levelUp),
+      readings: Readings([...annotatedStrings(ui), ...annotatedStrings(data)]),
       images: images,
     );
+  }
+
+  /// Every string in a furigana file, leaving out notes such as _notation.
+  static Iterable<String> annotatedStrings(Object? json) sync* {
+    switch (json) {
+      case String text:
+        yield text;
+      case List<dynamic> list:
+        for (final item in list) {
+          yield* annotatedStrings(item);
+        }
+      case Map<String, dynamic> map:
+        for (final MapEntry(:key, :value) in map.entries) {
+          if (!key.startsWith('_')) yield* annotatedStrings(value);
+        }
+    }
   }
 
   /// What a stage asks for: every cut by name in stages 1 and 2, and the

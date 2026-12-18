@@ -1,11 +1,15 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+
 import 'package:tonde_buibui/core/chart.dart';
 import 'package:tonde_buibui/core/layout.dart';
 import 'package:tonde_buibui/core/tuning.dart';
 import 'package:tonde_buibui/platform/links.dart';
 import 'package:tonde_buibui/platform/sound.dart';
+import 'package:tonde_buibui/ui/furigana_text.dart';
 
 Map<String, dynamic> readJson(String path) =>
     jsonDecode(File(path).readAsStringSync()) as Map<String, dynamic>;
@@ -55,3 +59,16 @@ class RecordingLinks implements Links {
   @override
   void open(Uri url) => opened.add(url);
 }
+
+/// Like find.text, for text shown with or without furigana: finds each
+/// [FuriganaText] showing [text], and plain [Text] outside one.
+Finder findText(String text) => find.byElementPredicate(
+  (element) => switch (element.widget) {
+    FuriganaText(:final data) => data == text,
+    Text(:final data) =>
+      data == text &&
+          element.findAncestorWidgetOfExactType<FuriganaText>() == null,
+    _ => false,
+  },
+  description: 'text "$text"',
+);

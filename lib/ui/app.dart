@@ -11,6 +11,7 @@ import '../platform/sound.dart';
 import 'closet_screen.dart';
 import 'guide_screen.dart';
 import 'how_to_screen.dart';
+import 'furigana_text.dart';
 import 'leave_game.dart';
 import 'level_up_screen.dart';
 import 'master_screen.dart';
@@ -58,24 +59,29 @@ class BuiBuiApp extends StatelessWidget {
   }
 
   Widget _build(BuildContext context, Widget? _) {
+    final locale = localeFor(store.progress.language);
+    final furigana = locale.languageCode == 'ja' && store.progress.furigana;
     return WidgetsApp(
       color: Palette.green,
       debugShowCheckedModeBanner: false,
       onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
-      locale: localeFor(store.progress.language),
+      locale: locale,
       localizationsDelegates: const [AppLocalizations.delegate],
       supportedLocales: AppLocalizations.supportedLocales,
       textStyle: bodyStyle(16),
       builder: (context, _) => PortraitFrame(
-        builder: (context, height, insets) => LeaveGame(
-          links: links ?? _platformLinks,
-          child: _Screens(
-            content: content,
-            line: line,
-            store: store,
-            sound: sound,
-            height: height,
-            insets: insets,
+        builder: (context, height, insets) => Furigana(
+          readings: furigana ? content.readings : null,
+          child: LeaveGame(
+            links: links ?? _platformLinks,
+            child: _Screens(
+              content: content,
+              line: line,
+              store: store,
+              sound: sound,
+              height: height,
+              insets: insets,
+            ),
           ),
         ),
       ),

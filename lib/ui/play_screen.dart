@@ -1,3 +1,5 @@
+import 'furigana_text.dart';
+
 import 'package:flame/game.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -377,7 +379,7 @@ class _PlayScreenState extends State<PlayScreen> {
         left: 0,
         width: 86,
         top: 106 + shift,
-        child: Text(
+        child: FuriganaText(
           l10n.foundCount(_run.number, _run.total),
           textAlign: TextAlign.center,
           style: headingStyle(19, color: _dark ? Palette.white : Palette.ink),
@@ -412,7 +414,7 @@ class _PlayScreenState extends State<PlayScreen> {
               children: [
                 RawImage(image: images.fromCache('tap_hand.webp'), height: 56),
                 const SizedBox(width: 12),
-                Text(
+                FuriganaText(
                   l10n.tapToFlap,
                   style: headingStyle(
                     20,
@@ -495,7 +497,7 @@ class _PlayScreenState extends State<PlayScreen> {
               borderRadius: BorderRadius.circular(24),
               border: Border.all(color: Palette.ink, width: 4),
             ),
-            child: Text(
+            child: FuriganaText(
               switch (hint) {
                 Hint.wind => l10n.windHint,
                 Hint.birds => l10n.birdHint,
@@ -527,7 +529,7 @@ class _PlayScreenState extends State<PlayScreen> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(
+              FuriganaText(
                 l10n.paused,
                 textAlign: TextAlign.center,
                 style: headingStyle(28),

@@ -1,5 +1,7 @@
 import 'dart:math';
 
+import 'furigana_text.dart';
+
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
@@ -235,17 +237,17 @@ class _LookCard extends StatelessWidget {
       child: Column(
         children: [
           if (title != null)
-            Text(
+            FuriganaText(
               title,
               textAlign: TextAlign.center,
               style: bodyStyle(16, color: Palette.greenText),
             ),
           FittedBox(
             fit: BoxFit.scaleDown,
-            child: Text(name, style: headingStyle(29)),
+            child: FuriganaText(name, style: headingStyle(29)),
           ),
           const SizedBox(height: 4),
-          Text(
+          FuriganaText(
             body,
             textAlign: TextAlign.center,
             style: bodyStyle(16).copyWith(height: 1.4),

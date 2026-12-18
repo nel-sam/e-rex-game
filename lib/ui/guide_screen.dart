@@ -1,5 +1,7 @@
 import 'dart:math';
 
+import 'furigana_text.dart';
+
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
@@ -70,12 +72,12 @@ class GuideScreen extends StatelessWidget {
                   BackButton(label: l10n.back, onPressed: onBack),
                   const SizedBox(width: 15),
                   Expanded(
-                    child: Text(
+                    child: FuriganaText(
                       l10n.guideTitle,
                       style: headingStyle(30, color: Palette.white),
                     ),
                   ),
-                  Text(
+                  FuriganaText(
                     l10n.foundCount(found.length, cuts.length),
                     style: headingStyle(26, color: Palette.white),
                   ),
@@ -124,7 +126,7 @@ class GuideScreen extends StatelessWidget {
                   ),
                 )
               else
-                Text(
+                FuriganaText(
                   l10n.collectAll,
                   textAlign: TextAlign.center,
                   style: bodyStyle(16, color: Palette.white),
@@ -215,7 +217,7 @@ class _CutCard extends StatelessWidget {
                 children: [
                   FittedBox(
                     fit: BoxFit.scaleDown,
-                    child: Text(
+                    child: FuriganaText(
                       name,
                       style: headingStyle(
                         17,
@@ -225,7 +227,7 @@ class _CutCard extends StatelessWidget {
                   ),
                   FittedBox(
                     fit: BoxFit.scaleDown,
-                    child: Text(
+                    child: FuriganaText(
                       note,
                       style: bodyStyle(
                         13,

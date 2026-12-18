@@ -1,5 +1,7 @@
 import 'dart:math';
 
+import 'furigana_text.dart';
+
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
@@ -64,7 +66,9 @@ class StageSelectScreen extends StatelessWidget {
                   children: [
                     BackButton(label: l10n.back, onPressed: onBack),
                     const SizedBox(width: 15),
-                    Expanded(child: Text(l10n.stages, style: headingStyle(28))),
+                    Expanded(
+                      child: FuriganaText(l10n.stages, style: headingStyle(28)),
+                    ),
                     ExcludeSemantics(
                       child: RawImage(
                         image: content.images.fromCache('erex_mark.webp'),
@@ -191,7 +195,7 @@ class _StageCard extends StatelessWidget {
               children: [
                 Row(
                   children: [
-                    Text(
+                    FuriganaText(
                       '${l10n.stageNumber(stage)}　${sky[stage - 1]}',
                       style: bodyStyle(15, color: text).copyWith(height: 1.6),
                     ),
@@ -203,7 +207,7 @@ class _StageCard extends StatelessWidget {
                           color: Palette.yellow,
                           borderRadius: BorderRadius.circular(12),
                         ),
-                        child: Text(
+                        child: FuriganaText(
                           obstacle,
                           style: bodyStyle(14).copyWith(height: 1.6),
                         ),
@@ -217,7 +221,10 @@ class _StageCard extends StatelessWidget {
                   child: FittedBox(
                     fit: BoxFit.scaleDown,
                     alignment: Alignment.centerLeft,
-                    child: Text(goal, style: headingStyle(22, color: text)),
+                    child: FuriganaText(
+                      goal,
+                      style: headingStyle(22, color: text),
+                    ),
                   ),
                 ),
                 const Spacer(),
@@ -232,7 +239,7 @@ class _StageCard extends StatelessWidget {
                       color: Palette.white,
                       borderRadius: BorderRadius.circular(14),
                     ),
-                    child: Text(
+                    child: FuriganaText(
                       _example(language),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -259,7 +266,10 @@ class _StageCard extends StatelessWidget {
                       color: Palette.green,
                       borderRadius: BorderRadius.circular(19),
                     ),
-                    child: Text(l10n.youAreHere, style: headingStyle(15)),
+                    child: FuriganaText(
+                      l10n.youAreHere,
+                      style: headingStyle(15),
+                    ),
                   )
                 : const SizedBox(),
           ),

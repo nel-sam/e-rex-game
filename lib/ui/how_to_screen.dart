@@ -1,5 +1,7 @@
 import 'dart:math';
 
+import 'furigana_text.dart';
+
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
@@ -57,7 +59,7 @@ class HowToScreen extends StatelessWidget {
                 children: [
                   BackButton(label: l10n.back, onPressed: onBack),
                   const SizedBox(width: 15),
-                  Text(l10n.howToTitle, style: headingStyle(28)),
+                  FuriganaText(l10n.howToTitle, style: headingStyle(28)),
                 ],
               ),
               const SizedBox(height: 12),
@@ -200,7 +202,7 @@ class _Card extends StatelessWidget {
     Widget line(String text, TextStyle style) => FittedBox(
       fit: BoxFit.scaleDown,
       alignment: Alignment.centerLeft,
-      child: Text(text, maxLines: 1, style: style),
+      child: FuriganaText(text, maxLines: 1, style: style),
     );
     return Container(
       height: pictureHeight + 102,
@@ -228,7 +230,7 @@ class _Card extends StatelessWidget {
               children: [
                 SizedBox(
                   width: 34,
-                  child: Text(
+                  child: FuriganaText(
                     '$number',
                     style: headingStyle(22, color: Palette.greenText),
                   ),

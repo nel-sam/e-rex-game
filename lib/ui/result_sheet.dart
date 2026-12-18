@@ -1,3 +1,5 @@
+import 'furigana_text.dart';
+
 import 'package:flutter/widgets.dart';
 
 import '../content.dart';
@@ -69,7 +71,7 @@ class ResultSheet extends StatelessWidget {
             Answer.alsoCorrect => _alsoCorrect(l10n, language, english),
             Answer.wrong => _wrong(l10n, language, english),
             Answer.offChart => [
-              Text(l10n.missedChart, style: headingStyle(22)),
+              FuriganaText(l10n.missedChart, style: headingStyle(22)),
             ],
           },
           const SizedBox(height: 20),
@@ -104,19 +106,19 @@ class ResultSheet extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 if (newlyFound)
-                  Text(
+                  FuriganaText(
                     l10n.addedToGuide,
                     style: bodyStyle(16, color: Palette.greenText),
                   ),
                 if (dish != null)
-                  Text(
+                  FuriganaText(
                     l10n.perfectFor(dish.of(language)),
                     style: bodyStyle(15, color: Palette.greenText),
                   ),
                 FittedBox(
                   fit: BoxFit.scaleDown,
                   alignment: Alignment.centerLeft,
-                  child: Text(
+                  child: FuriganaText(
                     target.name.of(language),
                     style: headingStyle(40),
                   ),
@@ -130,16 +132,17 @@ class ResultSheet extends StatelessWidget {
             ),
         ],
       ),
-      if (english) Text(target.japaneseWithReading(), style: bodyStyle(15)),
+      if (english)
+        FuriganaText(target.japaneseWithReading(), style: bodyStyle(15)),
       const SizedBox(height: 8),
-      Text(target.description.of(language), style: bodyStyle(16.5)),
+      FuriganaText(target.description.of(language), style: bodyStyle(16.5)),
       const SizedBox(height: 10),
       if (others.isEmpty)
         _chips(l10n.recommended, [
           for (final dish in target.dishes) dish.of(language),
         ])
       else ...[
-        Text(l10n.alsoTasty, style: bodyStyle(15)),
+        FuriganaText(l10n.alsoTasty, style: bodyStyle(15)),
         const SizedBox(height: 6),
         _chips(null, [
           for (final id in others) content.cuts[id]!.name.of(language),
@@ -156,17 +159,21 @@ class ResultSheet extends StatelessWidget {
   ) {
     final others = stage == 4 ? ask.alsoCorrect : const <String>{};
     return [
-      Text(
+      FuriganaText(
         landed!.name.of(language),
         style: bodyStyle(16, color: Palette.greenText),
       ),
-      Text(l10n.bestIs(target.name.of(language)), style: headingStyle(26)),
-      if (english) Text(target.japaneseWithReading(), style: bodyStyle(15)),
+      FuriganaText(
+        l10n.bestIs(target.name.of(language)),
+        style: headingStyle(26),
+      ),
+      if (english)
+        FuriganaText(target.japaneseWithReading(), style: bodyStyle(15)),
       const SizedBox(height: 8),
-      Text(target.description.of(language), style: bodyStyle(16)),
+      FuriganaText(target.description.of(language), style: bodyStyle(16)),
       if (others.isNotEmpty) ...[
         const SizedBox(height: 10),
-        Text(l10n.alsoTasty, style: bodyStyle(15)),
+        FuriganaText(l10n.alsoTasty, style: bodyStyle(15)),
         const SizedBox(height: 6),
         _chips(null, [
           for (final id in others) content.cuts[id]!.name.of(language),
@@ -183,7 +190,7 @@ class ResultSheet extends StatelessWidget {
       if (label != null)
         Padding(
           padding: const EdgeInsets.only(right: 2),
-          child: Text(label, style: bodyStyle(15)),
+          child: FuriganaText(label, style: bodyStyle(15)),
         ),
       for (final chip in chips)
         Container(
@@ -192,7 +199,7 @@ class ResultSheet extends StatelessWidget {
             color: Palette.paleGreen,
             borderRadius: BorderRadius.circular(16),
           ),
-          child: Text(chip, style: bodyStyle(16)),
+          child: FuriganaText(chip, style: bodyStyle(16)),
         ),
     ],
   );
@@ -203,18 +210,21 @@ class ResultSheet extends StatelessWidget {
         l10n.cutIntro(target.name.of(language)) +
         target.description.of(language);
     return [
-      Text(l10n.thatWas(landed!.name.of(language)), style: headingStyle(24)),
+      FuriganaText(
+        l10n.thatWas(landed!.name.of(language)),
+        style: headingStyle(24),
+      ),
       const SizedBox(height: 8),
       if (english)
-        Text(
+        FuriganaText(
           target.japaneseWithReading(),
           style: bodyStyle(16, color: Palette.greenText),
         ),
-      Text(about, style: bodyStyle(16)),
+      FuriganaText(about, style: bodyStyle(16)),
       const SizedBox(height: 8),
       Row(
         children: [
-          Text(l10n.remaining, style: bodyStyle(15)),
+          FuriganaText(l10n.remaining, style: bodyStyle(15)),
           const SizedBox(width: 12),
           Lives(
             left: lives,

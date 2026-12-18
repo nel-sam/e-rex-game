@@ -13,6 +13,7 @@ import 'package:tonde_buibui/platform/progress_store.dart';
 import 'package:tonde_buibui/platform/sound.dart';
 import 'package:tonde_buibui/ui/app.dart';
 import 'package:tonde_buibui/ui/closet_screen.dart';
+import 'package:tonde_buibui/ui/furigana_text.dart';
 import 'package:tonde_buibui/ui/guide_screen.dart';
 import 'package:tonde_buibui/ui/how_to_screen.dart';
 import 'package:tonde_buibui/ui/level_up_screen.dart';
@@ -244,19 +245,19 @@ void main() {
     await startPlaying(tester);
     final asked = <String>{};
     for (var question = 1; question <= 8; question++) {
-      expect(find.text('$question/8'), findsOneWidget);
+      expect(findText('$question/8'), findsOneWidget);
       asked.add(game(tester).round.target);
       await landOn(tester);
       expect(game(tester).round.answer, Answer.best);
-      expect(find.text('ずかんに登録したよ'), findsOneWidget);
+      expect(findText('ずかんに登録したよ'), findsOneWidget);
       await tapAndSettle(tester, find.byType(PillButton));
       // 5 best answers reach level 2, which unlocks no wings.
       final levelUp = find.byType(LevelUpScreen);
       expect(levelUp, question == 5 ? findsOneWidget : findsNothing);
       if (question == 5) {
         expect(find.textContaining('Lv.2', findRichText: true), findsOneWidget);
-        expect(find.text('つけてとぶ'), findsNothing);
-        await tapAndSettle(tester, find.text('つぎへ'));
+        expect(findText('つけてとぶ'), findsNothing);
+        await tapAndSettle(tester, findText('つぎへ'));
         expect(levelUp, findsNothing);
       }
     }
@@ -275,7 +276,7 @@ void main() {
     await tapAndSettle(tester, find.byType(PillButton).first);
     expect(find.byType(StageSelectScreen), findsOneWidget);
     expect(find.byType(Badge), findsNWidgets(3), reason: '1 done, 3-4 locked');
-    expect(find.text('いまここ'), findsOneWidget, reason: 'stage 2 is next');
+    expect(findText('いまここ'), findsOneWidget, reason: 'stage 2 is next');
     await tester.pumpWidget(const SizedBox());
   });
 
@@ -297,7 +298,7 @@ void main() {
       final total = stage <= 2
           ? 8
           : content.questions.where((q) => q.stage == stage).length;
-      expect(find.text('1/$total'), findsOneWidget);
+      expect(findText('1/$total'), findsOneWidget);
       for (var question = 1; question <= total; question++) {
         await landOn(tester);
         expect(game(tester).round.answer, Answer.best);
@@ -308,7 +309,7 @@ void main() {
             .question
             ?.dish;
         if (stage == 4) {
-          expect(find.text('${dish!.ja}にぴったり'), findsOneWidget);
+          expect(findText('${dish!.ja}にぴったり'), findsOneWidget);
         }
         await goOn(tester);
       }
@@ -340,7 +341,7 @@ void main() {
     final other = game(tester).round.alsoCorrect.first;
     await landOn(tester, cut: other);
     expect(game(tester).round.answer, Answer.alsoCorrect);
-    expect(find.text('それもあり！'), findsWidgets);
+    expect(findText('それもあり！'), findsWidgets);
     expect(
       store.progress.points - points,
       content.tuning.rules.pointsAlsoCorrect,
@@ -376,11 +377,8 @@ void main() {
       expect(sheet.lives, lives);
       // Mockup 07: the right cut, then its description.
       final cut = content.cuts[target]!;
-      expect(
-        find.text('${cut.name.ja}は、${cut.description.ja}'),
-        findsOneWidget,
-      );
-      expect(find.text('2/8'), findsNothing, reason: 'counter hidden');
+      expect(findText('${cut.name.ja}は、${cut.description.ja}'), findsOneWidget);
+      expect(findText('2/8'), findsNothing, reason: 'counter hidden');
       await tapAndSettle(tester, find.byType(PillButton));
     }
     expect(find.byType(StageEndScreen), findsOneWidget);
@@ -394,7 +392,7 @@ void main() {
     // Trying again starts from the first question with all lives.
     await tapAndSettle(tester, find.byType(PillButton).first);
     expect(find.byType(PlayScreen), findsOneWidget);
-    expect(find.text('1/8'), findsOneWidget);
+    expect(findText('1/8'), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
   });
 
@@ -407,12 +405,12 @@ void main() {
       progress: Progress(foundCuts: {'rosu', 'bara'}),
     );
     await tester.runAsync(() => content.loadGuide());
-    await tapAndSettle(tester, find.text('ずかん'));
+    await tapAndSettle(tester, findText('ずかん'));
     expect(find.byType(GuideScreen), findsOneWidget);
-    expect(find.text('2/8'), findsOneWidget);
-    expect(find.text('ロース'), findsOneWidget);
-    expect(find.text('ばら'), findsOneWidget);
-    expect(find.text('？？？'), findsNWidgets(6));
+    expect(findText('2/8'), findsOneWidget);
+    expect(findText('ロース'), findsOneWidget);
+    expect(findText('ばら'), findsOneWidget);
+    expect(findText('？？？'), findsNWidgets(6));
     await tapAndSettle(tester, find.byType(BackButton));
     expect(find.byType(TitleScreen), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
@@ -438,14 +436,14 @@ void main() {
     expect(find.byType(LevelUpScreen), findsOneWidget);
     expect(find.textContaining('Lv.3', findRichText: true), findsOneWidget);
     // The message from level_up_text.json, not the outfit screen's text.
-    expect(find.text('もこもこ わた羽'), findsOneWidget);
-    expect(find.text('ゆっくり落ちるから、ねらいやすい。'), findsOneWidget);
-    await tapAndSettle(tester, find.text('つけてとぶ'));
+    expect(findText('もこもこ わた羽'), findsOneWidget);
+    expect(findText('ゆっくり落ちるから、ねらいやすい。'), findsOneWidget);
+    await tapAndSettle(tester, findText('つけてとぶ'));
     await tester.pump();
     expect(find.byType(LevelUpScreen), findsNothing);
     expect(store.progress.wearing, 'fluffy');
     expect(flight.look.id, 'fluffy');
-    expect(find.text('2/8'), findsOneWidget);
+    expect(findText('2/8'), findsOneWidget);
     // The next flight falls more slowly.
     expect(flight.round.flight.tuning.gravity, closeTo(gravity * 0.85, 1e-9));
     await tester.pumpWidget(const SizedBox());
@@ -457,21 +455,21 @@ void main() {
     // Level 5: baby, fluffy and pilot are unlocked. 6 points into the level.
     await open(tester, const Size(390, 844), progress: Progress(points: 46));
     await tester.runAsync(() => content.loadCloset());
-    await tapAndSettle(tester, find.text('きせかえ'));
+    await tapAndSettle(tester, findText('きせかえ'));
     await tester.pump();
     expect(find.byType(ClosetScreen), findsOneWidget);
-    expect(find.text('Lv.5'), findsOneWidget);
-    expect(find.text('あと2つ正解で Lv.6'), findsOneWidget);
-    expect(find.text('つけてるよ'), findsOneWidget);
-    expect(find.text('もってるよ'), findsNWidgets(2));
-    expect(find.text('Lv.8でゲット'), findsOneWidget);
-    expect(find.text('Lv.20でゲット'), findsOneWidget);
-    expect(find.text('ちび羽：さいしょの すがた'), findsOneWidget);
+    expect(findText('Lv.5'), findsOneWidget);
+    expect(findText('あと2つ正解で Lv.6'), findsOneWidget);
+    expect(findText('つけてるよ'), findsOneWidget);
+    expect(findText('もってるよ'), findsNWidgets(2));
+    expect(findText('Lv.8でゲット'), findsOneWidget);
+    expect(findText('Lv.20でゲット'), findsOneWidget);
+    expect(findText('ちび羽：さいしょの すがた'), findsOneWidget);
 
-    await tapAndSettle(tester, find.text('ひこうき羽'));
+    await tapAndSettle(tester, findText('ひこうき羽'));
     expect(store.progress.wearing, 'pilot');
-    expect(find.text('ひこうき羽：左右にすばやく曲がれる'), findsOneWidget);
-    await tapAndSettle(tester, find.text('ちょう羽'));
+    expect(findText('ひこうき羽：左右にすばやく曲がれる'), findsOneWidget);
+    await tapAndSettle(tester, findText('ちょう羽'));
     expect(store.progress.wearing, 'pilot', reason: 'still locked');
 
     await tapAndSettle(tester, find.byType(BackButton));
@@ -519,23 +517,23 @@ void main() {
 
     // The golden pig, unlocked by the stages and not by level.
     expect(find.byType(LevelUpScreen), findsOneWidget);
-    expect(find.text('きんのぶた'), findsOneWidget);
-    expect(find.text('部位マスターの あかしだよ。'), findsOneWidget);
-    await tapAndSettle(tester, find.text('つけてとぶ'));
+    expect(findText('きんのぶた'), findsOneWidget);
+    expect(findText('部位マスターの あかしだよ。'), findsOneWidget);
+    await tapAndSettle(tester, findText('つけてとぶ'));
     await tester.pump();
     expect(store.progress.wearing, 'gold');
 
     expect(find.byType(MasterScreen), findsOneWidget);
     expect(store.progress.masterShown, isTrue);
-    expect(find.text('E-REXの商品を見る'), findsNothing, reason: 'no products');
-    await tapAndSettle(tester, find.text('もう一度あそぶ'));
+    expect(findText('E-REXの商品を見る'), findsNothing, reason: 'no products');
+    await tapAndSettle(tester, findText('もう一度あそぶ'));
     expect(find.byType(StageSelectScreen), findsOneWidget);
 
     // The guide opens it again.
     await tapAndSettle(tester, find.byType(BackButton));
-    await tapAndSettle(tester, find.text('ずかん'));
-    expect(find.text('ぜんぶ集めて、部位マスターになろう'), findsNothing);
-    await tapAndSettle(tester, find.text('部位マスター！'));
+    await tapAndSettle(tester, findText('ずかん'));
+    expect(findText('ぜんぶ集めて、部位マスターになろう'), findsNothing);
+    await tapAndSettle(tester, findText('部位マスター！'));
     await tester.pump();
     expect(find.byType(MasterScreen), findsOneWidget);
     await tester.sendKeyEvent(LogicalKeyboardKey.escape);
@@ -550,21 +548,51 @@ void main() {
     await open(tester, const Size(390, 844));
     await tapAndSettle(tester, find.byType(SettingsButton));
     expect(find.byType(SettingsScreen), findsOneWidget);
-    await tapAndSettle(tester, find.text('English'));
+    await tapAndSettle(tester, findText('English'));
     expect(store.progress.language, 'en');
-    expect(find.text('Settings'), findsOneWidget, reason: 'now in English');
-    await tapAndSettle(tester, find.text('Off'));
+    expect(findText('Settings'), findsOneWidget, reason: 'now in English');
+    await tapAndSettle(tester, findText('Off'));
     expect(store.progress.muted, isTrue);
-    await tapAndSettle(tester, find.text('Credits'));
+    await tapAndSettle(tester, findText('Credits'));
     expect(find.textContaining('Mochiy Pop One'), findsOneWidget);
     await tapAndSettle(tester, find.byType(BackButton));
     await tapAndSettle(tester, find.byType(BackButton));
     expect(find.byType(TitleScreen), findsOneWidget);
-    expect(find.text('Outfits'), findsOneWidget);
+    expect(findText('Outfits'), findsOneWidget);
     await tapAndSettle(tester, find.byType(SettingsButton));
-    await tapAndSettle(tester, find.text('日本語'));
+    await tapAndSettle(tester, findText('日本語'));
     expect(store.progress.language, 'ja');
-    expect(find.text('せってい'), findsOneWidget);
+    expect(findText('せってい'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('the furigana switch shows only in Japanese, and is saved', (
+    tester,
+  ) async {
+    await open(tester, const Size(390, 844));
+    // On by default: the tagline's kanji have readings.
+    bool readingsShown() => find
+        .descendant(
+          of: find.byType(FuriganaText),
+          matching: find.byType(CustomPaint),
+        )
+        .evaluate()
+        .isNotEmpty;
+    expect(readingsShown(), isTrue);
+    await tapAndSettle(tester, find.byType(SettingsButton));
+    expect(findText('ふりがな'), findsOneWidget);
+    // The furigana card's オフ, the second one after the sound card's.
+    await tapAndSettle(tester, findText('オフ').last);
+    expect(store.progress.furigana, isFalse);
+    expect(store.progress.muted, isFalse, reason: 'sound untouched');
+    expect(readingsShown(), isFalse);
+    await tapAndSettle(tester, findText('オン').last);
+    expect(store.progress.furigana, isTrue);
+    expect(readingsShown(), isTrue);
+    // Not offered in English, and never shown there.
+    await tapAndSettle(tester, findText('English'));
+    expect(findText('Furigana'), findsNothing);
+    expect(readingsShown(), isFalse);
     await tester.pumpWidget(const SizedBox());
   });
 
@@ -575,11 +603,11 @@ void main() {
     await startPlaying(tester);
     final cut = content.cuts[game(tester).round.target]!;
     expect(game(tester).chartPainter.language, 'en');
-    expect(find.text(cut.name.en), findsOneWidget);
-    expect(find.text(cut.japaneseWithReading()), findsOneWidget);
+    expect(findText(cut.name.en), findsOneWidget);
+    expect(findText(cut.japaneseWithReading()), findsOneWidget);
     await landOn(tester);
-    expect(find.text(cut.name.en), findsOneWidget);
-    expect(find.text(cut.japaneseWithReading()), findsOneWidget);
+    expect(findText(cut.name.en), findsOneWidget);
+    expect(findText(cut.japaneseWithReading()), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
   });
 
@@ -625,7 +653,7 @@ void main() {
         await tester.pump(const Duration(milliseconds: 300));
       }
 
-      await go(find.text(ja ? 'きせかえ' : 'Outfits'));
+      await go(findText(ja ? 'きせかえ' : 'Outfits'));
       expect(
         label(ja ? 'つぎのレベルまで60パーセント' : '60 percent to the next level'),
         findsOneWidget,
@@ -721,16 +749,16 @@ void main() {
     await tapAndSettle(tester, find.byType(SettingsButton));
     check('settings');
     await tapAndSettle(tester, find.byType(BackButton));
-    await tapAndSettle(tester, find.text('きせかえ'));
+    await tapAndSettle(tester, findText('きせかえ'));
     check('outfits');
     await tapAndSettle(tester, find.byType(BackButton));
-    await tapAndSettle(tester, find.text('ずかん'));
+    await tapAndSettle(tester, findText('ずかん'));
     check('guide');
-    await tester.ensureVisible(find.text('部位マスター！'));
+    await tester.ensureVisible(findText('部位マスター！'));
     await tester.pump();
-    await tapAndSettle(tester, find.text('部位マスター！'));
+    await tapAndSettle(tester, findText('部位マスター！'));
     check('master');
-    await tapAndSettle(tester, find.text('もう一度あそぶ'));
+    await tapAndSettle(tester, findText('もう一度あそぶ'));
     check('stages');
     await tapAndSettle(tester, find.byKey(const ValueKey('stage1')));
     await tester.tapAt(const Offset(180, 400));
@@ -771,11 +799,11 @@ void main() {
         await content.loadMaster();
         await content.loadLook('gold');
       });
-      await tapAndSettle(tester, find.text('ずかん'));
-      await tester.ensureVisible(find.text('部位マスター！'));
-      await tapAndSettle(tester, find.text('部位マスター！'));
+      await tapAndSettle(tester, findText('ずかん'));
+      await tester.ensureVisible(findText('部位マスター！'));
+      await tapAndSettle(tester, findText('部位マスター！'));
       expect(find.byType(MasterScreen), findsOneWidget);
-      final link = find.text('E-REXのサイトへ');
+      final link = findText('E-REXのサイトへ');
       if (!canOpen) {
         expect(link, findsNothing);
         await tester.pumpWidget(const SizedBox());
@@ -783,22 +811,22 @@ void main() {
       }
       // Asks first. Cancelling opens nothing.
       await tapAndSettle(tester, link);
-      expect(find.text('ゲームの そとへ でるよ'), findsOneWidget);
-      expect(find.text('e-rex.jp'), findsOneWidget);
-      await tapAndSettle(tester, find.text('やめる'));
-      expect(find.text('ゲームの そとへ でるよ'), findsNothing);
+      expect(findText('ゲームの そとへ でるよ'), findsOneWidget);
+      expect(findText('e-rex.jp'), findsOneWidget);
+      await tapAndSettle(tester, findText('やめる'));
+      expect(findText('ゲームの そとへ でるよ'), findsNothing);
       expect(links.opened, isEmpty);
       // Escape cancels too.
       await tapAndSettle(tester, link);
       await tester.sendKeyEvent(LogicalKeyboardKey.escape);
       await tester.pump();
-      expect(find.text('ゲームの そとへ でるよ'), findsNothing);
+      expect(findText('ゲームの そとへ でるよ'), findsNothing);
       expect(find.byType(MasterScreen), findsOneWidget, reason: 'stays');
       expect(links.opened, isEmpty);
       await tapAndSettle(tester, link);
-      await tapAndSettle(tester, find.text('ひらく'));
+      await tapAndSettle(tester, findText('ひらく'));
       expect(links.opened, [Uri.parse('https://e-rex.jp/')]);
-      expect(find.text('ゲームの そとへ でるよ'), findsNothing);
+      expect(findText('ゲームの そとへ でるよ'), findsNothing);
       await tester.pumpWidget(const SizedBox());
     });
   }
@@ -865,9 +893,9 @@ void main() {
         await content.loadMaster();
         await content.loadLook('gold');
       });
-      await tapAndSettle(tester, find.text('ずかん'));
-      await tester.ensureVisible(find.text('部位マスター！'));
-      await tapAndSettle(tester, find.text('部位マスター！'));
+      await tapAndSettle(tester, findText('ずかん'));
+      await tester.ensureVisible(findText('部位マスター！'));
+      await tapAndSettle(tester, findText('部位マスター！'));
       expect(find.byType(MasterScreen), findsOneWidget);
       final confetti = find.byWidgetPredicate(
         (w) =>

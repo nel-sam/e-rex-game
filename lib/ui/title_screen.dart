@@ -1,5 +1,7 @@
 import 'dart:math';
 
+import 'furigana_text.dart';
+
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
@@ -189,7 +191,7 @@ class _TitleScreenState extends State<TitleScreen>
           left: 0,
           right: 0,
           top: 275 + notch,
-          child: Text(
+          child: FuriganaText(
             l10n.tagline,
             textAlign: TextAlign.center,
             style: bodyStyle(18).copyWith(height: 1.3),

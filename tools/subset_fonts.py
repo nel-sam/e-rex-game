@@ -50,7 +50,8 @@ def displayed_characters():
         code = re.sub(r"^\s*//.*$", "", path.read_text("utf-8"), flags=re.M)
         for match in re.finditer(r"'(?:[^'\\\n]|\\.)*'|\"(?:[^\"\\\n]|\\.)*\"", code):
             text.append(match.group())
-    return {c for c in "".join(text) if c.isprintable()}
+    # ｜ and 《》 only mark furigana readings in the text files; never shown.
+    return {c for c in "".join(text) if c.isprintable() and c not in "｜《》"}
 
 
 def add_composed(font):

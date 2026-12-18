@@ -1,5 +1,7 @@
 import 'dart:math';
 
+import 'furigana_text.dart';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -9,7 +11,7 @@ import '../l10n/app_localizations.dart';
 import 'style.dart';
 import 'widgets.dart';
 
-/// Settings: sound, language and credits. There is no mockup, so it follows
+/// Settings: sound, language, furigana and credits. There is no mockup, so it follows
 /// the outfit and guide screens.
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({
@@ -56,7 +58,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   BackButton(label: l10n.back, onPressed: _back),
                   const SizedBox(width: 15),
                   Expanded(
-                    child: Text(
+                    child: FuriganaText(
                       _credits ? l10n.credits : l10n.settings,
                       style: headingStyle(30),
                     ),
@@ -108,6 +110,18 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   change(() => progress.language = Progress.languages[i]),
             ),
           ),
+          // Readings are for Japanese text only.
+          if (language == 'ja') ...[
+            const SizedBox(height: 16),
+            _Card(
+              title: l10n.furiganaSetting,
+              child: _Choice(
+                options: [l10n.on, l10n.off],
+                selected: progress.furigana ? 0 : 1,
+                onSelected: (i) => change(() => progress.furigana = i == 0),
+              ),
+            ),
+          ],
           const SizedBox(height: 24),
           PillButton(
             label: l10n.credits,
@@ -142,12 +156,12 @@ class _Card extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(title, style: headingStyle(20)),
+          FuriganaText(title, style: headingStyle(20)),
           const SizedBox(height: 10),
           child,
           if (note != null) ...[
             const SizedBox(height: 6),
-            Text(note, style: bodyStyle(14, color: Palette.mutedInk)),
+            FuriganaText(note, style: bodyStyle(14, color: Palette.mutedInk)),
           ],
         ],
       ),
@@ -193,7 +207,7 @@ class _Choice extends StatelessWidget {
                 fit: BoxFit.scaleDown,
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 8),
-                  child: Text(options[i], style: headingStyle(18)),
+                  child: FuriganaText(options[i], style: headingStyle(18)),
                 ),
               ),
             ),
@@ -224,21 +238,21 @@ class _Credits extends StatelessWidget {
         builder: (context, snapshot) => ListView(
           padding: EdgeInsets.fromLTRB(20, 18, 20, bottom + 24),
           children: [
-            Text(l10n.creditsFonts, style: bodyStyle(15)),
+            FuriganaText(l10n.creditsFonts, style: bodyStyle(15)),
             const SizedBox(height: 8),
-            Text(l10n.creditsEngine, style: bodyStyle(15)),
+            FuriganaText(l10n.creditsEngine, style: bodyStyle(15)),
             const SizedBox(height: 20),
-            Text(l10n.licenses, style: headingStyle(20)),
+            FuriganaText(l10n.licenses, style: headingStyle(20)),
             for (final entry in snapshot.data ?? const <LicenseEntry>[]) ...[
               const SizedBox(height: 14),
-              Text(entry.packages.join(', '), style: headingStyle(15)),
+              FuriganaText(entry.packages.join(', '), style: headingStyle(15)),
               for (final paragraph in entry.paragraphs)
                 Padding(
                   padding: EdgeInsets.only(
                     top: 6,
                     left: paragraph.indent > 0 ? 12.0 * paragraph.indent : 0,
                   ),
-                  child: Text(
+                  child: FuriganaText(
                     paragraph.text,
                     style: bodyStyle(12).copyWith(height: 1.5),
                   ),

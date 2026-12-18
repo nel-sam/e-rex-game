@@ -1,5 +1,7 @@
 import 'dart:ui' as ui;
 
+import 'furigana_text.dart';
+
 import 'package:flutter/widgets.dart';
 
 import '../core/cuts.dart';
@@ -51,7 +53,7 @@ class QuestionSign extends StatelessWidget {
       children: [
         RawImage(image: mark, width: 34),
         const SizedBox(width: 9),
-        Text(
+        FuriganaText(
           big ? l10n.whichCut : l10n.whereIsCut,
           style: bodyStyle(15).copyWith(height: 1.3),
         ),
@@ -67,20 +69,20 @@ class QuestionSign extends StatelessWidget {
           heading,
           FittedBox(
             fit: BoxFit.scaleDown,
-            child: Text(
+            child: FuriganaText(
               cut.name.of(language),
               style: headingStyle(english ? 30 : 38),
             ),
           ),
           if (english)
-            Text(
+            FuriganaText(
               cut.japaneseWithReading(),
               style: bodyStyle(13).copyWith(height: 1.2),
             ),
         ],
       );
     } else {
-      final prompt = Text(
+      final prompt = FuriganaText(
         question.prompt.of(language),
         textAlign: TextAlign.center,
         style: headingStyle(english ? 20 : 24).copyWith(height: 1.3),

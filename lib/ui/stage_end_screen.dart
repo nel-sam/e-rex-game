@@ -1,5 +1,7 @@
 import 'dart:math';
 
+import 'furigana_text.dart';
+
 import 'package:flutter/rendering.dart' show OverflowBoxFit;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -127,11 +129,11 @@ class _StageEndScreenState extends State<StageEndScreen>
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Text(
+                      FuriganaText(
                         '${l10n.stageNumber(stage)}　$sky',
                         style: headingStyle(22),
                       ),
-                      Text(
+                      FuriganaText(
                         '${l10n.guideTitle}  ${l10n.foundCount(found, content.cuts.length)}',
                         style: bodyStyle(16, color: Palette.greenText),
                       ),

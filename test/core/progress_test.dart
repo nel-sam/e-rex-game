@@ -63,6 +63,7 @@ void main() {
       masterShown: true,
       language: 'en',
       muted: true,
+      furigana: false,
     );
     final text = jsonEncode(saved.toJson());
     expect(jsonDecode(text)['version'], Progress.version);
@@ -76,6 +77,34 @@ void main() {
     expect(loaded.masterShown, isTrue);
     expect(loaded.language, 'en');
     expect(loaded.muted, isTrue);
+    expect(loaded.furigana, isFalse);
+  });
+
+  test('keeps a phase 1 save as it was, with furigana on', () {
+    // Exactly as the phase 1 game (milestone 5) saved it.
+    const saved =
+        '{"version":1,"knowsHowTo":true,"clearedStages":[1,2,3,4],'
+        '"foundCuts":["bara","hire","kata","kata_rosu","momo","neck","rosu",'
+        '"soto_momo"],"points":212,"seenHints":["birds","wind"],'
+        '"wearing":"gold","masterShown":true,"language":"en","muted":true}';
+    final progress = Progress.fromJson(jsonDecode(saved));
+    expect(progress.knowsHowTo, isTrue);
+    expect(progress.clearedStages, {1, 2, 3, 4});
+    expect(progress.foundCuts, hasLength(8));
+    expect(progress.points, 212);
+    expect(progress.seenHints, {'birds', 'wind'});
+    expect(progress.wearing, 'gold');
+    expect(progress.masterShown, isTrue);
+    expect(progress.language, 'en');
+    expect(progress.muted, isTrue);
+    expect(progress.furigana, isTrue, reason: 'new setting, on by default');
+    // Saved again, it keeps everything and adds the setting.
+    final again = progress.toJson();
+    final before = jsonDecode(saved) as Map<String, dynamic>;
+    for (final key in before.keys) {
+      expect(again[key], before[key], reason: key);
+    }
+    expect(again['furigana'], isTrue);
   });
 
   test('upgrades a save from before outfits', () {

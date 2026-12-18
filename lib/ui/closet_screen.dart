@@ -1,5 +1,7 @@
 import 'dart:math';
 
+import 'furigana_text.dart';
+
 import 'package:flutter/rendering.dart' show OverflowBoxFit;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -61,8 +63,10 @@ class ClosetScreen extends StatelessWidget {
                 children: [
                   BackButton(label: l10n.back, onPressed: onBack),
                   const SizedBox(width: 15),
-                  Expanded(child: Text(l10n.closet, style: headingStyle(30))),
-                  Text(l10n.level(level), style: headingStyle(26)),
+                  Expanded(
+                    child: FuriganaText(l10n.closet, style: headingStyle(30)),
+                  ),
+                  FuriganaText(l10n.level(level), style: headingStyle(26)),
                 ],
               ),
             ),
@@ -76,7 +80,7 @@ class ClosetScreen extends StatelessWidget {
             SizedBox(
               height: short ? 34 : 44,
               child: Center(
-                child: Text(
+                child: FuriganaText(
                   toNext == null
                       ? l10n.level(level)
                       : l10n.toNextLevel(toNext, level + 1),
@@ -134,7 +138,7 @@ class ClosetScreen extends StatelessWidget {
                         ),
                       ],
                       SizedBox(height: short ? 8 : 18),
-                      Text(
+                      FuriganaText(
                         '${worn.name.of(language)}${language == 'en' ? ': ' : '：'}'
                         '${worn.perkText.of(language)}',
                         textAlign: TextAlign.center,
@@ -201,14 +205,17 @@ class ClosetScreen extends StatelessWidget {
               ),
               FittedBox(
                 fit: BoxFit.scaleDown,
-                child: Text(
+                child: FuriganaText(
                   name,
                   style: headingStyle(15).copyWith(height: 1.3),
                 ),
               ),
               FittedBox(
                 fit: BoxFit.scaleDown,
-                child: Text(status, style: bodyStyle(13).copyWith(height: 1.4)),
+                child: FuriganaText(
+                  status,
+                  style: bodyStyle(13).copyWith(height: 1.4),
+                ),
               ),
             ],
           ),
