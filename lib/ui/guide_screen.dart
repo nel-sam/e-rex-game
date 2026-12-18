@@ -65,6 +65,7 @@ class GuideScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final language = Localizations.localeOf(context).languageCode;
     final cuts = content.cuts.values.toList();
     final found = {
       for (final c in cuts)
@@ -106,7 +107,7 @@ class GuideScreen extends StatelessWidget {
                   child: CustomPaint(
                     painter: Illustration((canvas, size) {
                       _paintStars(canvas);
-                      _paintChart(canvas, found);
+                      _paintChart(canvas, found, language);
                     }),
                   ),
                 ),
@@ -160,11 +161,12 @@ class GuideScreen extends StatelessWidget {
     }
   }
 
-  void _paintChart(Canvas canvas, Set<String> found) {
+  void _paintChart(Canvas canvas, Set<String> found, String language) {
     ChartPainter(
       chart: content.chart,
       images: content.images,
       shadowColor: _shadow,
+      language: language,
     ).paint(
       canvas,
       ChartPlacement(
@@ -194,11 +196,11 @@ class _CutCard extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final language = Localizations.localeOf(context).languageCode;
     final english = language == 'en';
-    final name = found ? cut.name.ja : '？？？';
+    final name = found ? cut.name.of(language) : '？？？';
     final note = found ? cut.shortDescription.of(language) : l10n.notFound;
     return Semantics(
       label: found
-          ? '${cut.name.ja}${english ? ' ${cut.romaji}' : ''}, $note'
+          ? '$name${english ? ', ${cut.japaneseWithReading()}' : ''}, $note'
           : note,
       excludeSemantics: true,
       child: Container(

@@ -1,7 +1,7 @@
-import 'package:flutter/services.dart';
-
+import 'dart:math';
 import 'dart:ui' as ui;
 
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import 'style.dart';
@@ -13,9 +13,13 @@ class Pressable extends StatefulWidget {
     required this.label,
     required this.onPressed,
     required this.builder,
+    this.toggled,
   });
 
   final String label;
+
+  /// For a switch: whether it is on, for screen readers.
+  final bool? toggled;
 
   /// Null for a button that is not active yet.
   final VoidCallback? onPressed;
@@ -44,6 +48,7 @@ class _PressableState extends State<Pressable> {
     return Semantics(
       button: true,
       label: widget.label,
+      toggled: widget.toggled,
       excludeSemantics: true,
       onTap: widget.onPressed,
       child: MouseRegion(
@@ -161,6 +166,35 @@ class BackButton extends StatelessWidget {
       ..lineTo(17, 21)
       ..lineTo(24, 28),
   );
+}
+
+/// A gear, for settings.
+class SettingsButton extends StatelessWidget {
+  const SettingsButton({
+    super.key,
+    required this.label,
+    required this.onPressed,
+  });
+
+  final String label;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    // Eight square teeth around a ring, with a hole in the middle.
+    const teeth = 8, outer = 13.0, inner = 9.5;
+    final lines = Path();
+    for (var i = 0; i < teeth * 4; i++) {
+      final a = (i - 1.5) * pi / (teeth * 2);
+      final r = (i % 4 < 2) ? outer : inner;
+      final x = 21 + cos(a) * r, y = 21 + sin(a) * r;
+      i == 0 ? lines.moveTo(x, y) : lines.lineTo(x, y);
+    }
+    lines
+      ..close()
+      ..addOval(Rect.fromCircle(center: const Offset(21, 21), radius: 4));
+    return _RoundButton(label: label, onPressed: onPressed, lines: lines);
+  }
 }
 
 /// A white circle with a simple line drawing on a 42 x 42 area.

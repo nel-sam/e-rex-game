@@ -586,6 +586,54 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'{found}/{total}'**
   String foundCount(int found, int total);
+
+  /// No description provided for @on.
+  ///
+  /// In ja, this message translates to:
+  /// **'オン'**
+  String get on;
+
+  /// No description provided for @off.
+  ///
+  /// In ja, this message translates to:
+  /// **'オフ'**
+  String get off;
+
+  /// Name of Japanese, always written in Japanese.
+  ///
+  /// In ja, this message translates to:
+  /// **'日本語'**
+  String get languageJa;
+
+  /// Name of English, always written in English.
+  ///
+  /// In ja, this message translates to:
+  /// **'English'**
+  String get languageEn;
+
+  /// No description provided for @creditsFonts.
+  ///
+  /// In ja, this message translates to:
+  /// **'フォント：Mochiy Pop One、Zen Maru Gothic（SIL Open Font License 1.1）'**
+  String get creditsFonts;
+
+  /// No description provided for @creditsEngine.
+  ///
+  /// In ja, this message translates to:
+  /// **'Flutter と Flame で作りました。'**
+  String get creditsEngine;
+
+  /// No description provided for @licenses.
+  ///
+  /// In ja, this message translates to:
+  /// **'ライセンス'**
+  String get licenses;
+
+  /// Under the sound switch while the game has no audio files yet.
+  ///
+  /// In ja, this message translates to:
+  /// **'おとは じゅんびちゅう'**
+  String get soundSoon;
 }
 
 class _AppLocalizationsDelegate

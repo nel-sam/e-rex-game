@@ -31,6 +31,10 @@ class Cut {
   final String id;
   final LocalText name;
   final String romaji;
+
+  /// In English, the Japanese name and its reading, shown under the
+  /// English name so the Japanese stays in view.
+  String japaneseWithReading() => '${name.ja}  $romaji';
   final LocalText description;
 
   /// A few words for the cut guide.

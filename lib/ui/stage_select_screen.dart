@@ -292,7 +292,7 @@ class _StageCard extends StatelessWidget {
   String _example(String language) {
     if (stage <= 2) {
       final cut = content.cuts[stage == 1 ? 'rosu' : 'hire'];
-      return cut?.name.ja ?? '';
+      return cut?.name.of(language) ?? '';
     }
     final question = content.questions.where((q) => q.stage == stage);
     if (question.isEmpty) return '';

@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:tonde_buibui/core/chart.dart';
 import 'package:tonde_buibui/core/layout.dart';
 import 'package:tonde_buibui/core/tuning.dart';
+import 'package:tonde_buibui/platform/sound.dart';
 
 Map<String, dynamic> readJson(String path) =>
     jsonDecode(File(path).readAsStringSync()) as Map<String, dynamic>;
@@ -27,3 +28,17 @@ final layouts = {
     bigSign: true,
   ),
 };
+
+/// Writes down what would have been heard.
+class RecordingPlayer implements SoundPlayer {
+  final heard = <Object>[];
+
+  @override
+  void play(Sfx sfx) => heard.add(sfx);
+
+  @override
+  void startMusic() => heard.add('music on');
+
+  @override
+  void stopMusic() => heard.add('music off');
+}

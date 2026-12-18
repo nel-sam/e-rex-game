@@ -22,6 +22,7 @@ class TitleScreen extends StatefulWidget {
     required this.onStart,
     required this.onGuide,
     required this.onCloset,
+    required this.onSettings,
   });
 
   final GameContent content;
@@ -30,6 +31,7 @@ class TitleScreen extends StatefulWidget {
   final VoidCallback onStart;
   final VoidCallback onGuide;
   final VoidCallback onCloset;
+  final VoidCallback onSettings;
 
   @override
   State<TitleScreen> createState() => _TitleScreenState();
@@ -86,11 +88,49 @@ class _TitleScreenState extends State<TitleScreen>
                 child: _content(context, notch, contentHeight),
               ),
             ),
+            Positioned(
+              right: 25,
+              bottom: max(widget.insets.bottom + 8, 24.0),
+              child: _menu(AppLocalizations.of(context)),
+            ),
+            // Outside the scaled layout, so it stays full size on short phones.
+            Positioned(
+              right: 20,
+              top: max(widget.insets.top, 0.0) + 22,
+              child: SettingsButton(
+                label: AppLocalizations.of(context).settings,
+                onPressed: widget.onSettings,
+              ),
+            ),
           ],
         ),
       ),
     );
   }
+
+  /// Outfits and the cut guide. Outside the scaled layout, so the buttons stay
+  /// at least 44 units tall on short phones.
+  Widget _menu(AppLocalizations l10n) => Row(
+    children: [
+      for (final (label, width, action) in [
+        (l10n.closet, 92.0, widget.onCloset),
+        (l10n.guide, 81.0, widget.onGuide),
+      ])
+        Padding(
+          padding: const EdgeInsets.only(left: 12),
+          child: SizedBox(
+            width: width,
+            child: PillButton(
+              label: label,
+              color: Palette.white,
+              height: 50,
+              fontSize: 15,
+              onPressed: action,
+            ),
+          ),
+        ),
+    ],
+  );
 
   Widget _content(BuildContext context, double notch, double height) {
     final l10n = AppLocalizations.of(context);
@@ -173,31 +213,6 @@ class _TitleScreenState extends State<TitleScreen>
             height: 68,
             fontSize: 25,
             onPressed: widget.onStart,
-          ),
-        ),
-        Positioned(
-          right: 25,
-          bottom: 24,
-          child: Row(
-            children: [
-              for (final (label, width, action) in [
-                (l10n.closet, 92.0, widget.onCloset),
-                (l10n.guide, 81.0, widget.onGuide),
-              ])
-                Padding(
-                  padding: const EdgeInsets.only(left: 12),
-                  child: SizedBox(
-                    width: width,
-                    child: PillButton(
-                      label: label,
-                      color: Palette.white,
-                      height: 50,
-                      fontSize: 15,
-                      onPressed: action,
-                    ),
-                  ),
-                ),
-            ],
           ),
         ),
       ],

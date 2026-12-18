@@ -8,6 +8,7 @@ import 'package:tonde_buibui/core/round.dart';
 import 'package:tonde_buibui/game/flight_game.dart';
 import 'package:tonde_buibui/platform/line/line_service.dart';
 import 'package:tonde_buibui/platform/progress_store.dart';
+import 'package:tonde_buibui/platform/sound.dart';
 import 'package:tonde_buibui/ui/app.dart';
 import 'package:tonde_buibui/ui/closet_screen.dart';
 import 'package:tonde_buibui/ui/guide_screen.dart';
@@ -17,10 +18,13 @@ import 'package:tonde_buibui/ui/master_screen.dart';
 import 'package:tonde_buibui/ui/play_screen.dart';
 import 'package:tonde_buibui/ui/question_sign.dart';
 import 'package:tonde_buibui/ui/result_sheet.dart';
+import 'package:tonde_buibui/ui/settings_screen.dart';
 import 'package:tonde_buibui/ui/stage_end_screen.dart';
 import 'package:tonde_buibui/ui/stage_select_screen.dart';
 import 'package:tonde_buibui/ui/title_screen.dart';
 import 'package:tonde_buibui/ui/widgets.dart';
+
+import 'fixtures.dart';
 
 void main() {
   late GameContent content;
@@ -31,6 +35,7 @@ void main() {
     Size size, {
     Progress? progress,
     String language = 'ja',
+    Sound Function(ProgressStore store)? sound,
   }) async {
     tester.platformDispatcher.localesTestValue = [Locale(language)];
     addTearDown(tester.platformDispatcher.clearLocalesTestValue);
@@ -50,8 +55,14 @@ void main() {
       await content.loadFlight();
     });
     store = ProgressStore.memory(progress);
+    if (language != 'ja') store.progress.language = language;
     await tester.pumpWidget(
-      BuiBuiApp(content: content, line: LineService(), store: store),
+      BuiBuiApp(
+        content: content,
+        line: LineService(),
+        store: store,
+        sound: sound?.call(store),
+      ),
     );
     await tester.pump();
   }
@@ -506,6 +517,154 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.escape);
     await tester.pump();
     expect(find.byType(GuideScreen), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('settings change the language and sound, and are saved', (
+    tester,
+  ) async {
+    await open(tester, const Size(390, 844));
+    await tapAndSettle(tester, find.byType(SettingsButton));
+    expect(find.byType(SettingsScreen), findsOneWidget);
+    await tapAndSettle(tester, find.text('English'));
+    expect(store.progress.language, 'en');
+    expect(find.text('Settings'), findsOneWidget, reason: 'now in English');
+    await tapAndSettle(tester, find.text('Off'));
+    expect(store.progress.muted, isTrue);
+    await tapAndSettle(tester, find.text('Credits'));
+    expect(find.textContaining('Mochiy Pop One'), findsOneWidget);
+    await tapAndSettle(tester, find.byType(BackButton));
+    await tapAndSettle(tester, find.byType(BackButton));
+    expect(find.byType(TitleScreen), findsOneWidget);
+    expect(find.text('Outfits'), findsOneWidget);
+    await tapAndSettle(tester, find.byType(SettingsButton));
+    await tapAndSettle(tester, find.text('日本語'));
+    expect(store.progress.language, 'ja');
+    expect(find.text('せってい'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('in English, cut names are English with the Japanese below', (
+    tester,
+  ) async {
+    await open(tester, const Size(360, 640), language: 'en');
+    await startPlaying(tester);
+    final cut = content.cuts[game(tester).round.target]!;
+    expect(game(tester).chartPainter.language, 'en');
+    expect(find.text(cut.name.en), findsOneWidget);
+    expect(find.text(cut.japaneseWithReading()), findsOneWidget);
+    await landOn(tester);
+    expect(find.text(cut.name.en), findsOneWidget);
+    expect(find.text(cut.japaneseWithReading()), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('flaps and answers make their sounds, with music in flight', (
+    tester,
+  ) async {
+    final player = RecordingPlayer();
+    await open(
+      tester,
+      const Size(390, 844),
+      sound: (store) => Sound(store, player),
+    );
+    await startPlaying(tester);
+    expect(player.heard, ['music on']);
+    await landOn(tester);
+    expect(player.heard, containsAllInOrder([Sfx.flap, Sfx.correct]));
+    await tester.pumpWidget(const SizedBox());
+    expect(player.heard.last, 'music off');
+  });
+
+  testWidgets('every button is at least 44 x 44 and named, at 360 x 640', (
+    tester,
+  ) async {
+    await open(
+      tester,
+      const Size(360, 640),
+      progress: Progress(knowsHowTo: true, points: 18, masterShown: true),
+    );
+    await tester.runAsync(() async {
+      await content.loadCloset();
+      await content.loadLook('gold');
+    });
+    final seen = <String>{};
+    void check(String screen) {
+      final buttons = find.byType(Pressable);
+      expect(buttons, findsWidgets, reason: screen);
+      for (final element in buttons.evaluate()) {
+        final pressable = element.widget as Pressable;
+        final rect = tester.getRect(find.byWidget(pressable));
+        final name = '$screen: ${pressable.label}';
+        expect(pressable.label.trim(), isNotEmpty, reason: name);
+        expect(rect.width, greaterThanOrEqualTo(44), reason: name);
+        expect(rect.height, greaterThanOrEqualTo(44), reason: name);
+        seen.add(screen);
+      }
+    }
+
+    check('title');
+    await tapAndSettle(tester, find.byType(SettingsButton));
+    check('settings');
+    await tapAndSettle(tester, find.byType(BackButton));
+    await tapAndSettle(tester, find.text('きせかえ'));
+    check('outfits');
+    await tapAndSettle(tester, find.byType(BackButton));
+    await tapAndSettle(tester, find.text('ずかん'));
+    check('guide');
+    await tester.ensureVisible(find.text('部位マスター！'));
+    await tester.pump();
+    await tapAndSettle(tester, find.text('部位マスター！'));
+    check('master');
+    await tapAndSettle(tester, find.text('もう一度あそぶ'));
+    check('stages');
+    await tapAndSettle(tester, find.byKey(const ValueKey('stage1')));
+    await tester.tapAt(const Offset(180, 400));
+    await tester.pump();
+    check('flight');
+    await landOn(tester);
+    check('result');
+    await tapAndSettle(tester, find.byType(PillButton));
+    check('level up');
+    expect(seen, hasLength(9));
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('with reduced motion, screens appear without fading', (
+    tester,
+  ) async {
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(disableAnimations: true);
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    await open(tester, const Size(390, 844));
+    await tapAndSettle(tester, find.byType(SettingsButton));
+    final fades = tester.widgetList<FadeTransition>(
+      find.ancestor(
+        of: find.byType(SettingsScreen),
+        matching: find.byType(FadeTransition),
+      ),
+    );
+    expect(fades, isNotEmpty);
+    for (final fade in fades) {
+      expect(fade.opacity.value, 1);
+    }
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('screens fade in otherwise', (tester) async {
+    await open(tester, const Size(390, 844));
+    await tester.tap(find.byType(SettingsButton));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+    final fade = tester.widget<FadeTransition>(
+      find
+          .ancestor(
+            of: find.byType(SettingsScreen),
+            matching: find.byType(FadeTransition),
+          )
+          .first,
+    );
+    expect(fade.opacity.value, inExclusiveRange(0, 1));
     await tester.pumpWidget(const SizedBox());
   });
 }

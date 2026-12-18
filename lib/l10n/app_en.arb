@@ -81,5 +81,13 @@
   "next": "Next",
   "aboutCut": "{cut}: {description}",
   "locked": "Locked",
-  "foundCount": "{found}/{total}"
+  "foundCount": "{found}/{total}",
+  "on": "On",
+  "off": "Off",
+  "languageJa": "日本語",
+  "languageEn": "English",
+  "creditsFonts": "Fonts: Mochiy Pop One, Zen Maru Gothic (SIL Open Font License 1.1)",
+  "creditsEngine": "Made with Flutter and Flame.",
+  "licenses": "Licences",
+  "soundSoon": "Sounds are on their way"
 }

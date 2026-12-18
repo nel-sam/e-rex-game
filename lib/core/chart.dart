@@ -12,6 +12,7 @@ class CutRegion {
     required this.id,
     required this.color,
     required this.labelLines,
+    this.labelLinesEn,
     required this.labelAnchor,
     required this.polygon,
   });
@@ -22,6 +23,7 @@ class CutRegion {
         0xFF000000 |
         int.parse((json['color'] as String).substring(1), radix: 16),
     labelLines: (json['labelLines'] as List).cast<String>(),
+    labelLinesEn: (json['labelLinesEn'] as List?)?.cast<String>(),
     labelAnchor: _pt(json['labelAnchor'] as List),
     polygon: [for (final p in json['polygon'] as List) _pt(p as List)],
   );
@@ -31,6 +33,12 @@ class CutRegion {
   /// ARGB value.
   final int color;
   final List<String> labelLines;
+
+  /// The label in English mode. Not in the supplied data: added for this app.
+  final List<String>? labelLinesEn;
+
+  List<String> labelFor(String language) =>
+      language == 'en' ? labelLinesEn ?? labelLines : labelLines;
   final Pt labelAnchor;
   final List<Pt> polygon;
 

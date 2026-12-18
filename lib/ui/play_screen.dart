@@ -11,6 +11,7 @@ import '../game/flight_game.dart';
 import '../l10n/app_localizations.dart';
 import '../platform/line/line_service.dart';
 import '../platform/progress_store.dart';
+import '../platform/sound.dart';
 import 'debug_readout.dart';
 import 'how_to_screen.dart';
 import 'illustrations.dart';
@@ -28,6 +29,7 @@ class PlayScreen extends StatefulWidget {
     required this.content,
     required this.line,
     required this.store,
+    required this.sound,
     required this.stage,
     required this.height,
     required this.insets,
@@ -38,6 +40,7 @@ class PlayScreen extends StatefulWidget {
   final GameContent content;
   final LineService line;
   final ProgressStore store;
+  final Sound sound;
   final int stage;
 
   /// In design units.
@@ -69,6 +72,7 @@ class _PlayScreenState extends State<PlayScreen> {
     stage: widget.stage,
     questionNumber: _run.number,
     seenHints: widget.store.progress.seenHints,
+    sound: widget.sound,
     onHintSeen: widget.store.save,
   );
   late final AppLifecycleListener _lifecycle;
@@ -100,6 +104,7 @@ class _PlayScreenState extends State<PlayScreen> {
     super.initState();
     _lifecycle = AppLifecycleListener(onInactive: _pause, onHide: _pause);
     _game.phase.addListener(_onPhase);
+    widget.sound.music = true;
   }
 
   @override
@@ -115,11 +120,13 @@ class _PlayScreenState extends State<PlayScreen> {
     super.didChangeDependencies();
     _game.reducedMotion = MediaQuery.disableAnimationsOf(context);
     _game.bumpText = AppLocalizations.of(context).bump;
+    _game.language = Localizations.localeOf(context).languageCode;
   }
 
   @override
   void dispose() {
     _game.phase.removeListener(_onPhase);
+    widget.sound.music = false;
     _lifecycle.dispose();
     super.dispose();
   }
@@ -143,6 +150,11 @@ class _PlayScreenState extends State<PlayScreen> {
     _answered = true;
     final answer = _game.round.answer!;
     _run.record(answer);
+    widget.sound.play(
+      answer == Answer.best || answer == Answer.alsoCorrect
+          ? Sfx.correct
+          : Sfx.wrong,
+    );
     final store = widget.store;
     final progress = store.progress;
     final before = _looks.levelFor(progress.points);
@@ -168,6 +180,7 @@ class _PlayScreenState extends State<PlayScreen> {
   /// After the result: the level-up screen if the level rose, then on.
   void _next() {
     if (_levelUp != null && !_showingLevelUp) {
+      widget.sound.play(Sfx.levelUp);
       setState(() => _showingLevelUp = true);
       return;
     }

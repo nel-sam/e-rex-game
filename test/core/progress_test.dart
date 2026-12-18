@@ -61,6 +61,8 @@ void main() {
       seenHints: {'wind'},
       wearing: 'pilot',
       masterShown: true,
+      language: 'en',
+      muted: true,
     );
     final text = jsonEncode(saved.toJson());
     expect(jsonDecode(text)['version'], Progress.version);
@@ -72,6 +74,8 @@ void main() {
     expect(loaded.seenHints, {'wind'});
     expect(loaded.wearing, 'pilot');
     expect(loaded.masterShown, isTrue);
+    expect(loaded.language, 'en');
+    expect(loaded.muted, isTrue);
   });
 
   test('upgrades a save from before outfits', () {
@@ -130,7 +134,11 @@ void main() {
       'points': -5,
       'wearing': 7,
       'masterShown': 'yes',
+      'language': 'fr',
+      'muted': 1,
     });
+    expect(progress.language, isNull);
+    expect(progress.muted, isFalse);
     expect(progress.wearing, 'baby');
     expect(progress.masterShown, isFalse);
     expect(progress.knowsHowTo, isFalse);

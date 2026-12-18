@@ -6,6 +6,7 @@ import '../core/progress.dart';
 import '../l10n/app_localizations.dart';
 import '../platform/line/line_service.dart';
 import '../platform/progress_store.dart';
+import '../platform/sound.dart';
 import 'closet_screen.dart';
 import 'guide_screen.dart';
 import 'how_to_screen.dart';
@@ -13,6 +14,7 @@ import 'level_up_screen.dart';
 import 'master_screen.dart';
 import 'play_screen.dart';
 import 'portrait_frame.dart';
+import 'settings_screen.dart';
 import 'stage_end_screen.dart';
 import 'stage_select_screen.dart';
 import 'style.dart';
@@ -24,27 +26,35 @@ class BuiBuiApp extends StatelessWidget {
     required this.content,
     required this.line,
     required this.store,
+    this.sound,
   });
 
   final GameContent content;
   final LineService line;
   final ProgressStore store;
 
-  /// ?lang=ja or ?lang=en on the web. Otherwise the device language is used.
-  static Locale? get _requestedLocale =>
-      switch (Uri.base.queryParameters['lang']) {
-        'ja' => const Locale('ja'),
-        'en' => const Locale('en'),
-        _ => null,
-      };
+  /// Made from [store] when not given.
+  final Sound? sound;
+
+  /// ?lang=ja or ?lang=en on the web wins over the language in settings.
+  /// Japanese is the default; the device language is not used.
+  static Locale localeFor(String? saved) {
+    final requested = Uri.base.queryParameters['lang'];
+    if (Progress.languages.contains(requested)) return Locale(requested!);
+    return Locale(saved ?? 'ja');
+  }
 
   @override
   Widget build(BuildContext context) {
+    return ListenableBuilder(listenable: store, builder: _build);
+  }
+
+  Widget _build(BuildContext context, Widget? _) {
     return WidgetsApp(
       color: Palette.green,
       debugShowCheckedModeBanner: false,
       onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
-      locale: _requestedLocale,
+      locale: localeFor(store.progress.language),
       localizationsDelegates: const [AppLocalizations.delegate],
       supportedLocales: AppLocalizations.supportedLocales,
       textStyle: bodyStyle(16),
@@ -53,6 +63,7 @@ class BuiBuiApp extends StatelessWidget {
           content: content,
           line: line,
           store: store,
+          sound: sound,
           height: height,
           insets: insets,
         ),
@@ -73,6 +84,7 @@ enum _Screen {
   master,
   guide,
   closet,
+  settings,
 }
 
 /// Title, stage select, how to play before the first flight, the game, the
@@ -82,6 +94,7 @@ class _Screens extends StatefulWidget {
     required this.content,
     required this.line,
     required this.store,
+    required this.sound,
     required this.height,
     required this.insets,
   });
@@ -89,6 +102,7 @@ class _Screens extends StatefulWidget {
   final GameContent content;
   final LineService line;
   final ProgressStore store;
+  final Sound? sound;
   final double height;
   final EdgeInsets insets;
 
@@ -115,6 +129,8 @@ class _ScreensState extends State<_Screens> {
 
   /// Where Escape leaves the master screen to.
   _Screen _masterBack = _Screen.stages;
+
+  late final _sound = widget.sound ?? Sound(widget.store);
 
   Progress get _progress => widget.store.progress;
   Looks get _looks => widget.content.tuning.looks;
@@ -162,7 +178,9 @@ class _ScreensState extends State<_Screens> {
     final look = _newLook;
     if (look != null) {
       await widget.content.loadLook(look.id);
-      if (mounted) _show(_Screen.unlocked);
+      if (!mounted) return;
+      _sound.play(Sfx.levelUp);
+      _show(_Screen.unlocked);
       return;
     }
     if (!_progress.masterShown &&
@@ -212,6 +230,10 @@ class _ScreensState extends State<_Screens> {
 
   @override
   Widget build(BuildContext context) {
+    return _FadeIn(key: ValueKey(_screen), child: _screenWidget(context));
+  }
+
+  Widget _screenWidget(BuildContext context) {
     final _Screens(:content, :line, :store, :height, :insets) = widget;
     return switch (_screen) {
       _Screen.title => TitleScreen(
@@ -221,6 +243,7 @@ class _ScreensState extends State<_Screens> {
         onStart: _openStages,
         onGuide: () => _show(_Screen.guide),
         onCloset: _openCloset,
+        onSettings: () => _show(_Screen.settings),
       ),
       _Screen.stages => StageSelectScreen(
         content: content,
@@ -243,6 +266,7 @@ class _ScreensState extends State<_Screens> {
         content: content,
         line: line,
         store: store,
+        sound: _sound,
         stage: _stage,
         height: height,
         insets: insets,
@@ -294,6 +318,53 @@ class _ScreensState extends State<_Screens> {
         onWear: _wear,
         onBack: () => _show(_Screen.title),
       ),
+      _Screen.settings => SettingsScreen(
+        progress: _progress,
+        height: height,
+        insets: insets,
+        onChanged: store.save,
+        onBack: () => _show(_Screen.title),
+      ),
     };
   }
+}
+
+/// Fades a new screen in. The old one goes at once, so only one screen is
+/// ever on screen and taking input. Instant with reduced motion.
+class _FadeIn extends StatefulWidget {
+  const _FadeIn({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  State<_FadeIn> createState() => _FadeInState();
+}
+
+class _FadeInState extends State<_FadeIn> with SingleTickerProviderStateMixin {
+  late final _fade = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 220),
+  );
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _fade.value = 1;
+    } else if (_fade.value == 0) {
+      _fade.forward();
+    }
+  }
+
+  @override
+  void dispose() {
+    _fade.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => FadeTransition(
+    opacity: CurvedAnimation(parent: _fade, curve: Curves.easeOut),
+    child: widget.child,
+  );
 }

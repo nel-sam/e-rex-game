@@ -272,4 +272,29 @@ class AppLocalizationsEn extends AppLocalizations {
   String foundCount(int found, int total) {
     return '$found/$total';
   }
+
+  @override
+  String get on => 'On';
+
+  @override
+  String get off => 'Off';
+
+  @override
+  String get languageJa => '日本語';
+
+  @override
+  String get languageEn => 'English';
+
+  @override
+  String get creditsFonts =>
+      'Fonts: Mochiy Pop One, Zen Maru Gothic (SIL Open Font License 1.1)';
+
+  @override
+  String get creditsEngine => 'Made with Flutter and Flame.';
+
+  @override
+  String get licenses => 'Licences';
+
+  @override
+  String get soundSoon => 'Sounds are on their way';
 }

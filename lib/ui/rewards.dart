@@ -234,3 +234,44 @@ class WhiteDisc extends StatelessWidget {
     child: child,
   );
 }
+
+/// Grows [child] in with a small bounce, once. Still with reduced motion.
+class PopIn extends StatefulWidget {
+  const PopIn({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  State<PopIn> createState() => _PopInState();
+}
+
+class _PopInState extends State<PopIn> with SingleTickerProviderStateMixin {
+  late final _grow = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 520),
+  );
+  late final _scale = CurvedAnimation(
+    parent: _grow,
+    curve: Curves.elasticOut,
+  ).drive(Tween(begin: 0.4, end: 1.0));
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _grow.value = 1;
+    } else if (_grow.value == 0) {
+      _grow.forward();
+    }
+  }
+
+  @override
+  void dispose() {
+    _grow.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      ScaleTransition(scale: _scale, child: widget.child);
+}

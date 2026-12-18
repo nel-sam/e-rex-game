@@ -109,7 +109,10 @@ class ResultSheet extends StatelessWidget {
                 FittedBox(
                   fit: BoxFit.scaleDown,
                   alignment: Alignment.centerLeft,
-                  child: Text(target.name.ja, style: headingStyle(40)),
+                  child: Text(
+                    target.name.of(language),
+                    style: headingStyle(40),
+                  ),
                 ),
               ],
             ),
@@ -120,8 +123,7 @@ class ResultSheet extends StatelessWidget {
             ),
         ],
       ),
-      if (english)
-        Text('${target.romaji} / ${target.name.en}', style: bodyStyle(15)),
+      if (english) Text(target.japaneseWithReading(), style: bodyStyle(15)),
       const SizedBox(height: 8),
       Text(target.description.of(language), style: bodyStyle(16.5)),
       const SizedBox(height: 10),
@@ -132,7 +134,9 @@ class ResultSheet extends StatelessWidget {
       else ...[
         Text(l10n.alsoTasty, style: bodyStyle(15)),
         const SizedBox(height: 6),
-        _chips(null, [for (final id in others) content.cuts[id]!.name.ja]),
+        _chips(null, [
+          for (final id in others) content.cuts[id]!.name.of(language),
+        ]),
       ],
     ];
   }
@@ -145,17 +149,21 @@ class ResultSheet extends StatelessWidget {
   ) {
     final others = stage == 4 ? ask.alsoCorrect : const <String>{};
     return [
-      Text(landed!.name.ja, style: bodyStyle(16, color: Palette.greenText)),
-      Text(l10n.bestIs(target.name.ja), style: headingStyle(26)),
-      if (english)
-        Text('${target.romaji} / ${target.name.en}', style: bodyStyle(15)),
+      Text(
+        landed!.name.of(language),
+        style: bodyStyle(16, color: Palette.greenText),
+      ),
+      Text(l10n.bestIs(target.name.of(language)), style: headingStyle(26)),
+      if (english) Text(target.japaneseWithReading(), style: bodyStyle(15)),
       const SizedBox(height: 8),
       Text(target.description.of(language), style: bodyStyle(16)),
       if (others.isNotEmpty) ...[
         const SizedBox(height: 10),
         Text(l10n.alsoTasty, style: bodyStyle(15)),
         const SizedBox(height: 6),
-        _chips(null, [for (final id in others) content.cuts[id]!.name.ja]),
+        _chips(null, [
+          for (final id in others) content.cuts[id]!.name.of(language),
+        ]),
       ],
     ];
   }
@@ -185,11 +193,11 @@ class ResultSheet extends StatelessWidget {
   List<Widget> _wrong(AppLocalizations l10n, String language, bool english) {
     final description = target.description.of(language);
     return [
-      Text(l10n.thatWas(landed!.name.ja), style: headingStyle(24)),
+      Text(l10n.thatWas(landed!.name.of(language)), style: headingStyle(24)),
       const SizedBox(height: 8),
       if (english) ...[
         Text(
-          '${target.name.ja}  ${target.romaji} / ${target.name.en}',
+          '${target.name.en}  ${target.japaneseWithReading()}',
           style: bodyStyle(16, color: Palette.greenText),
         ),
         Text(description, style: bodyStyle(16)),

@@ -14,6 +14,21 @@ void main() {
     expect({for (final c in chart.cuts) c.id}, ids);
   });
 
+  test('every chart label has an English version made of its English name', () {
+    final english = {for (final c in cuts) c['id']: (c['name'] as Map)['en']};
+    for (final cut in chart.cuts) {
+      final lines = cut.labelLinesEn;
+      expect(lines, isNotEmpty, reason: cut.id);
+      // Split over lines, sometimes with a hyphen, but the same words.
+      final joined = lines!.join(' ').replaceAll('- ', '');
+      expect(
+        joined.toLowerCase(),
+        english[cut.id].toLowerCase(),
+        reason: cut.id,
+      );
+    }
+  });
+
   test('every cut has text in both languages', () {
     for (final cut in cuts) {
       expect(cut['romaji'], isNotEmpty);

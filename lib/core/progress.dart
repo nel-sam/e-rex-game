@@ -11,6 +11,8 @@ class Progress {
     Set<String>? seenHints,
     this.wearing = 'baby',
     this.masterShown = false,
+    this.language,
+    this.muted = false,
   }) : clearedStages = clearedStages ?? {},
        foundCuts = foundCuts ?? {},
        seenHints = seenHints ?? {};
@@ -37,12 +39,20 @@ class Progress {
         _ => 'baby',
       },
       masterShown: json['masterShown'] == true,
+      language: switch (json['language']) {
+        final String code when languages.contains(code) => code,
+        _ => null,
+      },
+      muted: json['muted'] == true,
     );
   }
 
   /// Raise this when the saved format changes, and upgrade in fromJson.
   static const version = 1;
   static const stageCount = 4;
+
+  /// Languages the game can be set to. Japanese is the default.
+  static const languages = ['ja', 'en'];
 
   bool knowsHowTo;
   final Set<int> clearedStages;
@@ -60,6 +70,12 @@ class Progress {
   /// The 部位マスター screen has been shown once.
   bool masterShown;
 
+  /// Chosen in settings: 'ja' or 'en'. Null means the default, Japanese.
+  String? language;
+
+  /// Sound is switched off in settings.
+  bool muted;
+
   Map<String, dynamic> toJson() => {
     'version': version,
     'knowsHowTo': knowsHowTo,
@@ -69,6 +85,8 @@ class Progress {
     'seenHints': seenHints.toList()..sort(),
     'wearing': wearing,
     'masterShown': masterShown,
+    'language': ?language,
+    'muted': muted,
   };
 
   /// Stage 1 is always open. Each later stage opens when the one before it

@@ -161,5 +161,22 @@
         "type": "int"
       }
     }
+  },
+  "on": "オン",
+  "off": "オフ",
+  "languageJa": "日本語",
+  "@languageJa": {
+    "description": "Name of Japanese, always written in Japanese."
+  },
+  "languageEn": "English",
+  "@languageEn": {
+    "description": "Name of English, always written in English."
+  },
+  "creditsFonts": "フォント：Mochiy Pop One、Zen Maru Gothic（SIL Open Font License 1.1）",
+  "creditsEngine": "Flutter と Flame で作りました。",
+  "licenses": "ライセンス",
+  "soundSoon": "おとは じゅんびちゅう",
+  "@soundSoon": {
+    "description": "Under the sound switch while the game has no audio files yet."
   }
 }

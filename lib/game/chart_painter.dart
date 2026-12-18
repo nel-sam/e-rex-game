@@ -1,5 +1,7 @@
 import 'dart:ui';
 
+import 'dart:math';
+
 import 'package:flame/cache.dart';
 import 'package:flutter/painting.dart' show TextPainter, TextSpan, TextStyle;
 
@@ -12,6 +14,7 @@ class ChartPainter {
     required this.chart,
     required this.images,
     required Color shadowColor,
+    this.language = 'ja',
   }) : _shadow = Paint()
          ..filterQuality = FilterQuality.medium
          ..colorFilter = ColorFilter.mode(shadowColor, BlendMode.srcIn);
@@ -24,6 +27,9 @@ class ChartPainter {
 
   final CutChart chart;
   final Images images;
+
+  /// Labels are in English when 'en'.
+  final String language;
   final Paint _shadow;
   final _image = Paint()..filterQuality = FilterQuality.medium;
 
@@ -33,23 +39,34 @@ class ChartPainter {
         ..addPolygon([for (final p in cut.polygon) Offset(p.x, p.y)], true),
   };
   late final _labels = {
-    for (final cut in chart.cuts)
-      cut.id: TextPainter(
-        text: TextSpan(
-          text: cut.labelLines.join('\n'),
-          style: TextStyle(
-            fontFamily: Fonts.heading,
-            fontSize: _smallLabels.contains(cut.id)
-                ? _smallLabelSize
-                : _labelSize,
-            height: 1.16,
-            color: Palette.ink,
-          ),
-        ),
-        textAlign: TextAlign.center,
-        textDirection: TextDirection.ltr,
-      )..layout(),
+    for (final cut in chart.cuts) cut.id: _layoutLabel(cut),
   };
+
+  /// English words are longer, so English labels shrink to fit their cut.
+  TextPainter _layoutLabel(CutRegion cut) {
+    final base = _smallLabels.contains(cut.id) ? _smallLabelSize : _labelSize;
+    TextPainter layout(double size) => TextPainter(
+      text: TextSpan(
+        text: cut.labelFor(language).join('\n'),
+        style: TextStyle(
+          fontFamily: Fonts.heading,
+          fontSize: size,
+          height: 1.16,
+          color: Palette.ink,
+        ),
+      ),
+      textAlign: TextAlign.center,
+      textDirection: TextDirection.ltr,
+    )..layout();
+    final text = layout(base);
+    if (language != 'en') return text;
+    final xs = cut.polygon.map((p) => p.x);
+    final room = (xs.reduce(max) - xs.reduce(min)) * 0.86;
+    if (text.width <= room) return text;
+    return layout(max(_minLabelSize, base * room / text.width));
+  }
+
+  static const _minLabelSize = 9.0;
 
   /// Colour of cuts the player has not found yet, in the cut guide.
   static const unknownColor = Color(0xFFE4E0E6);

@@ -99,8 +99,14 @@ Choices made where the brief left room, with the reason for each.
 - **Screen fitting:** 390 units wide, with the height following the phone. The
   sky, clouds and floor adapt. Screens 600 px or wider get a centred 390 x 844
   frame on brand green.
-- **Text ignores the phone's font size setting** for now, so the fixed layouts
-  cannot overflow. To be reviewed in milestone 5.
+- **Text ignores the phone's font size setting.** Every screen is a fixed
+  layout scaled to the phone, like a picture book, and larger text would
+  overflow the signs, cards and chart. Reviewed in milestone 5 and kept;
+  instead, body text is at least 13 units and the contrast of every text
+  colour on its background is tested (4.5:1).
+- **Wide screens:** tablets and desktop browsers get the centred portrait frame.
+  The phone apps are locked to portrait; a phone browser held sideways gets the
+  same frame, small.
 
 ## Levels and outfits
 
@@ -158,11 +164,39 @@ Choices made where the brief left room, with the reason for each.
   in the URL and LIFF must read it first.
 - **LIFF loads after the game's first frame** and only if a LIFF ID was built in.
 
+## Language, settings and sound
+
+- **Japanese is always the default.** The device language is not used (the
+  brief said to use it). English is chosen in settings and saved; `?lang=en`
+  or `?lang=ja` on the web overrides the setting, for demos.
+- **Settings** open from a gear at the top right of the title screen: sound
+  on or off, 日本語 or English, and credits with every licence the app ships.
+- **In English, cut names are translated everywhere, the chart included**
+  (decided during milestone 5; the brief kept the Japanese name as the
+  learning target). The sign, result sheet and guide show the English name
+  with the Japanese name and its romaji underneath. The English names come
+  from `cuts.json`, and the two-line chart labels (`labelLinesEn`) were added
+  to the app's copy of `chart_regions.json`. Both need E-REX's approval. English
+  labels shrink to fit their cut.
+- **Sound is wired but silent.** Flaps, answers, bumps, level ups and music
+  during flights go through `lib/platform/sound.dart`, and the mute switch
+  works, but no audio package is included until the audio files exist. Settings
+  says 「おとは じゅんびちゅう」 under the switch meanwhile.
+- **The font licences (SIL OFL)** are shipped in `assets/licenses` and listed
+  in the credits.
+- **Japanese line breaks** come from the data, which breaks lines by hand. A
+  test checks that no line is too long for its box, so none wraps by itself in
+  the middle of a word. The question sign shrinks text instead of wrapping.
+- **Motion:** screens fade in (0.22 s), and the level-up and master pictures
+  pop in. With the phone's reduced motion setting, both are instant, and the
+  floating, wing beats, tilt and blinking stop, as before.
+
 ## Saving
 
 - **Progress is one small JSON record** with a format version, saved under the
   key `progress` (local storage on the web). Damaged or unversioned data starts
   fresh. A save from a newer version keeps the fields this version knows.
+- Settings (`language`, `muted`) are saved with progress.
 - If storage is unavailable, as in some private browser windows, the game still
   runs and forgets progress when closed.
 

@@ -22,6 +22,9 @@
    "labelLines": [
     "ネック"
    ],
+   "labelLinesEn": [
+    "Neck"
+   ],
    "labelAnchor": [
     110,
     104
@@ -133,6 +136,10 @@
     "かた",
     "ロース"
    ],
+   "labelLinesEn": [
+    "Shoulder",
+    "loin"
+   ],
    "labelAnchor": [
     159,
     84
@@ -210,6 +217,9 @@
    "color": "#93D0DC",
    "labelLines": [
     "かた"
+   ],
+   "labelLinesEn": [
+    "Shoulder"
    ],
    "labelAnchor": [
     150,
@@ -357,6 +367,9 @@
    "labelLines": [
     "ロース"
    ],
+   "labelLinesEn": [
+    "Loin"
+   ],
    "labelAnchor": [
     227,
     74
@@ -439,6 +452,10 @@
    "labelLines": [
     "ヒレ"
    ],
+   "labelLinesEn": [
+    "Tender-",
+    "loin"
+   ],
    "labelAnchor": [
     234,
     107
@@ -508,6 +525,9 @@
    "color": "#F8C08A",
    "labelLines": [
     "ばら"
+   ],
+   "labelLinesEn": [
+    "Belly"
    ],
    "labelAnchor": [
     218,
@@ -602,6 +622,9 @@
    "color": "#A9C7EE",
    "labelLines": [
     "もも"
+   ],
+   "labelLinesEn": [
+    "Leg"
    ],
    "labelAnchor": [
     281,
@@ -737,6 +760,10 @@
    "labelLines": [
     "そと",
     "もも"
+   ],
+   "labelLinesEn": [
+    "Outside",
+    "leg"
    ],
    "labelAnchor": [
     301,

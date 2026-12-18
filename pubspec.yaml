@@ -30,6 +30,7 @@ flutter:
   assets:
     - assets/data/
     - assets/images/
+    - assets/licenses/
   # Subsets written by tools/subset_fonts.py. Re-run it when any text changes.
   fonts:
     - family: MochiyPopOne

@@ -10,6 +10,7 @@ import '../core/looks.dart';
 import '../core/obstacles.dart';
 import '../core/round.dart';
 import '../core/stage_run.dart';
+import '../platform/sound.dart';
 import '../core/steering.dart';
 import 'chart_component.dart';
 import 'chart_painter.dart';
@@ -32,6 +33,7 @@ class FlightGame extends FlameGame {
     int questionNumber = 1,
     Set<String>? seenHints,
     this.onHintSeen,
+    this.sound,
     Random? random,
   }) : sky = SkyTheme.forStage(stage),
        seenHints = seenHints ?? {},
@@ -52,6 +54,7 @@ class FlightGame extends FlameGame {
   /// Obstacles whose hint was already shown. [onHintSeen] saves a new one.
   final Set<String> seenHints;
   final VoidCallback? onHintSeen;
+  final Sound? sound;
 
   /// Shown after a bird bump. Set by the play screen in the right language.
   String bumpText = 'ごっつん！';
@@ -75,10 +78,21 @@ class FlightGame extends FlameGame {
   final _pig = PigComponent();
   final _trail = TrailComponent();
 
-  late final chartPainter = ChartPainter(
+  /// 'ja' or 'en', for the chart's labels. Set by the play screen.
+  String get language => _language;
+  String _language = 'ja';
+  set language(String value) {
+    if (value == _language) return;
+    _language = value;
+    _chartPainter = null;
+  }
+
+  ChartPainter? _chartPainter;
+  ChartPainter get chartPainter => _chartPainter ??= ChartPainter(
     chart: content.chart,
     images: content.images,
     shadowColor: sky.chartShadow,
+    language: _language,
   );
 
   @override
@@ -110,7 +124,10 @@ class FlightGame extends FlameGame {
     if (paused) return;
     if (round.phase == RoundPhase.ready || round.phase == RoundPhase.flying) {
       // While another finger is steering, a tap only flaps.
-      if (round.flap(tapX: steering.value == 0 ? tapX : null)) _pig.flap();
+      if (round.flap(tapX: steering.value == 0 ? tapX : null)) {
+        _pig.flap();
+        sound?.play(Sfx.flap);
+      }
       phase.value = round.phase;
     }
   }
@@ -156,6 +173,7 @@ class FlightGame extends FlameGame {
     }
     if (round.bumps > _bumpsHinted) {
       _bumpsHinted = round.bumps;
+      sound?.play(Sfx.bump);
       _show(Hint.bump, 2.5);
     }
     _hintLeft -= dt;

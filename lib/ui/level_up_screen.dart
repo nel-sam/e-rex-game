@@ -79,9 +79,11 @@ class LevelUpScreen extends StatelessWidget {
                     return Center(
                       child: RayCentre(
                         link: rays,
-                        child: WhiteDisc(
-                          diameter: disc,
-                          child: FloatingPig(content: content, look: look.id),
+                        child: PopIn(
+                          child: WhiteDisc(
+                            diameter: disc,
+                            child: FloatingPig(content: content, look: look.id),
+                          ),
                         ),
                       ),
                     );

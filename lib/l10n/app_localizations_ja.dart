@@ -272,4 +272,29 @@ class AppLocalizationsJa extends AppLocalizations {
   String foundCount(int found, int total) {
     return '$found/$total';
   }
+
+  @override
+  String get on => 'オン';
+
+  @override
+  String get off => 'オフ';
+
+  @override
+  String get languageJa => '日本語';
+
+  @override
+  String get languageEn => 'English';
+
+  @override
+  String get creditsFonts =>
+      'フォント：Mochiy Pop One、Zen Maru Gothic（SIL Open Font License 1.1）';
+
+  @override
+  String get creditsEngine => 'Flutter と Flame で作りました。';
+
+  @override
+  String get licenses => 'ライセンス';
+
+  @override
+  String get soundSoon => 'おとは じゅんびちゅう';
 }

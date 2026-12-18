@@ -69,9 +69,11 @@ class MasterScreen extends StatelessWidget {
                   return Center(
                     child: RayCentre(
                       link: rays,
-                      child: WhiteDisc(
-                        diameter: disc,
-                        child: FloatingPig(content: content, look: 'gold'),
+                      child: PopIn(
+                        child: WhiteDisc(
+                          diameter: disc,
+                          child: FloatingPig(content: content, look: 'gold'),
+                        ),
                       ),
                     ),
                   );
@@ -144,7 +146,8 @@ class MasterScreen extends StatelessWidget {
   }
 }
 
-/// Underlined text that works as a button, at least 44 units tall.
+/// Underlined text that works as a button, tall enough to be 44 pixels high
+/// on a 360-wide phone, where the layout is scaled down.
 class _TextLink extends StatelessWidget {
   const _TextLink(this.text, this.onPressed);
 
@@ -156,7 +159,7 @@ class _TextLink extends StatelessWidget {
     label: text,
     onPressed: onPressed,
     builder: (pressed) => Container(
-      constraints: const BoxConstraints(minHeight: 44, minWidth: 120),
+      constraints: const BoxConstraints(minHeight: 48, minWidth: 120),
       alignment: Alignment.center,
       child: Opacity(
         opacity: pressed ? 0.6 : 1,

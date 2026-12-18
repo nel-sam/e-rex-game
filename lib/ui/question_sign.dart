@@ -65,10 +65,16 @@ class QuestionSign extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           heading,
-          Text(cut.name.ja, style: headingStyle(english ? 30 : 38)),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              cut.name.of(language),
+              style: headingStyle(english ? 30 : 38),
+            ),
+          ),
           if (english)
             Text(
-              '${cut.romaji} / ${cut.name.en}',
+              cut.japaneseWithReading(),
               style: bodyStyle(13).copyWith(height: 1.2),
             ),
         ],
@@ -102,7 +108,7 @@ class QuestionSign extends StatelessWidget {
 
     return Semantics(
       label: question == null
-          ? '${l10n.whereIsCut} ${cut!.name.ja}'
+          ? '${l10n.whereIsCut} ${cut!.name.of(language)}'
           : '${l10n.whichCut} ${question.prompt.of(language).replaceAll('\n', '')}',
       excludeSemantics: true,
       child: SizedBox(

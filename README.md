@@ -4,9 +4,10 @@ A small learning game for E-REX. Players fly a winged pig, ブイちゃん, into
 right part of a cloud shaped like a butcher's chart. Built with Flutter and
 Flame for iOS, Android and the web, including as a LINE Mini App.
 
-Status: **milestone 4, progression.** All four stages, levels, six looks with
-their flying perks, the outfit screen, level-up and 部位マスター screens. Polish
-(animation, sound, settings, accessibility) comes next.
+Status: **milestone 5, polish.** All four stages, levels, outfits, the master
+screen, settings (sound switch, Japanese or English, credits), screen
+transitions, reduced motion and accessibility checks. Release preparation
+comes next.
 The brief is in `handoff/PROMPT.md`. Choices it left open are in
 [DECISIONS.md](DECISIONS.md).
 
@@ -52,8 +53,8 @@ frame rate and LINE status on a phone.
 |---|---|
 | `lib/core` | Rules in plain Dart: hit testing, flight, steering, wind and birds, one round, a stage's questions and lives, levels, looks and perks, saved progress |
 | `lib/game` | Flame: draws a round and passes it time and input |
-| `lib/ui` | Flutter widgets: title, stage select, how to play, play, result sheet, stage end, level up, outfits, cut guide, master |
-| `lib/platform` | LINE, saving and start-up code |
+| `lib/ui` | Flutter widgets: title, stage select, how to play, play, result sheet, stage end, level up, outfits, cut guide, master, settings |
+| `lib/platform` | LINE, saving, sound and start-up code |
 | `tools/liff` | TypeScript bridge to LINE's LIFF SDK |
 
 ## Hosting and LINE
@@ -70,5 +71,9 @@ In the LINE Developers Console, set the LIFF endpoint URL to the site root.
 - Final game title. 「とんで！ブイブイ」 is a working title.
 - E-REX's approval of `cuts.json` and `questions.json`, which are drafts.
 - Product photo, product name, description and links.
-- Audio files.
+- Audio files. Sound is wired and switched by settings; an audio package is
+  added (and vetted) when the files arrive.
+- E-REX's approval of the English cut names and chart labels.
+- The credits list fonts and engine only. Who drew ブイちゃん, and the origin
+  page, wait for the materials.
 - Final app ID, LIFF IDs and Azure details.
