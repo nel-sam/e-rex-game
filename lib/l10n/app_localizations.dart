@@ -634,6 +634,168 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'おとは じゅんびちゅう'**
   String get soundSoon;
+
+  /// No description provided for @obstaclesTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'空の おじゃまもの'**
+  String get obstaclesTitle;
+
+  /// No description provided for @windBody.
+  ///
+  /// In ja, this message translates to:
+  /// **'ふくと、横に ながされる。\nはんたいに うごいて もどろう。'**
+  String get windBody;
+
+  /// No description provided for @birdName.
+  ///
+  /// In ja, this message translates to:
+  /// **'鳥（シマエナガ）'**
+  String get birdName;
+
+  /// No description provided for @birdBody.
+  ///
+  /// In ja, this message translates to:
+  /// **'ぶつかると、少し落ちる。\nライフは へらないよ。'**
+  String get birdBody;
+
+  /// No description provided for @noObstacles.
+  ///
+  /// In ja, this message translates to:
+  /// **'なし'**
+  String get noObstacles;
+
+  /// No description provided for @helpsBirds.
+  ///
+  /// In ja, this message translates to:
+  /// **'鳥を よけやすい'**
+  String get helpsBirds;
+
+  /// No description provided for @helpsWind.
+  ///
+  /// In ja, this message translates to:
+  /// **'風に ながされにくい'**
+  String get helpsWind;
+
+  /// No description provided for @perfectFor.
+  ///
+  /// In ja, this message translates to:
+  /// **'{dish}にぴったり'**
+  String perfectFor(String dish);
+
+  /// No description provided for @cutIntro.
+  ///
+  /// In ja, this message translates to:
+  /// **'{cut}は、'**
+  String cutIntro(String cut);
+
+  /// No description provided for @unknownCut.
+  ///
+  /// In ja, this message translates to:
+  /// **'？？？'**
+  String get unknownCut;
+
+  /// No description provided for @growthTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'ブイちゃんの成長'**
+  String get growthTitle;
+
+  /// No description provided for @a11yPause.
+  ///
+  /// In ja, this message translates to:
+  /// **'一時停止'**
+  String get a11yPause;
+
+  /// No description provided for @a11yWarning.
+  ///
+  /// In ja, this message translates to:
+  /// **'ちゅうい'**
+  String get a11yWarning;
+
+  /// No description provided for @a11yLivesLeft.
+  ///
+  /// In ja, this message translates to:
+  /// **'のこり{n}回'**
+  String a11yLivesLeft(int n);
+
+  /// No description provided for @a11yLevelProgress.
+  ///
+  /// In ja, this message translates to:
+  /// **'つぎのレベルまで{percent}パーセント'**
+  String a11yLevelProgress(int percent);
+
+  /// No description provided for @a11yChart.
+  ///
+  /// In ja, this message translates to:
+  /// **'ぶたの形をした部位図の雲'**
+  String get a11yChart;
+
+  /// No description provided for @a11yDrawing.
+  ///
+  /// In ja, this message translates to:
+  /// **'オーナーのお嬢さまが描いたブイちゃんの原画'**
+  String get a11yDrawing;
+
+  /// No description provided for @a11yLocked.
+  ///
+  /// In ja, this message translates to:
+  /// **'まだ つかえない'**
+  String get a11yLocked;
+
+  /// No description provided for @originTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'ブイちゃんは、この絵から'**
+  String get originTitle;
+
+  /// No description provided for @originLink.
+  ///
+  /// In ja, this message translates to:
+  /// **'ブイちゃんの原画'**
+  String get originLink;
+
+  /// No description provided for @originCredit.
+  ///
+  /// In ja, this message translates to:
+  /// **'原画：オーナーのお嬢さま'**
+  String get originCredit;
+
+  /// No description provided for @originFeature1.
+  ///
+  /// In ja, this message translates to:
+  /// **'まるい めがね'**
+  String get originFeature1;
+
+  /// No description provided for @originFeature2.
+  ///
+  /// In ja, this message translates to:
+  /// **'大きな たれ耳'**
+  String get originFeature2;
+
+  /// No description provided for @originFeature3.
+  ///
+  /// In ja, this message translates to:
+  /// **'ほっぺの線'**
+  String get originFeature3;
+
+  /// No description provided for @originFeature4.
+  ///
+  /// In ja, this message translates to:
+  /// **'E-REXのTシャツ'**
+  String get originFeature4;
+
+  /// No description provided for @originFeature5.
+  ///
+  /// In ja, this message translates to:
+  /// **'ギザギザの ひづめ'**
+  String get originFeature5;
+
+  /// No description provided for @furiganaSetting.
+  ///
+  /// In ja, this message translates to:
+  /// **'ふりがな'**
+  String get furiganaSetting;
 }
 
 class _AppLocalizationsDelegate

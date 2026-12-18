@@ -297,4 +297,93 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get soundSoon => 'おとは じゅんびちゅう';
+
+  @override
+  String get obstaclesTitle => '空の おじゃまもの';
+
+  @override
+  String get windBody => 'ふくと、横に ながされる。\nはんたいに うごいて もどろう。';
+
+  @override
+  String get birdName => '鳥（シマエナガ）';
+
+  @override
+  String get birdBody => 'ぶつかると、少し落ちる。\nライフは へらないよ。';
+
+  @override
+  String get noObstacles => 'なし';
+
+  @override
+  String get helpsBirds => '鳥を よけやすい';
+
+  @override
+  String get helpsWind => '風に ながされにくい';
+
+  @override
+  String perfectFor(String dish) {
+    return '$dishにぴったり';
+  }
+
+  @override
+  String cutIntro(String cut) {
+    return '$cutは、';
+  }
+
+  @override
+  String get unknownCut => '？？？';
+
+  @override
+  String get growthTitle => 'ブイちゃんの成長';
+
+  @override
+  String get a11yPause => '一時停止';
+
+  @override
+  String get a11yWarning => 'ちゅうい';
+
+  @override
+  String a11yLivesLeft(int n) {
+    return 'のこり$n回';
+  }
+
+  @override
+  String a11yLevelProgress(int percent) {
+    return 'つぎのレベルまで$percentパーセント';
+  }
+
+  @override
+  String get a11yChart => 'ぶたの形をした部位図の雲';
+
+  @override
+  String get a11yDrawing => 'オーナーのお嬢さまが描いたブイちゃんの原画';
+
+  @override
+  String get a11yLocked => 'まだ つかえない';
+
+  @override
+  String get originTitle => 'ブイちゃんは、この絵から';
+
+  @override
+  String get originLink => 'ブイちゃんの原画';
+
+  @override
+  String get originCredit => '原画：オーナーのお嬢さま';
+
+  @override
+  String get originFeature1 => 'まるい めがね';
+
+  @override
+  String get originFeature2 => '大きな たれ耳';
+
+  @override
+  String get originFeature3 => 'ほっぺの線';
+
+  @override
+  String get originFeature4 => 'E-REXのTシャツ';
+
+  @override
+  String get originFeature5 => 'ギザギザの ひづめ';
+
+  @override
+  String get furiganaSetting => 'ふりがな';
 }

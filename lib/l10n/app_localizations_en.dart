@@ -297,4 +297,96 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get soundSoon => 'Sounds are on their way';
+
+  @override
+  String get obstaclesTitle => 'Trouble in the sky';
+
+  @override
+  String get windBody =>
+      'It pushes you sideways.\nSteer the other way to get back.';
+
+  @override
+  String get birdName => 'Birds (long-tailed tits)';
+
+  @override
+  String get birdBody =>
+      'A bump makes you drop a little.\nYou won\'t lose a life.';
+
+  @override
+  String get noObstacles => 'None';
+
+  @override
+  String get helpsBirds => 'Easier to dodge birds';
+
+  @override
+  String get helpsWind => 'Harder to blow away';
+
+  @override
+  String perfectFor(String dish) {
+    return 'Perfect for $dish';
+  }
+
+  @override
+  String cutIntro(String cut) {
+    return '$cut: ';
+  }
+
+  @override
+  String get unknownCut => '???';
+
+  @override
+  String get growthTitle => 'How Bui-chan grows';
+
+  @override
+  String get a11yPause => 'Pause';
+
+  @override
+  String get a11yWarning => 'Warning';
+
+  @override
+  String a11yLivesLeft(int n) {
+    return '$n lives left';
+  }
+
+  @override
+  String a11yLevelProgress(int percent) {
+    return '$percent percent to the next level';
+  }
+
+  @override
+  String get a11yChart => 'Pig-shaped cloud showing the cuts';
+
+  @override
+  String get a11yDrawing =>
+      'The original Bui-chan drawing by the owner\'s daughter';
+
+  @override
+  String get a11yLocked => 'Locked';
+
+  @override
+  String get originTitle => 'It all began with this drawing';
+
+  @override
+  String get originLink => 'Bui-chan\'s original drawing';
+
+  @override
+  String get originCredit => 'Original drawing by the owner\'s daughter';
+
+  @override
+  String get originFeature1 => 'Round glasses';
+
+  @override
+  String get originFeature2 => 'Big floppy ears';
+
+  @override
+  String get originFeature3 => 'Cheek marks';
+
+  @override
+  String get originFeature4 => 'E-REX T-shirt';
+
+  @override
+  String get originFeature5 => 'Zigzag hooves';
+
+  @override
+  String get furiganaSetting => 'Furigana';
 }
