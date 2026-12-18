@@ -1,11 +1,15 @@
 import 'package:flutter/services.dart';
+
+import 'dart:ui' as ui;
+
 import 'package:flutter/widgets.dart';
 
 import 'style.dart';
 
 /// Shared press, keyboard and screen reader behaviour for all buttons.
-class _Pressable extends StatefulWidget {
-  const _Pressable({
+class Pressable extends StatefulWidget {
+  const Pressable({
+    super.key,
     required this.label,
     required this.onPressed,
     required this.builder,
@@ -18,10 +22,10 @@ class _Pressable extends StatefulWidget {
   final Widget Function(bool pressed) builder;
 
   @override
-  State<_Pressable> createState() => _PressableState();
+  State<Pressable> createState() => _PressableState();
 }
 
-class _PressableState extends State<_Pressable> {
+class _PressableState extends State<Pressable> {
   bool _pressed = false;
 
   void _setPressed(bool value) => setState(() => _pressed = value);
@@ -82,7 +86,7 @@ class PillButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return _Pressable(
+    return Pressable(
       label: label,
       onPressed: onPressed,
       builder: (pressed) => Padding(
@@ -171,7 +175,7 @@ class _RoundButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return _Pressable(
+    return Pressable(
       label: label,
       onPressed: onPressed,
       builder: (pressed) => Container(
@@ -189,9 +193,10 @@ class _RoundButton extends StatelessWidget {
 }
 
 class _LinesPainter extends CustomPainter {
-  const _LinesPainter(this.lines);
+  const _LinesPainter(this.lines, {this.width = 4});
 
   final Path lines;
+  final double width;
 
   @override
   void paint(Canvas canvas, Size size) => canvas.drawPath(
@@ -201,7 +206,7 @@ class _LinesPainter extends CustomPainter {
       ..style = PaintingStyle.stroke
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round
-      ..strokeWidth = 4,
+      ..strokeWidth = width,
   );
 
   @override
@@ -273,4 +278,99 @@ class OutlinedHeading extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Lives as pig noses: full for each life left, empty for each one lost.
+class Lives extends StatelessWidget {
+  const Lives({
+    super.key,
+    required this.left,
+    required this.total,
+    required this.full,
+    required this.empty,
+    required this.label,
+    this.direction = Axis.horizontal,
+    this.gap = 10,
+  });
+
+  final int left;
+  final int total;
+  final ui.Image full;
+  final ui.Image empty;
+
+  /// For screen readers, for example 「のこり」.
+  final String label;
+  final Axis direction;
+  final double gap;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    label: '$label $left/$total',
+    excludeSemantics: true,
+    child: Flex(
+      direction: direction,
+      mainAxisSize: MainAxisSize.min,
+      spacing: gap,
+      children: [
+        for (var i = 0; i < total; i++)
+          RawImage(image: i < left ? full : empty, width: 27, height: 22),
+      ],
+    ),
+  );
+}
+
+/// A small circle with a symbol, for the corner of a stage card.
+class Badge extends StatelessWidget {
+  const Badge.cleared({super.key}) : _cleared = true;
+  const Badge.locked({super.key}) : _cleared = false;
+
+  final bool _cleared;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: 40,
+    height: 40,
+    decoration: BoxDecoration(
+      shape: BoxShape.circle,
+      color: _cleared ? Palette.green : Palette.white,
+    ),
+    child: CustomPaint(
+      painter: _cleared
+          ? _LinesPainter(
+              Path()
+                ..moveTo(12, 21)
+                ..lineTo(18, 27)
+                ..lineTo(29, 14),
+              width: 5,
+            )
+          : const _LockPainter(),
+    ),
+  );
+}
+
+class _LockPainter extends CustomPainter {
+  const _LockPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final ink = Paint()..color = Palette.ink;
+    canvas.drawPath(
+      Path()
+        ..moveTo(15, 19)
+        ..lineTo(15, 15)
+        ..arcToPoint(const Offset(25, 15), radius: const Radius.circular(5))
+        ..lineTo(25, 19),
+      Paint()
+        ..color = Palette.ink
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 3.5,
+    );
+    canvas.drawRRect(
+      RRect.fromLTRBR(11.5, 18, 28.5, 30, const Radius.circular(3)),
+      ink,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_LockPainter oldDelegate) => false;
 }

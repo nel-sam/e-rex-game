@@ -12,6 +12,7 @@ class GameContent {
   GameContent({
     required this.chart,
     required this.cuts,
+    required this.questions,
     required this.tuning,
     required this.images,
   });
@@ -37,10 +38,27 @@ class GameContent {
     'erex_mark.webp',
     'baby_back.webp',
     'baby_front_oops.webp',
+    'life_full.webp',
+    'life_empty.webp',
+    'food_tonkatsu.webp',
+    'food_curry.webp',
+    'baby_card.webp',
+    'pilot_card.webp',
+    'butterfly_card.webp',
+    'origami_card.webp',
   ];
 
+  /// Food pictures for dishes, by the dish's Japanese name.
+  static const dishArt = {
+    'とんかつ': 'food_tonkatsu.webp',
+    'カレー': 'food_curry.webp',
+  };
+
   final CutChart chart;
+
+  /// In the order of cuts.json, which is the order of the cut guide.
   final Map<String, Cut> cuts;
+  final List<Question> questions;
   final Tuning tuning;
   final Images images;
 
@@ -50,9 +68,10 @@ class GameContent {
             as Map<String, dynamic>;
 
     final images = Images();
-    final (chart, cuts, tuning, _) = await (
+    final (chart, cuts, questions, tuning, _) = await (
       json('chart_regions'),
       json('cuts'),
+      json('questions'),
       json('tuning'),
       images.loadAll(startupImages),
     ).wait;
@@ -62,9 +81,29 @@ class GameContent {
         for (final c in cuts['cuts'] as List)
           (c as Map<String, dynamic>)['id'] as String: Cut.fromJson(c),
       },
+      questions: [
+        for (final q in questions['questions'] as List)
+          Question.fromJson(q as Map<String, dynamic>),
+      ],
       tuning: Tuning.fromJson(tuning),
       images: images,
     );
+  }
+
+  /// What a stage asks for: every cut in stages 1 and 2, and the questions
+  /// listed for that stage in stages 3 and 4.
+  List<String> targetsFor(int stage) => switch (stage) {
+    1 || 2 => cuts.keys.toList(),
+    _ => throw UnimplementedError('Stages 3 and 4 arrive in milestone 3.'),
+  };
+
+  /// The first dish of [cut] that has a picture.
+  String? dishArtFor(Cut cut) {
+    for (final dish in cut.dishes) {
+      final art = dishArt[dish.ja];
+      if (art != null) return art;
+    }
+    return null;
   }
 
   bool get readyToFly => flightImages.every(images.containsKey);

@@ -8,6 +8,7 @@ import '../core/layout.dart';
 import '../core/round.dart';
 import '../core/steering.dart';
 import 'chart_component.dart';
+import 'chart_painter.dart';
 import 'pig_component.dart';
 import 'reticle_component.dart';
 import 'sky.dart';
@@ -18,17 +19,19 @@ class FlightGame extends FlameGame {
   FlightGame({
     required this.content,
     required this.layout,
+    required String target,
+    this.stage = 1,
     this.sky = SkyTheme.morning,
-  }) : _deck = CutDeck(content.cuts.keys) {
+  }) {
     // The play screen decides when to pause and resume.
     pauseWhenBackgrounded = false;
-    _startRound(_deck.next());
+    startRound(target);
   }
 
   final GameContent content;
+  final int stage;
   final SkyTheme sky;
   final steering = Steering();
-  final CutDeck _deck;
   GameLayout layout;
   bool reducedMotion = false;
 
@@ -43,6 +46,12 @@ class FlightGame extends FlameGame {
   final _pig = PigComponent();
   final _trail = TrailComponent();
 
+  late final chartPainter = ChartPainter(
+    chart: content.chart,
+    images: content.images,
+    shadowColor: sky.chartShadow,
+  );
+
   @override
   Color backgroundColor() => sky.sky;
 
@@ -54,6 +63,7 @@ class FlightGame extends FlameGame {
       ReticleComponent(),
       _trail,
       _pig,
+      TagComponent(),
       FrontClouds(),
     ]);
   }
@@ -74,11 +84,8 @@ class FlightGame extends FlameGame {
     }
   }
 
-  /// A new cut after the right answer, otherwise the same cut again.
-  void nextRound() =>
-      _startRound(round.answer == Answer.best ? _deck.next() : round.target);
-
-  void _startRound(String target) {
+  /// A new flight at the chart, hovering until the first flap.
+  void startRound(String target) {
     steering.clear();
     _trail.clear();
     round = Round(
@@ -86,6 +93,7 @@ class FlightGame extends FlameGame {
       tuning: content.tuning,
       layout: layout,
       target: target,
+      stage: stage,
     );
     phase.value = round.phase;
   }

@@ -51,13 +51,21 @@ class ChartPainter {
       )..layout(),
   };
 
-  /// [highlight] is a cut to show in solid green. [faded] softens the others.
+  /// Colour of cuts the player has not found yet, in the cut guide.
+  static const unknownColor = Color(0xFFE4E0E6);
+
+  /// [labelled] names the cuts whose names are shown; null shows them all.
+  /// [faded] softens every cut. [highlight] fills one cut in solid green.
+  /// [tag] puts a green name tag on one cut, as on the result screens.
+  /// [known] colours only those cuts and greys out the rest.
   void paint(
     Canvas canvas,
     ChartPlacement placement, {
-    bool labels = true,
+    Set<String>? labelled,
     bool faded = false,
     String? highlight,
+    String? tag,
+    Set<String>? known,
   }) {
     final corner = placement.toScreen(const Pt(0, 0));
     final area = Rect.fromLTWH(
@@ -74,29 +82,68 @@ class ChartPainter {
     _draw(canvas, base, area, _image);
 
     for (final cut in chart.cuts) {
-      final color = Color(cut.color);
+      final isKnown = known == null || known.contains(cut.id);
+      final color = isKnown ? Color(cut.color) : unknownColor;
       canvas.drawPath(
         _paths[cut.id]!,
         Paint()..color = faded ? color.withValues(alpha: 0.35) : color,
       );
-      if (labels && !faded) _label(canvas, cut);
+      final named = labelled == null || labelled.contains(cut.id);
+      if (named && isKnown && cut.id != tag) _label(canvas, cut);
     }
     if (highlight != null) {
       final path = _paths[highlight]!;
       canvas.drawPath(path, Paint()..color = Palette.green);
-      canvas.drawPath(
-        path,
-        Paint()
-          ..color = Palette.ink
-          ..style = PaintingStyle.stroke
-          ..strokeJoin = StrokeJoin.round
-          ..strokeWidth = 4,
-      );
-      if (labels) _label(canvas, chart[highlight]);
+      canvas.drawPath(path, _outline);
+      final named = labelled == null || labelled.contains(highlight);
+      if (named && highlight != tag) _label(canvas, chart[highlight]);
     }
     _draw(canvas, images.fromCache('cloud_face.webp'), area, _image);
     canvas.restore();
+    if (tag != null) paintTag(canvas, placement, tag);
   }
+
+  /// The green name tag on one cut. Drawn separately when something, like
+  /// the pig standing on it, must go between the chart and the tag.
+  void paintTag(Canvas canvas, ChartPlacement placement, String id) {
+    final corner = placement.toScreen(const Pt(0, 0));
+    canvas.save();
+    canvas.translate(corner.x, corner.y);
+    canvas.scale(placement.scale);
+    _tag(canvas, chart[id]);
+    canvas.restore();
+  }
+
+  /// The name tag around a cut's label, in chart coordinates.
+  Rect tagRect(String id) {
+    final cut = chart[id];
+    final text = _labels[id]!;
+    return Rect.fromCenter(
+      center: Offset(cut.labelAnchor.x, cut.labelAnchor.y),
+      width: text.width + 24,
+      height: text.height + 12,
+    );
+  }
+
+  void _tag(Canvas canvas, CutRegion cut) {
+    final box = RRect.fromRectAndRadius(
+      tagRect(cut.id),
+      const Radius.circular(9),
+    );
+    canvas.drawRRect(
+      box.shift(const Offset(0, 4)),
+      Paint()..color = Palette.ink,
+    );
+    canvas.drawRRect(box, Paint()..color = Palette.green);
+    canvas.drawRRect(box, _outline);
+    _label(canvas, cut);
+  }
+
+  static final _outline = Paint()
+    ..color = Palette.ink
+    ..style = PaintingStyle.stroke
+    ..strokeJoin = StrokeJoin.round
+    ..strokeWidth = 4;
 
   void _label(Canvas canvas, CutRegion cut) {
     final text = _labels[cut.id]!;

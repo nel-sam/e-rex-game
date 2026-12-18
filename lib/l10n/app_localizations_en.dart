@@ -256,4 +256,20 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get loading => 'Loading…';
+
+  @override
+  String get next => 'Next';
+
+  @override
+  String aboutCut(String cut, String description) {
+    return '$cut: $description';
+  }
+
+  @override
+  String get locked => 'Locked';
+
+  @override
+  String foundCount(int found, int total) {
+    return '$found/$total';
+  }
 }

@@ -19,10 +19,39 @@ class Cut {
       romaji = json['romaji'] as String,
       description = LocalText.fromJson(
         json['description'] as Map<String, dynamic>,
-      );
+      ),
+      shortDescription = LocalText.fromJson(
+        json['shortDescription'] as Map<String, dynamic>,
+      ),
+      dishes = [
+        for (final d in json['dishes'] as List)
+          LocalText.fromJson(d as Map<String, dynamic>),
+      ];
 
   final String id;
   final LocalText name;
   final String romaji;
   final LocalText description;
+
+  /// A few words for the cut guide.
+  final LocalText shortDescription;
+  final List<LocalText> dishes;
+}
+
+/// A trait or dish question for stages 3 and 4, from questions.json.
+class Question {
+  Question.fromJson(Map<String, dynamic> json)
+    : id = json['id'] as String,
+      stage = json['stage'] as int,
+      prompt = LocalText.fromJson(json['prompt'] as Map<String, dynamic>),
+      best = json['best'] as String,
+      alsoCorrect = [for (final c in json['alsoCorrect'] as List) c as String];
+
+  final String id;
+  final int stage;
+
+  /// May contain line breaks.
+  final LocalText prompt;
+  final String best;
+  final List<String> alsoCorrect;
 }

@@ -5,9 +5,11 @@ import 'package:flutter/widgets.dart';
 import '../content.dart';
 import '../core/layout.dart';
 import '../core/round.dart';
+import '../core/stage_run.dart';
 import '../game/flight_game.dart';
 import '../l10n/app_localizations.dart';
 import '../platform/line/line_service.dart';
+import '../platform/progress_store.dart';
 import 'debug_readout.dart';
 import 'how_to_screen.dart';
 import 'illustrations.dart';
@@ -16,37 +18,59 @@ import 'result_sheet.dart';
 import 'style.dart';
 import 'widgets.dart';
 
-/// The flight, with the sign, buttons and result sheet on top of it.
+/// One play of a stage: the flight, with the sign, lives and result sheet on
+/// top of it.
 class PlayScreen extends StatefulWidget {
   const PlayScreen({
     super.key,
     required this.content,
     required this.line,
+    required this.store,
+    required this.stage,
     required this.height,
     required this.insets,
     required this.onQuit,
+    required this.onStageEnd,
   });
 
   final GameContent content;
   final LineService line;
+  final ProgressStore store;
+  final int stage;
 
   /// In design units.
   final double height;
   final EdgeInsets insets;
   final VoidCallback onQuit;
 
+  /// The stage was cleared, or failed when [cleared] is false.
+  final void Function({required bool cleared}) onStageEnd;
+
   @override
   State<PlayScreen> createState() => _PlayScreenState();
 }
 
 class _PlayScreenState extends State<PlayScreen> {
+  late final _run = StageRun(
+    stage: widget.stage,
+    targets: widget.content.targetsFor(widget.stage),
+    lives: widget.content.tuning.rules.livesPerStage,
+  );
   late final FlightGame _game = FlightGame(
     content: widget.content,
     layout: _layout,
+    target: _run.target,
+    stage: widget.stage,
   );
   late final AppLifecycleListener _lifecycle;
   bool _paused = false;
   bool _howTo = false;
+
+  /// The current landing has been counted.
+  bool _answered = false;
+
+  /// The cut of the current answer was just added to the guide.
+  bool _newlyFound = false;
 
   GameLayout get _layout =>
       GameLayout(height: widget.height, topInset: widget.insets.top);
@@ -55,6 +79,7 @@ class _PlayScreenState extends State<PlayScreen> {
   void initState() {
     super.initState();
     _lifecycle = AppLifecycleListener(onInactive: _pause, onHide: _pause);
+    _game.phase.addListener(_onPhase);
   }
 
   @override
@@ -73,6 +98,7 @@ class _PlayScreenState extends State<PlayScreen> {
 
   @override
   void dispose() {
+    _game.phase.removeListener(_onPhase);
     _lifecycle.dispose();
     super.dispose();
   }
@@ -90,7 +116,32 @@ class _PlayScreenState extends State<PlayScreen> {
     setState(() => _paused = false);
   }
 
-  void _next() => setState(_game.nextRound);
+  /// Counts each landing once, as soon as its result shows.
+  void _onPhase() {
+    if (_game.phase.value != RoundPhase.result || _answered) return;
+    _answered = true;
+    final answer = _game.round.answer!;
+    _run.record(answer);
+    final store = widget.store;
+    _newlyFound = store.progress.record(
+      answer,
+      _game.round.target,
+      widget.content.tuning.rules,
+    );
+    if (answer == Answer.best) store.save();
+  }
+
+  void _next() {
+    if (_run.over) {
+      widget.onStageEnd(cleared: _run.cleared);
+      return;
+    }
+    setState(() {
+      _answered = false;
+      _newlyFound = false;
+      _game.startRound(_run.target);
+    });
+  }
 
   KeyEventResult _onKey(FocusNode node, KeyEvent event) {
     final key = event.logicalKey;
@@ -194,6 +245,29 @@ class _PlayScreenState extends State<PlayScreen> {
           top: 48 + shift,
           child: PauseButton(label: l10n.paused, onPressed: _pause),
         ),
+      Positioned(
+        left: 0,
+        width: 86,
+        top: 106 + shift,
+        child: Text(
+          l10n.foundCount(_run.number, _run.total),
+          textAlign: TextAlign.center,
+          style: headingStyle(19),
+        ),
+      ),
+      Positioned(
+        right: 25,
+        top: 46 + shift,
+        child: Lives(
+          left: _run.lives,
+          total: _run.startingLives,
+          full: images.fromCache('life_full.webp'),
+          empty: images.fromCache('life_empty.webp'),
+          label: l10n.remaining,
+          direction: Axis.vertical,
+          gap: 5,
+        ),
+      ),
       if (phase == RoundPhase.ready) ...[
         Positioned(
           left: 24,
@@ -242,9 +316,14 @@ class _PlayScreenState extends State<PlayScreen> {
         right: -4,
         bottom: -4,
         child: ResultSheet(
+          content: widget.content,
           answer: answer,
           target: widget.content.cuts[round.target]!,
           landed: widget.content.cuts[round.landedCut],
+          newlyFound: _newlyFound,
+          lives: _run.lives,
+          startingLives: _run.startingLives,
+          stageOver: _run.over,
           bottomInset: widget.insets.bottom,
           onNext: _next,
         ),

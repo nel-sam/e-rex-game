@@ -2,15 +2,53 @@ import 'chart.dart';
 
 /// Values from assets/data/tuning.json, in design units and seconds.
 class Tuning {
-  Tuning({required this.flight, required this.approach});
+  Tuning({
+    required this.flight,
+    required this.approach,
+    required this.rules,
+    required this.windStages,
+    required this.birdStages,
+  });
 
   factory Tuning.fromJson(Map<String, dynamic> json) => Tuning(
     flight: FlightTuning.fromJson(json['flight'] as Map<String, dynamic>),
     approach: ApproachTuning.fromJson(json['approach'] as Map<String, dynamic>),
+    rules: RulesTuning.fromJson(json['rules'] as Map<String, dynamic>),
+    windStages: _stages(json['wind']),
+    birdStages: _stages(json['birds']),
   );
 
   final FlightTuning flight;
   final ApproachTuning approach;
+  final RulesTuning rules;
+
+  /// Stages where wind blows and where birds fly.
+  final Set<int> windStages;
+  final Set<int> birdStages;
+
+  static Set<int> _stages(dynamic json) => {
+    for (final s in (json as Map<String, dynamic>)['stages'] as List) s as int,
+  };
+}
+
+class RulesTuning {
+  RulesTuning.fromJson(Map<String, dynamic> json)
+    : livesPerStage = json['livesPerStage'] as int,
+      questionsPerStage = (json['questionsPerStage'] as Map<String, dynamic>)
+          .map((k, v) => MapEntry(int.parse(k), v is int ? v : null)),
+      pointsBest = json['pointsBest'] as int,
+      pointsAlsoCorrect = json['pointsAlsoCorrect'] as int,
+      pointsPerLevel = json['pointsPerLevel'] as int,
+      maxLevel = json['maxLevel'] as int;
+
+  final int livesPerStage;
+
+  /// How many questions each stage asks. Null means every question there is.
+  final Map<int, int?> questionsPerStage;
+  final int pointsBest;
+  final int pointsAlsoCorrect;
+  final int pointsPerLevel;
+  final int maxLevel;
 }
 
 class FlightTuning {

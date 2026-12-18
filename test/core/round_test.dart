@@ -164,14 +164,6 @@ void main() {
       });
     });
   }
-
-  test('the deck asks for every cut once before repeating', () {
-    final ids = chart.cuts.map((c) => c.id).toList();
-    final deck = CutDeck(ids, random: Random(1));
-    for (var lap = 0; lap < 2; lap++) {
-      expect({for (var i = 0; i < 8; i++) deck.next()}, ids.toSet());
-    }
-  });
 }
 
 /// A rough player: one thumb that must lift to flap, so it cannot steer for a

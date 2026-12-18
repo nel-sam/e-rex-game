@@ -562,6 +562,30 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'よみこみ中…'**
   String get loading;
+
+  /// Button after the last answer of a stage, before stage clear or stage failed.
+  ///
+  /// In ja, this message translates to:
+  /// **'つぎへ'**
+  String get next;
+
+  /// After a wrong answer: the right cut and its description.
+  ///
+  /// In ja, this message translates to:
+  /// **'{cut}は、{description}'**
+  String aboutCut(String cut, String description);
+
+  /// Screen reader text for a stage that cannot be played yet.
+  ///
+  /// In ja, this message translates to:
+  /// **'ロック中'**
+  String get locked;
+
+  /// Counter: cuts found in the guide, or the question number in a stage.
+  ///
+  /// In ja, this message translates to:
+  /// **'{found}/{total}'**
+  String foundCount(int found, int total);
 }
 
 class _AppLocalizationsDelegate

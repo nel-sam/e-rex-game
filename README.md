@@ -4,7 +4,8 @@ A small learning game for E-REX. Players fly a winged pig, ブイちゃん, into
 right part of a cloud shaped like a butcher's chart. Built with Flutter and
 Flame for iOS, Android and the web, including as a LINE Mini App.
 
-Status: **milestone 1, load and feel test.** One sky, one question at a time.
+Status: **milestone 2, complete loop.** Stage 1 from the title to stage clear,
+with lives, answers, the cut guide and saving. Stages 2 to 4 come next.
 The brief is in `handoff/PROMPT.md`. Choices it left open are in
 [DECISIONS.md](DECISIONS.md).
 
@@ -48,10 +49,10 @@ frame rate and LINE status on a phone.
 
 | Folder | Contents |
 |---|---|
-| `lib/core` | Rules in plain Dart: hit testing, flight, steering, one round |
+| `lib/core` | Rules in plain Dart: hit testing, flight, steering, one round, a stage's questions and lives, saved progress |
 | `lib/game` | Flame: draws a round and passes it time and input |
-| `lib/ui` | Flutter widgets: sign, buttons, result sheet, portrait frame |
-| `lib/platform` | LINE and start-up code, separate for web and mobile |
+| `lib/ui` | Flutter widgets: title, stage select, how to play, play, result sheet, stage end, cut guide |
+| `lib/platform` | LINE, saving and start-up code |
 | `tools/liff` | TypeScript bridge to LINE's LIFF SDK |
 
 ## Hosting and LINE

@@ -147,19 +147,3 @@ class Round {
     phase = RoundPhase.landing;
   }
 }
-
-/// Asks for every cut once in random order, then starts again.
-class CutDeck {
-  CutDeck(Iterable<String> ids, {Random? random})
-    : _ids = List.of(ids),
-      _random = random ?? Random();
-
-  final List<String> _ids;
-  final Random _random;
-  final _left = <String>[];
-
-  String next() {
-    if (_left.isEmpty) _left.addAll(List.of(_ids)..shuffle(_random));
-    return _left.removeLast();
-  }
-}

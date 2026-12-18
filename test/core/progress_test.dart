@@ -1,0 +1,105 @@
+import 'dart:convert';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:tonde_buibui/core/progress.dart';
+import 'package:tonde_buibui/core/round.dart';
+
+import '../fixtures.dart';
+
+void main() {
+  final rules = tuning.rules;
+
+  test('a new player starts at stage 1 with nothing found', () {
+    final progress = Progress();
+    expect(progress.isUnlocked(1), isTrue);
+    expect(progress.isUnlocked(2), isFalse);
+    expect(progress.currentStage, 1);
+    expect(progress.foundCuts, isEmpty);
+    expect(progress.points, 0);
+    expect(progress.knowsHowTo, isFalse);
+  });
+
+  test('finishing a stage opens the next one', () {
+    final progress = Progress()..clearedStages.add(1);
+    expect(progress.isUnlocked(2), isTrue);
+    expect(progress.isUnlocked(3), isFalse);
+    expect(progress.currentStage, 2);
+    progress.clearedStages.addAll([2, 3, 4]);
+    expect(progress.currentStage, isNull);
+  });
+
+  test('a best answer scores and adds the cut to the guide only once', () {
+    final progress = Progress();
+    expect(progress.record(Answer.best, 'rosu', rules), isTrue);
+    expect(progress.record(Answer.best, 'rosu', rules), isFalse);
+    expect(progress.foundCuts, {'rosu'});
+    expect(progress.points, 2 * rules.pointsBest);
+  });
+
+  test('wrong answers and misses neither score nor find', () {
+    final progress = Progress();
+    expect(progress.record(Answer.wrong, 'rosu', rules), isFalse);
+    expect(progress.record(Answer.offChart, 'rosu', rules), isFalse);
+    expect(progress.foundCuts, isEmpty);
+    expect(progress.points, 0);
+  });
+
+  test('saves and loads every field', () {
+    final saved = Progress(
+      knowsHowTo: true,
+      clearedStages: {1, 2},
+      foundCuts: {'rosu', 'hire'},
+      points: 14,
+    );
+    final text = jsonEncode(saved.toJson());
+    expect(jsonDecode(text)['version'], Progress.version);
+    final loaded = Progress.fromJson(jsonDecode(text));
+    expect(loaded.knowsHowTo, isTrue);
+    expect(loaded.clearedStages, {1, 2});
+    expect(loaded.foundCuts, {'hire', 'rosu'});
+    expect(loaded.points, 14);
+  });
+
+  test('damaged or unversioned data gives a fresh start', () {
+    for (final json in [
+      null,
+      'nonsense',
+      [1, 2],
+      <String, dynamic>{},
+      {'points': 40},
+      {'version': '1', 'points': 40},
+      {'version': 0, 'points': 40},
+    ]) {
+      final progress = Progress.fromJson(json);
+      expect(progress.points, 0, reason: '$json');
+      expect(progress.foundCuts, isEmpty);
+    }
+  });
+
+  test('reads what it can from a damaged version 1 save', () {
+    final progress = Progress.fromJson({
+      'version': 1,
+      'knowsHowTo': 'yes',
+      'clearedStages': [1, 'two', null],
+      'foundCuts': 'rosu',
+      'points': -5,
+    });
+    expect(progress.knowsHowTo, isFalse);
+    expect(progress.clearedStages, {1});
+    expect(progress.foundCuts, isEmpty);
+    expect(progress.points, 0);
+  });
+
+  test('keeps the known fields of a save from a newer version', () {
+    final progress = Progress.fromJson({
+      'version': Progress.version + 1,
+      'clearedStages': [1],
+      'foundCuts': ['bara'],
+      'points': 6,
+      'somethingNew': true,
+    });
+    expect(progress.clearedStages, {1});
+    expect(progress.foundCuts, {'bara'});
+    expect(progress.points, 6);
+  });
+}

@@ -1,0 +1,75 @@
+import 'round.dart';
+import 'tuning.dart';
+
+/// Everything the game remembers between visits. Saved on the device only.
+class Progress {
+  Progress({
+    this.knowsHowTo = false,
+    Set<int>? clearedStages,
+    Set<String>? foundCuts,
+    this.points = 0,
+  }) : clearedStages = clearedStages ?? {},
+       foundCuts = foundCuts ?? {};
+
+  /// Reads saved progress. Damaged or unknown data gives a fresh start, and
+  /// fields from other versions are read where they still make sense.
+  factory Progress.fromJson(Object? json) {
+    if (json is! Map<String, dynamic>) return Progress();
+    final saved = json['version'];
+    if (saved is! int || saved < 1) return Progress();
+    // Version 1 is the first format. Upgrades from older versions go here.
+    return Progress(
+      knowsHowTo: json['knowsHowTo'] == true,
+      clearedStages: {...?_list(json['clearedStages'])?.whereType<int>()},
+      foundCuts: {...?_list(json['foundCuts'])?.whereType<String>()},
+      points: switch (json['points']) {
+        final int p when p >= 0 => p,
+        _ => 0,
+      },
+    );
+  }
+
+  /// Raise this when the saved format changes, and upgrade in fromJson.
+  static const version = 1;
+  static const stageCount = 4;
+
+  bool knowsHowTo;
+  final Set<int> clearedStages;
+
+  /// Cuts the player has given as the best answer at least once.
+  final Set<String> foundCuts;
+  int points;
+
+  Map<String, dynamic> toJson() => {
+    'version': version,
+    'knowsHowTo': knowsHowTo,
+    'clearedStages': clearedStages.toList()..sort(),
+    'foundCuts': foundCuts.toList()..sort(),
+    'points': points,
+  };
+
+  /// Stage 1 is always open. Each later stage opens when the one before it
+  /// is finished.
+  bool isUnlocked(int stage) => stage == 1 || clearedStages.contains(stage - 1);
+
+  /// The first stage that is open but not finished, or null when all are.
+  int? get currentStage {
+    for (var stage = 1; stage <= stageCount; stage++) {
+      if (!clearedStages.contains(stage)) return stage;
+    }
+    return null;
+  }
+
+  /// Adds the points for [answer] and returns true if [cut] is a new find.
+  bool record(Answer answer, String cut, RulesTuning rules) {
+    switch (answer) {
+      case Answer.best:
+        points += rules.pointsBest;
+        return foundCuts.add(cut);
+      case Answer.wrong || Answer.offChart:
+        return false;
+    }
+  }
+
+  static List<dynamic>? _list(Object? value) => value is List ? value : null;
+}

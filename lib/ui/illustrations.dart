@@ -31,9 +31,12 @@ void drawPig(
   required double scale,
   double tiltDegrees = 0,
   double wingAngle = 0,
+  bool oops = false,
 }) {
   final body = view == PigView.back
       ? 'baby_back.webp'
+      : oops
+      ? 'baby_front_oops.webp'
       : 'baby_front_happy.webp';
   canvas.save();
   canvas.translate(at.dx, at.dy);
@@ -63,7 +66,7 @@ void drawChart(
     ).paint(
       canvas,
       ChartPlacement(focus: const Pt(0, 0), at: Pt(at.dx, at.dy), scale: scale),
-      labels: false,
+      labelled: const {},
       highlight: highlight,
     );
 

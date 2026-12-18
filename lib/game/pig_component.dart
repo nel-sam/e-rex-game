@@ -88,8 +88,9 @@ class PigComponent extends Component with HasGameReference<FlightGame> {
   void _showResult(Canvas canvas, Round round) {
     final bob = game.reducedMotion ? 0.0 : sin(_time * 3) * 3;
     if (round.answer == Answer.best) {
-      final cut = game.content.chart[round.target];
-      final top = round.placement.toScreen(Pt(cut.labelAnchor.x, cut.top));
+      // Standing on the found cut's name tag, as in mockup 05.
+      final tag = game.chartPainter.tagRect(round.target);
+      final top = round.placement.toScreen(Pt(tag.center.dx, tag.top));
       _paint(
         canvas,
         'baby_front_happy.webp',

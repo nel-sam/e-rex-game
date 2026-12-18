@@ -256,4 +256,20 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get loading => 'よみこみ中…';
+
+  @override
+  String get next => 'つぎへ';
+
+  @override
+  String aboutCut(String cut, String description) {
+    return '$cutは、$description';
+  }
+
+  @override
+  String get locked => 'ロック中';
+
+  @override
+  String foundCount(int found, int total) {
+    return '$found/$total';
+  }
 }

@@ -3,31 +3,64 @@ import 'dart:ui';
 import 'package:flame/components.dart';
 
 import '../core/round.dart';
-import 'chart_painter.dart';
 import 'flight_game.dart';
 
 /// The chart the pig flies towards.
 class ChartComponent extends Component with HasGameReference<FlightGame> {
   ChartComponent() : super(priority: 10);
 
-  late final _painter = ChartPainter(
-    chart: game.content.chart,
-    images: game.content.images,
-    shadowColor: game.sky.chartShadow,
-  );
+  @override
+  void render(Canvas canvas) {
+    final round = game.round;
+    final painter = game.chartPainter;
+    if (round.phase != RoundPhase.result) {
+      // Names are shown on the chart in stage 1 only.
+      painter.paint(
+        canvas,
+        round.placement,
+        labelled: game.stage == 1 ? null : const {},
+      );
+      return;
+    }
+    switch (round.answer!) {
+      // Mockup 05: a faded chart. TagComponent adds the tag in front of
+      // the pig.
+      case Answer.best:
+        painter.paint(
+          canvas,
+          round.placement,
+          labelled: const {},
+          faded: true,
+        );
+      // Mockup 07: where the pig landed, and the tag of the right cut.
+      case Answer.wrong:
+        painter.paint(
+          canvas,
+          round.placement,
+          labelled: {round.landedCut!},
+          tag: round.target,
+        );
+      // The same question comes again, so do not give the answer away.
+      case Answer.offChart:
+        painter.paint(
+          canvas,
+          round.placement,
+          labelled: game.stage == 1 ? null : const {},
+        );
+    }
+  }
+}
+
+/// The found cut's name tag, in front of the pig standing on it (mockup 05).
+class TagComponent extends Component with HasGameReference<FlightGame> {
+  TagComponent() : super(priority: 35);
 
   @override
   void render(Canvas canvas) {
     final round = game.round;
-    final showResult = round.phase == RoundPhase.result;
-    // After missing the chart the same question comes again, so do not give
-    // the answer away.
-    final showTarget = showResult && round.answer != Answer.offChart;
-    _painter.paint(
-      canvas,
-      round.placement,
-      faded: showResult && round.answer == Answer.best,
-      highlight: showTarget ? round.target : null,
-    );
+    if (round.phase != RoundPhase.result || round.answer != Answer.best) {
+      return;
+    }
+    game.chartPainter.paintTag(canvas, round.placement, round.target);
   }
 }

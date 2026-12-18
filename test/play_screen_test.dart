@@ -1,19 +1,36 @@
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flame/game.dart';
 import 'package:tonde_buibui/content.dart';
+import 'package:tonde_buibui/core/progress.dart';
+import 'package:tonde_buibui/core/round.dart';
+import 'package:tonde_buibui/game/flight_game.dart';
 import 'package:tonde_buibui/platform/line/line_service.dart';
+import 'package:tonde_buibui/platform/progress_store.dart';
 import 'package:tonde_buibui/ui/app.dart';
+import 'package:tonde_buibui/ui/guide_screen.dart';
 import 'package:tonde_buibui/ui/how_to_screen.dart';
 import 'package:tonde_buibui/ui/play_screen.dart';
 import 'package:tonde_buibui/ui/question_sign.dart';
+import 'package:tonde_buibui/ui/result_sheet.dart';
+import 'package:tonde_buibui/ui/stage_end_screen.dart';
+import 'package:tonde_buibui/ui/stage_select_screen.dart';
 import 'package:tonde_buibui/ui/title_screen.dart';
 import 'package:tonde_buibui/ui/widgets.dart';
 
 void main() {
   late GameContent content;
+  late ProgressStore store;
 
-  Future<void> open(WidgetTester tester, Size size) async {
+  Future<void> open(
+    WidgetTester tester,
+    Size size, {
+    Progress? progress,
+    String language = 'ja',
+  }) async {
+    tester.platformDispatcher.localesTestValue = [Locale(language)];
+    addTearDown(tester.platformDispatcher.clearLocalesTestValue);
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = size;
     addTearDown(tester.view.reset);
@@ -29,19 +46,61 @@ void main() {
       content = await GameContent.load();
       await content.loadFlight();
     });
-    await tester.pumpWidget(BuiBuiApp(content: content, line: LineService()));
+    store = ProgressStore.memory(progress);
+    await tester.pumpWidget(
+      BuiBuiApp(content: content, line: LineService(), store: store),
+    );
     await tester.pump();
   }
 
-  /// From the title, through how to play, into the first flight.
+  Future<void> tapAndSettle(WidgetTester tester, Finder finder) async {
+    await tester.tap(finder);
+    await tester.pump();
+    await tester.pump();
+  }
+
+  /// From the title, through the stages and how to play, into stage 1.
   Future<void> startPlaying(WidgetTester tester) async {
-    for (final screen in [TitleScreen, HowToScreen]) {
-      expect(find.byType(screen), findsOneWidget);
-      await tester.tap(find.byType(PillButton).first);
-      await tester.pump();
-      await tester.pump();
-    }
+    expect(find.byType(TitleScreen), findsOneWidget);
+    await tapAndSettle(tester, find.byType(PillButton).first);
+    expect(find.byType(StageSelectScreen), findsOneWidget);
+    await tapAndSettle(tester, find.byKey(const ValueKey('stage1')));
+    expect(find.byType(HowToScreen), findsOneWidget);
+    await tapAndSettle(tester, find.byType(PillButton).first);
     expect(find.byType(PlayScreen), findsOneWidget);
+  }
+
+  FlightGame game(WidgetTester tester) => tester
+      .widget<GameWidget<FlightGame>>(find.byType(GameWidget<FlightGame>))
+      .game!;
+
+  /// Flies straight at [cut] (or the target) by holding the pig in place,
+  /// until the result sheet shows.
+  Future<void> landOn(WidgetTester tester, {String? cut}) async {
+    await tester.tapAt(const Offset(195, 500));
+    await tester.pump();
+    final flight = game(tester);
+    for (var i = 0; i < 400; i++) {
+      final round = flight.round;
+      if (round.phase != RoundPhase.flying) break;
+      final aim = round.placement.toScreen(
+        content.chart[cut ?? round.target].labelAnchor,
+      );
+      round.flight
+        ..x = aim.x
+        ..y = aim.y - content.tuning.flight.reticleOffsetY
+        ..vx = 0
+        ..vy = 0;
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+    for (
+      var i = 0;
+      i < 20 && find.byType(ResultSheet).evaluate().isEmpty;
+      i++
+    ) {
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+    expect(find.byType(ResultSheet), findsOneWidget);
   }
 
   Future<void> passTime(WidgetTester tester, double seconds) async {
@@ -59,9 +118,7 @@ void main() {
   ]) {
     for (final language in const ['ja', 'en']) {
       testWidgets('plays one flight at $size in $language', (tester) async {
-        tester.platformDispatcher.localesTestValue = [Locale(language)];
-        addTearDown(tester.platformDispatcher.clearLocalesTestValue);
-        await open(tester, size);
+        await open(tester, size, language: language);
         await startPlaying(tester);
         expect(find.byType(QuestionSign), findsOneWidget);
         expect(find.byType(PauseButton), findsNothing);
@@ -83,7 +140,7 @@ void main() {
 
   testWidgets('keyboard flaps, pauses and resumes', (tester) async {
     await open(tester, const Size(1280, 800));
-    for (var screen = 0; screen < 2; screen++) {
+    for (var screen = 0; screen < 3; screen++) {
       await tester.sendKeyEvent(LogicalKeyboardKey.enter);
       await tester.pump();
       await tester.pump();
@@ -133,10 +190,102 @@ void main() {
 
     await tester.tap(find.byType(PillButton).at(2));
     await tester.pump();
-    expect(find.byType(TitleScreen), findsOneWidget);
-    await tester.tap(find.byType(PillButton).first);
-    await tester.pump();
+    expect(find.byType(StageSelectScreen), findsOneWidget);
+    expect(store.progress.knowsHowTo, isTrue);
+    await tapAndSettle(tester, find.byKey(const ValueKey('stage1')));
+    expect(find.byType(PlayScreen), findsOneWidget, reason: 'no how to now');
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('clears stage 1, saving the cuts found and the next stage', (
+    tester,
+  ) async {
+    await open(tester, const Size(390, 844));
+    await startPlaying(tester);
+    final asked = <String>{};
+    for (var question = 1; question <= 8; question++) {
+      expect(find.text('$question/8'), findsOneWidget);
+      asked.add(game(tester).round.target);
+      await landOn(tester);
+      expect(game(tester).round.answer, Answer.best);
+      expect(find.text('ずかんに登録したよ'), findsOneWidget);
+      await tapAndSettle(tester, find.byType(PillButton));
+    }
+    expect(asked, hasLength(8), reason: 'every cut once');
+    expect(find.byType(StageEndScreen), findsOneWidget);
+    expect(
+      tester.widget<StageEndScreen>(find.byType(StageEndScreen)).cleared,
+      isTrue,
+    );
+    final progress = store.progress;
+    expect(progress.clearedStages, {1});
+    expect(progress.foundCuts, hasLength(8));
+    expect(progress.points, 8 * content.tuning.rules.pointsBest);
+
+    // Back on the stage select, stage 1 is done.
+    await tapAndSettle(tester, find.byType(PillButton).first);
+    expect(find.byType(StageSelectScreen), findsOneWidget);
+    expect(find.byType(Badge), findsNWidgets(4), reason: '1 done, 2-4 locked');
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('three wrong cuts fail the stage and keep what was found', (
+    tester,
+  ) async {
+    await open(
+      tester,
+      const Size(390, 844),
+      progress: Progress(knowsHowTo: true),
+    );
+    await tapAndSettle(tester, find.byType(PillButton).first);
+    await tapAndSettle(tester, find.byKey(const ValueKey('stage1')));
+
+    await landOn(tester);
+    final found = game(tester).round.target;
+    await tapAndSettle(tester, find.byType(PillButton));
+
+    final target = game(tester).round.target;
+    final wrong = content.cuts.keys.firstWhere((c) => c != target);
+    for (var lives = 2; lives >= 0; lives--) {
+      await landOn(tester, cut: wrong);
+      expect(game(tester).round.answer, Answer.wrong);
+      expect(game(tester).round.target, target, reason: 'same question');
+      final sheet = tester.widget<ResultSheet>(find.byType(ResultSheet));
+      expect(sheet.lives, lives);
+      expect(find.text('2/8'), findsNothing, reason: 'counter hidden');
+      await tapAndSettle(tester, find.byType(PillButton));
+    }
+    expect(find.byType(StageEndScreen), findsOneWidget);
+    expect(
+      tester.widget<StageEndScreen>(find.byType(StageEndScreen)).cleared,
+      isFalse,
+    );
+    expect(store.progress.foundCuts, {found});
+    expect(store.progress.clearedStages, isEmpty);
+
+    // Trying again starts from the first question with all lives.
+    await tapAndSettle(tester, find.byType(PillButton).first);
     expect(find.byType(PlayScreen), findsOneWidget);
+    expect(find.text('1/8'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('the cut guide shows found cuts and hides the rest', (
+    tester,
+  ) async {
+    await open(
+      tester,
+      const Size(390, 844),
+      progress: Progress(foundCuts: {'rosu', 'bara'}),
+    );
+    await tapAndSettle(tester, find.text('ずかん'));
+    expect(find.byType(GuideScreen), findsOneWidget);
+    expect(find.text('2/8'), findsOneWidget);
+    expect(find.text('ロース'), findsOneWidget);
+    expect(find.text('ばら'), findsOneWidget);
+    expect(find.text('？？？'), findsNWidgets(6));
+    await tapAndSettle(tester, find.byType(BackButton));
+    expect(find.byType(TitleScreen), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
   });
 }
