@@ -121,8 +121,12 @@ class GameContent {
     'confetti_piece_5.webp',
   ];
 
-  Future<void> loadMaster() =>
+  /// The confetti, for the master screen and correct answers (mockups 05,
+  /// 11 and 21).
+  Future<void> loadConfetti() =>
       images.loadAll(['confetti.webp', ...confettiPieces]);
+
+  Future<void> loadMaster() => loadConfetti();
 
   Future<void> loadStage(int stage) =>
       images.loadAll(stageImages[stage] ?? const []);

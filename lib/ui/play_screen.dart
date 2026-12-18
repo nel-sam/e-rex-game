@@ -1,4 +1,4 @@
-import 'furigana_text.dart';
+import 'dart:async';
 
 import 'package:flame/game.dart';
 import 'package:flutter/services.dart';
@@ -15,12 +15,14 @@ import '../platform/line/line_service.dart';
 import '../platform/progress_store.dart';
 import '../platform/sound.dart';
 import 'debug_readout.dart';
+import 'furigana_text.dart';
 import 'how_to_screen.dart';
 import 'illustrations.dart';
 import 'level_up_screen.dart';
 import 'obstacles_screen.dart';
 import 'question_sign.dart';
 import 'result_sheet.dart';
+import 'rewards.dart';
 import 'style.dart';
 import 'widgets.dart';
 
@@ -111,12 +113,21 @@ class _PlayScreenState extends State<PlayScreen> {
     bigSign: widget.stage >= 3,
   );
 
+  bool _confettiReady = false;
+
   @override
   void initState() {
     super.initState();
     _lifecycle = AppLifecycleListener(onInactive: _pause, onHide: _pause);
     _game.phase.addListener(_onPhase);
     widget.sound.music = true;
+    // Small, and needed only once an answer is right. Images still loading
+    // must not be drawn, so the confetti waits for all of them.
+    unawaited(
+      widget.content.loadConfetti().then((_) {
+        if (mounted) setState(() => _confettiReady = true);
+      }),
+    );
   }
 
   @override
@@ -453,6 +464,10 @@ class _PlayScreenState extends State<PlayScreen> {
     final round = _game.round;
     final answer = round.answer!;
     return [
+      // Mockups 05 and 11.
+      if (_confettiReady &&
+          (answer == Answer.best || answer == Answer.alsoCorrect))
+        Positioned.fill(child: Confetti(widget.content.images)),
       Positioned(
         top: 34 + _layout.hudShift,
         left: 20,
@@ -504,13 +519,13 @@ class _PlayScreenState extends State<PlayScreen> {
   Widget _hintPill(BuildContext context, Hint hint) {
     final l10n = AppLocalizations.of(context);
     return Positioned(
-      left: 30,
-      right: 30,
+      left: 16,
+      right: 16,
       bottom: 46 + widget.insets.bottom,
       child: IgnorePointer(
         child: Center(
           child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 6),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
             decoration: BoxDecoration(
               color: Palette.white,
               borderRadius: BorderRadius.circular(24),

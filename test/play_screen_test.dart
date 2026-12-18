@@ -24,6 +24,7 @@ import 'package:tonde_buibui/ui/origin_screen.dart';
 import 'package:tonde_buibui/ui/play_screen.dart';
 import 'package:tonde_buibui/ui/question_sign.dart';
 import 'package:tonde_buibui/ui/result_sheet.dart';
+import 'package:tonde_buibui/ui/rewards.dart';
 import 'package:tonde_buibui/ui/settings_screen.dart';
 import 'package:tonde_buibui/ui/stage_end_screen.dart';
 import 'package:tonde_buibui/ui/stage_select_screen.dart';
@@ -1159,6 +1160,31 @@ void main() {
       await tester.pumpWidget(const SizedBox());
     });
   }
+
+  testWidgets('confetti falls over right answers only', (tester) async {
+    await open(
+      tester,
+      const Size(390, 844),
+      progress: Progress(knowsHowTo: true),
+    );
+    await tester.runAsync(() => content.loadConfetti());
+    await tapAndSettle(tester, find.byType(PillButton).first);
+    await tapAndSettle(tester, find.byKey(const ValueKey('stage1')));
+    expect(find.byType(Confetti), findsNothing, reason: 'not in flight');
+    await landOn(tester);
+    expect(find.byType(Confetti), findsOneWidget);
+    await goOn(tester);
+    expect(find.byType(Confetti), findsNothing);
+    final target = game(tester).round.target;
+    await landOn(
+      tester,
+      cut: content.cuts.keys.firstWhere(
+        (c) => c != target && !game(tester).round.alsoCorrect.contains(c),
+      ),
+    );
+    expect(find.byType(Confetti), findsNothing, reason: 'a miss');
+    await tester.pumpWidget(const SizedBox());
+  });
 
   testWidgets('with reduced motion, screens appear without fading', (
     tester,

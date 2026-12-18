@@ -62,12 +62,7 @@ class _SunburstBackgroundState extends State<SunburstBackground> {
       child: Stack(
         fit: StackFit.expand,
         children: [
-          if (confetti != null)
-            IgnorePointer(
-              child: MediaQuery.disableAnimationsOf(context)
-                  ? _StillConfetti(confetti)
-                  : _FallingConfetti(confetti),
-            ),
+          if (confetti != null) Confetti(confetti),
           widget.builder(context, _anchor),
         ],
       ),
@@ -128,6 +123,21 @@ class _Sunburst extends CustomPainter {
 
   @override
   bool shouldRepaint(_Sunburst old) => old.centre != centre;
+}
+
+/// Confetti over a celebration: pieces drifting down, or with reduced
+/// motion the still arrangement. Draws nothing until its art has loaded.
+class Confetti extends StatelessWidget {
+  const Confetti(this.images, {super.key});
+
+  final Images images;
+
+  @override
+  Widget build(BuildContext context) => IgnorePointer(
+    child: MediaQuery.disableAnimationsOf(context)
+        ? _StillConfetti(images)
+        : _FallingConfetti(images),
+  );
 }
 
 /// effects/confetti: the still arrangement, for reduced motion. Drawn for a

@@ -1,5 +1,3 @@
-import 'furigana_text.dart';
-
 import 'package:flutter/widgets.dart';
 
 import '../content.dart';
@@ -7,6 +5,7 @@ import '../core/cuts.dart';
 import '../core/round.dart';
 import '../core/stage_run.dart';
 import '../l10n/app_localizations.dart';
+import 'furigana_text.dart';
 import 'style.dart';
 import 'widgets.dart';
 
