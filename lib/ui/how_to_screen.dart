@@ -22,6 +22,7 @@ class HowToScreen extends StatelessWidget {
     required this.height,
     required this.insets,
     required this.onBack,
+    required this.onObstacles,
     this.onStart,
   });
 
@@ -29,6 +30,9 @@ class HowToScreen extends StatelessWidget {
   final double height;
   final EdgeInsets insets;
   final VoidCallback onBack;
+
+  /// Opens the page about wind and birds (mockup 17).
+  final VoidCallback onObstacles;
   final VoidCallback? onStart;
 
   @override
@@ -59,7 +63,27 @@ class HowToScreen extends StatelessWidget {
                 children: [
                   BackButton(label: l10n.back, onPressed: onBack),
                   const SizedBox(width: 15),
-                  FuriganaText(l10n.howToTitle, style: headingStyle(28)),
+                  Expanded(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: FuriganaText(
+                        l10n.howToTitle,
+                        style: headingStyle(28),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  SizedBox(
+                    width: 140,
+                    child: PillButton(
+                      label: l10n.obstaclesTitle,
+                      color: Palette.white,
+                      height: 44,
+                      fontSize: 14,
+                      onPressed: onObstacles,
+                    ),
+                  ),
                 ],
               ),
               const SizedBox(height: 12),

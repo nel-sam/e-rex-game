@@ -19,6 +19,7 @@ import 'package:tonde_buibui/ui/guide_screen.dart';
 import 'package:tonde_buibui/ui/how_to_screen.dart';
 import 'package:tonde_buibui/ui/level_up_screen.dart';
 import 'package:tonde_buibui/ui/master_screen.dart';
+import 'package:tonde_buibui/ui/obstacles_screen.dart';
 import 'package:tonde_buibui/ui/origin_screen.dart';
 import 'package:tonde_buibui/ui/play_screen.dart';
 import 'package:tonde_buibui/ui/question_sign.dart';
@@ -109,7 +110,15 @@ void main() {
     expect(find.byType(StageSelectScreen), findsOneWidget);
     await tapAndSettle(tester, find.byKey(const ValueKey('stage1')));
     expect(find.byType(HowToScreen), findsOneWidget);
-    await tapAndSettle(tester, find.byType(PillButton).first);
+    await tapAndSettle(
+      tester,
+      find
+          .descendant(
+            of: find.byType(HowToScreen),
+            matching: find.byType(PillButton),
+          )
+          .last,
+    );
     expect(find.byType(PlayScreen), findsOneWidget);
   }
 
@@ -193,9 +202,9 @@ void main() {
     expect(find.byType(PauseButton), findsOneWidget);
     await tester.sendKeyEvent(LogicalKeyboardKey.escape);
     await tester.pump();
-    expect(find.byType(PillButton), findsNWidgets(3));
+    expect(find.byType(PillButton), findsNWidgets(4));
     await passTime(tester, 20);
-    expect(find.byType(PillButton), findsNWidgets(3), reason: 'time must stop');
+    expect(find.byType(PillButton), findsNWidgets(4), reason: 'time must stop');
     await tester.sendKeyEvent(LogicalKeyboardKey.escape);
     await tester.pump();
     expect(find.byType(PillButton), findsNothing);
@@ -209,7 +218,7 @@ void main() {
     await tester.pump();
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
     await tester.pump();
-    expect(find.byType(PillButton), findsNWidgets(3));
+    expect(find.byType(PillButton), findsNWidgets(4));
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
     await tester.pumpWidget(const SizedBox());
   });
@@ -231,7 +240,7 @@ void main() {
     await tester.pump();
     expect(find.byType(HowToScreen), findsNothing);
 
-    await tester.tap(find.byType(PillButton).at(2));
+    await tester.tap(find.byType(PillButton).at(3));
     await tester.pump();
     expect(find.byType(StageSelectScreen), findsOneWidget);
     expect(store.progress.knowsHowTo, isTrue);
@@ -636,6 +645,176 @@ void main() {
     await tapAndSettle(tester, find.byType(BackButton));
     await tapAndSettle(tester, find.byType(BackButton));
     expect(findText('せってい'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('pausing, then the obstacles page and back, leaves the game '
+      'exactly as it was', (tester) async {
+    await open(
+      tester,
+      const Size(390, 844),
+      progress: Progress(knowsHowTo: true, clearedStages: {1, 2}),
+    );
+    await tester.runAsync(() async {
+      await content.loadStage(3);
+      await content.loadObstacles();
+    });
+    await tapAndSettle(tester, find.byType(PillButton).first);
+    await tapAndSettle(tester, find.byKey(const ValueKey('stage3')));
+    await tester.pump();
+    // Second question, so birds are about. Fly for a while.
+    await landOn(tester);
+    await goOn(tester);
+    await tester.tapAt(const Offset(195, 500));
+    for (var i = 0; i < 30; i++) {
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+    final flight = game(tester);
+    String state() {
+      final r = flight.round;
+      final f = r.flight;
+      return [
+        r.phase,
+        r.target,
+        r.progress,
+        f.x,
+        f.y,
+        f.vx,
+        f.vy,
+        r.sinceBump,
+        r.stunned,
+        [for (final b in r.birds?.birds ?? const []) '${b.x},${b.y}'],
+        r.wind?.phase,
+        flight.paused,
+      ].join('|');
+    }
+
+    await tapAndSettle(tester, find.byType(PauseButton));
+    final before = state();
+    expect(flight.paused, isTrue);
+    await tapAndSettle(tester, findText('空の おじゃまもの'));
+    expect(find.byType(ObstaclesScreen), findsOneWidget);
+    for (var i = 0; i < 40; i++) {
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+    expect(state(), before, reason: 'nothing moves behind the page');
+    await tapAndSettle(tester, find.byType(BackButton));
+    expect(find.byType(ObstaclesScreen), findsNothing);
+    expect(findText('ひとやすみ'), findsOneWidget, reason: 'still paused');
+    // Through how to play as well, closing the page with escape.
+    await tapAndSettle(tester, findText('あそびかた'));
+    await tapAndSettle(tester, findText('空の おじゃまもの').last);
+    expect(find.byType(ObstaclesScreen), findsOneWidget);
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pump();
+    expect(find.byType(ObstaclesScreen), findsNothing);
+    expect(find.byType(HowToScreen), findsOneWidget);
+    await tapAndSettle(tester, find.byType(BackButton));
+    expect(state(), before);
+    await tapAndSettle(tester, findText('つづける'));
+    expect(flight.paused, isFalse);
+    expect(state(), isNot(before), reason: 'flying again');
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  for (final (points, unlocked) in [(0, false), (220, true)]) {
+    testWidgets('the obstacles page shows helpful outfits '
+        '${unlocked ? 'when unlocked' : 'as silhouettes while locked'}', (
+      tester,
+    ) async {
+      await open(
+        tester,
+        const Size(390, 844),
+        progress: Progress(points: points),
+      );
+      await tester.runAsync(() => content.loadObstacles());
+      await tapAndSettle(tester, find.byType(PillButton).first);
+      await tapAndSettle(tester, find.byKey(const ValueKey('stage1')));
+      expect(find.byType(HowToScreen), findsOneWidget);
+      await tapAndSettle(tester, findText('空の おじゃまもの'));
+      await tester.pump();
+      expect(find.byType(ObstaclesScreen), findsOneWidget);
+      final helpers = ObstaclesScreen.helpers(content.tuning.looks);
+      expect(helpers.map((h) => (h.$1.id, h.$2)), [
+        ('pilot', false),
+        ('origami', true),
+      ]);
+      for (final (look, _) in helpers) {
+        final card = find.byWidgetPredicate(
+          (w) =>
+              w is RawImage &&
+              w.image!.isCloneOf(
+                content.images.fromCache('${look.id}_card.webp'),
+              ),
+        );
+        await tester.ensureVisible(card);
+        final image = tester.widget<RawImage>(card);
+        expect(
+          image.color,
+          unlocked ? isNull : isNotNull,
+          reason: '${look.id}: a flat silhouette while locked',
+        );
+      }
+      await tapAndSettle(tester, find.byType(BackButton));
+      expect(find.byType(HowToScreen), findsOneWidget);
+      await tester.pumpWidget(const SizedBox());
+    });
+  }
+
+  for (final size in const [
+    Size(360, 640),
+    Size(390, 844),
+    Size(430, 932),
+    Size(1280, 800),
+  ]) {
+    testWidgets('the obstacles page scrolls at '
+        '${size.width.toInt()} x ${size.height.toInt()}', (tester) async {
+      await open(tester, size);
+      await tester.runAsync(() => content.loadObstacles());
+      await tapAndSettle(tester, find.byType(PillButton).first);
+      await tapAndSettle(tester, find.byKey(const ValueKey('stage1')));
+      await tapAndSettle(tester, findText('空の おじゃまもの'));
+      await tester.pump();
+      for (final text in [
+        '風',
+        'ふくと、横に ながされる。\nはんたいに うごいて もどろう。',
+        '鳥（シマエナガ）',
+        'なし',
+        '風と鳥',
+        '風に ながされにくい',
+      ]) {
+        await tester.ensureVisible(findText(text).last);
+        await tester.pump();
+      }
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox());
+    });
+  }
+
+  testWidgets('outfits stay hidden on the outfit screen until unlocked', (
+    tester,
+  ) async {
+    await open(tester, const Size(390, 844), progress: Progress(points: 46));
+    await tester.runAsync(() => content.loadCloset());
+    await tapAndSettle(tester, findText('きせかえ'));
+    for (final look in content.tuning.looks.all) {
+      final image = tester.widget<RawImage>(
+        find.byWidgetPredicate(
+          (w) =>
+              w is RawImage &&
+              w.image!.isCloneOf(
+                content.images.fromCache('${look.id}_card.webp'),
+              ),
+        ),
+      );
+      expect(
+        image.color,
+        content.tuning.looks.isUnlocked(look, store.progress)
+            ? isNull
+            : isNotNull,
+        reason: look.id,
+      );
+    }
     await tester.pumpWidget(const SizedBox());
   });
 

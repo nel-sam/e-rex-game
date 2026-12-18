@@ -98,6 +98,16 @@ class GameContent {
     ],
   ]);
 
+  /// Everything the obstacles page (mockup 17) shows.
+  Future<void> loadObstacles() => images.loadAll(
+    {
+      for (final stage in const [2, 3, 4]) ...?stageImages[stage],
+      'pilot_card.webp',
+      'origami_card.webp',
+      'erex_mark.webp',
+    }.toList(),
+  );
+
   /// The cut guide's star field.
   Future<void> loadGuide() => images.loadAll(const ['stars_cut_guide.webp']);
 

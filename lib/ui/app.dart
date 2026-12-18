@@ -15,6 +15,7 @@ import 'furigana_text.dart';
 import 'leave_game.dart';
 import 'level_up_screen.dart';
 import 'master_screen.dart';
+import 'obstacles_screen.dart';
 import 'origin_screen.dart';
 import 'play_screen.dart';
 import 'portrait_frame.dart';
@@ -106,6 +107,9 @@ enum _Screen {
 
   /// The drawing ブイちゃん comes from (mockup 23).
   origin,
+
+  /// Wind and birds (mockup 17), from how to play.
+  obstacles,
 }
 
 /// Title, stage select, how to play before the first flight, the game, the
@@ -245,6 +249,11 @@ class _ScreensState extends State<_Screens> {
     _show(_Screen.origin);
   }
 
+  Future<void> _openObstacles() async {
+    await widget.content.loadObstacles();
+    if (mounted && _screen == _Screen.howTo) _show(_Screen.obstacles);
+  }
+
   Future<void> _openGuide() async {
     await widget.content.loadGuide();
     if (mounted && _screen == _Screen.title) _show(_Screen.guide);
@@ -306,6 +315,7 @@ class _ScreensState extends State<_Screens> {
         height: height,
         insets: insets,
         onBack: () => _show(_Screen.stages),
+        onObstacles: _openObstacles,
         onStart: () => _show(_Screen.play),
       ),
       _Screen.play => PlayScreen(
@@ -374,6 +384,13 @@ class _ScreensState extends State<_Screens> {
         onChanged: store.save,
         onOrigin: () => _openOrigin(back: _Screen.settings),
         onBack: () => _show(_Screen.title),
+      ),
+      _Screen.obstacles => ObstaclesScreen(
+        content: content,
+        progress: _progress,
+        height: height,
+        insets: insets,
+        onBack: () => _show(_Screen.howTo),
       ),
       _Screen.origin => OriginScreen(
         content: content,

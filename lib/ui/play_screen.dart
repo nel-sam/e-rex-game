@@ -18,6 +18,7 @@ import 'debug_readout.dart';
 import 'how_to_screen.dart';
 import 'illustrations.dart';
 import 'level_up_screen.dart';
+import 'obstacles_screen.dart';
 import 'question_sign.dart';
 import 'result_sheet.dart';
 import 'style.dart';
@@ -80,6 +81,15 @@ class _PlayScreenState extends State<PlayScreen> {
   late final AppLifecycleListener _lifecycle;
   bool _paused = false;
   bool _howTo = false;
+
+  /// The obstacles page, over the pause menu or how to play. The game stays
+  /// paused underneath, exactly as it was.
+  bool _obstacles = false;
+
+  Future<void> _openObstacles() async {
+    await widget.content.loadObstacles();
+    if (mounted && _paused) setState(() => _obstacles = true);
+  }
 
   /// The current landing has been counted.
   bool _answered = false;
@@ -234,9 +244,9 @@ class _PlayScreenState extends State<PlayScreen> {
       }
       return KeyEventResult.handled;
     }
-    if (_howTo) {
+    if (_obstacles || _howTo) {
       if (key == LogicalKeyboardKey.escape && event is KeyDownEvent) {
-        setState(() => _howTo = false);
+        setState(() => _obstacles ? _obstacles = false : _howTo = false);
       }
       return KeyEventResult.handled;
     }
@@ -324,6 +334,15 @@ class _PlayScreenState extends State<PlayScreen> {
               height: widget.height,
               insets: widget.insets,
               onBack: () => setState(() => _howTo = false),
+              onObstacles: _openObstacles,
+            ),
+          if (_obstacles)
+            ObstaclesScreen(
+              content: widget.content,
+              progress: widget.store.progress,
+              height: widget.height,
+              insets: widget.insets,
+              onBack: () => setState(() => _obstacles = false),
             ),
           if (_showingLevelUp) _levelUpLayer(),
           if (DebugReadout.enabled)
@@ -543,6 +562,14 @@ class _PlayScreenState extends State<PlayScreen> {
                 height: 50,
                 fontSize: 17,
                 onPressed: () => setState(() => _howTo = true),
+              ),
+              const SizedBox(height: 12),
+              PillButton(
+                label: l10n.obstaclesTitle,
+                color: Palette.white,
+                height: 50,
+                fontSize: 17,
+                onPressed: _openObstacles,
               ),
               const SizedBox(height: 12),
               PillButton(
