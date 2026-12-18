@@ -4,11 +4,12 @@ A small learning game for E-REX. Players fly a winged pig, ブイちゃん, into
 right part of a cloud shaped like a butcher's chart. Built with Flutter and
 Flame for iOS, Android and the web, including as a LINE Mini App.
 
-Status: **milestone 5, polish.** All four stages, levels, outfits, the master
-screen, settings (sound switch, Japanese or English, credits), screen
-transitions, reduced motion and accessibility checks. Release preparation
-comes next.
-The brief is in `handoff/PROMPT.md`. Choices it left open are in
+Status: **phase 2.** All four stages, levels, outfits, the master screen,
+settings (sound, Japanese or English, furigana, credits), the origin page,
+the obstacles page, screen-reader labels and the supplied phase 2 artwork.
+Release preparation (milestone 6) comes next.
+The brief is in `handoff/PROMPT.md`, and phase 2's in
+`handoff-phase2/PROMPT-PHASE-2.md`. Choices they left open are in
 [DECISIONS.md](DECISIONS.md).
 
 ## Set up
@@ -43,7 +44,8 @@ frame rate and LINE status on a phone.
 | Change | Then |
 |---|---|
 | Text in `lib/l10n/*.arb` or `assets/data/*.json` | `.venv/bin/python tools/subset_fonts.py`. It fails if a font lacks a character. |
-| Artwork | `tools/prepare_images.sh` (needs `cwebp`) |
+| Japanese text with kanji | Add its reading to `assets/data/furigana_ja.json` (screen text) or `furigana_data_ja.json` (cuts and questions), written ｜漢字《かんじ》. A test fails if a kanji has no reading. |
+| Artwork | `tools/prepare_images.sh` (needs `cwebp`; reads `handoff/` and `handoff-phase2/`) |
 | Game feel | Edit `assets/data/tuning.json` |
 | Store app ID | Edit `config/app_id.xcconfig`, the only place it is set |
 
@@ -53,8 +55,8 @@ frame rate and LINE status on a phone.
 |---|---|
 | `lib/core` | Rules in plain Dart: hit testing, flight, steering, wind and birds, one round, a stage's questions and lives, levels, looks and perks, saved progress |
 | `lib/game` | Flame: draws a round and passes it time and input |
-| `lib/ui` | Flutter widgets: title, stage select, how to play, play, result sheet, stage end, level up, outfits, cut guide, master, settings |
-| `lib/platform` | LINE, saving, sound and start-up code |
+| `lib/ui` | Flutter widgets: title, stage select, how to play, obstacles, play, result sheet, stage end, level up, outfits, origin, cut guide, master, settings and credits, furigana text, the leave-the-game card |
+| `lib/platform` | LINE, saving, sound, opening web pages and start-up code |
 | `tools/liff` | TypeScript bridge to LINE's LIFF SDK |
 
 ## Hosting and LINE
@@ -73,6 +75,11 @@ In the LINE Developers Console, set the LIFF endpoint URL to the site root.
 - Audio files. Sound is wired and switched by settings; an audio package is
   added (and vetted) when the files arrive.
 - E-REX's approval of the English cut names and chart labels.
-- The credits list fonts and engine only. Who drew ブイちゃん, and the origin
-  page, wait for the materials.
+- Approval of text written for phase 2 that was not supplied: the
+  leave-the-game card, the e-rex.jp button, the stage 4 dish names in
+  `questions.json`, and the readings added for 日本語, 作りました,
+  しょうが焼き and 角煮.
+- Opening e-rex.jp on iOS and Android needs a package such as `url_launcher`,
+  to be vetted and approved. Until then the link shows on the web only.
+- iOS was not built or run in phase 2. Android was built but not run.
 - Final app ID, LIFF IDs and Azure details.

@@ -177,7 +177,7 @@ Choices made where the brief left room, with the reason for each.
   brief said to use it). English is chosen in settings and saved; `?lang=en`
   or `?lang=ja` on the web overrides the setting, for demos.
 - **Settings** open from a gear at the top right of the title screen: sound
-  on or off, 日本語 or English, and credits with every licence the app ships.
+  on or off, 日本語 or English, furigana (Japanese only) and credits.
 - **In English, cut names are translated everywhere, the chart included**
   (decided during milestone 5; the brief kept the Japanese name as the
   learning target). The sign, result sheet and guide show the English name
@@ -190,7 +190,7 @@ Choices made where the brief left room, with the reason for each.
   works, but no audio package is included until the audio files exist. Settings
   says 「おとは じゅんびちゅう」 under the switch meanwhile.
 - **The font licences (SIL OFL)** are shipped in `assets/licenses` and listed
-  in the credits.
+  with the other licences (see Phase 2).
 - **Japanese line breaks** come from the data, which breaks lines by hand. A
   test checks that no line is too long for its box, so none wraps by itself in
   the middle of a word. The question sign shrinks text instead of wrapping.
@@ -203,9 +203,66 @@ Choices made where the brief left room, with the reason for each.
 - **Progress is one small JSON record** with a format version, saved under the
   key `progress` (local storage on the web). Damaged or unversioned data starts
   fresh. A save from a newer version keeps the fields this version knows.
-- Settings (`language`, `muted`) are saved with progress.
+- Settings (`language`, `muted`, `furigana`) are saved with progress.
+  `furigana` was added in phase 2 without a new version number; older saves
+  lack it and read as on. A test loads a phase 1 save.
 - If storage is unavailable, as in some private browser windows, the game still
   runs and forgets progress when closed.
+
+## Phase 2
+
+- **Furigana** sit over every kanji in Japanese, on by default, with an
+  オン/オフ switch in settings that shows only in Japanese. Readings are kept
+  apart from the text, in `furigana_ja.json` (screen text, by string key) and
+  `furigana_data_ja.json` (cuts and questions), written ｜漢字《かんじ》. At run
+  time the shown text is matched to a reading: the whole string, then strings
+  with placeholders, then the longest known pieces inside it. Text with no
+  match shows plain. A test checks that every kanji in the language files and
+  data has a reading. The reading is half the text size, at least 9, and adds
+  no width, so lines break as before. Screen readers get the plain text once.
+  Readings were added for 日本語, 作りました, しょうが焼き and 角煮.
+- **Level-up messages** come from `level_up_text.json`; a look without one
+  falls back to its name and perk.
+- **Stage 4's answer screen says which dish the cut suits** (「カレーにぴったり」).
+  The dish comes from a new `dish` field in `questions.json`, taken from each
+  question's own wording. The questions themselves are unchanged.
+- **Screen-reader labels** use the supplied strings. A bird warning is also
+  announced as it appears.
+- **The golden pig** uses E-REX Premium colours. On the dark skies of stages 3
+  and 4 it gets a thin white outline, as gold on navy was hard to see.
+- **The origami wings** use E-REX colours.
+- **Supplied artwork** replaces the drawn steering, wind and fall arrows, the
+  flap lines, the sun, the star fields and the confetti. The level-up rays and
+  the small icons stay drawn in code: the supplied rays file has a fixed disc
+  baked in, and the icons already match the supplied art.
+- **Confetti** falls over right answers (mockups 05 and 11) and on the master
+  screen. With reduced motion, the supplied still arrangement shows instead.
+  Its pieces load when a flight starts, not on the first visit.
+- **The origin page** (mockup 23) opens from a button on the outfit screen and
+  from the credits. The drawing is a byte-for-byte copy of the supplied file
+  and loads only when the page opens.
+- **Licences are tucked away.** They are needed for the open-source parts the
+  app ships, but the credits now show only who drew ブイちゃん, the fonts and the
+  engine, with a small ライセンス link. Its list shows package names, and each
+  opens to its full licence.
+- **The obstacles page** (mockup 17) opens from a button on how to play and
+  from the pause menu. During a flight it opens only while paused, over the
+  game, so the game stays exactly as it was. Its helpful outfits come from
+  the outfits' perks (bird steering, less wind drift), so they follow
+  `tuning.json`. Locked ones show as a flat silhouette, like the outfit screen.
+- **Screen 22 is a reference only.** No page was made for it; the outfit
+  screen's gold card became pale gold to match it. `growthTitle` is in the
+  language files but unused.
+- **First visit on the web** (`tools/measure_load.mjs`, same machine, before =
+  milestone 5 at `ce60321`): 4G 2,355 KB in 41 requests, playable in 3.04 s,
+  became 2,387 KB in 47 requests, 3.18 s. Slow 4G: 13.19 s became 13.48 s. The
+  extra requests are the two readings files, the level-up messages and three
+  small arrow and flap images used in the first flight.
+- **Differences from the mockups left in place** (checked at 390 x 844):
+  the outfit screen has no background clouds; the master screen has no
+  product block (see Levels and outfits); how to play has the obstacles button,
+  which mockup 03 predates; pig and bird positions in flight follow the game,
+  not the mockup.
 
 ## Packages
 
