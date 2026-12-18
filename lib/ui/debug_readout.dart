@@ -39,7 +39,7 @@ class DebugReadout extends StatelessWidget {
             builder: (context, _) => Text(
               ' ready ${readyMilliseconds?.round()} ms'
               ' | ${game.framesPerSecond.value} fps'
-              ' | LINE ${line.status.value.name} ',
+              ' | ${_lineLabel(line.status.value)} ',
               style: bodyStyle(11),
             ),
           ),
@@ -47,4 +47,12 @@ class DebugReadout extends StatelessWidget {
       ),
     );
   }
+
+  static String _lineLabel(LineStatus status) => switch (status) {
+    LineStatus.off => 'LINE off (no LIFF ID)',
+    LineStatus.starting => 'LINE starting',
+    LineStatus.inLine => 'inside LINE',
+    LineStatus.browser => 'normal browser (LIFF ok)',
+    LineStatus.failed => 'LIFF failed',
+  };
 }
