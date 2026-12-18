@@ -70,6 +70,7 @@ class PillButton extends StatelessWidget {
     this.color = Palette.green,
     this.height = 62,
     this.fontSize = 22,
+    this.textColor = Palette.ink,
   });
 
   static const _shadow = 6.0;
@@ -83,6 +84,7 @@ class PillButton extends StatelessWidget {
   /// Height of the pill without its shadow.
   final double height;
   final double fontSize;
+  final Color textColor;
 
   @override
   Widget build(BuildContext context) {
@@ -115,7 +117,7 @@ class PillButton extends StatelessWidget {
                 label,
                 style: headingStyle(
                   fontSize,
-                  color: onPressed == null ? Palette.mutedInk : Palette.ink,
+                  color: onPressed == null ? Palette.mutedInk : textColor,
                 ),
               ),
             ),

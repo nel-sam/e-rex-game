@@ -3,6 +3,7 @@ import 'dart:math';
 import 'chart.dart';
 import 'flight.dart';
 import 'layout.dart';
+import 'looks.dart';
 import 'obstacles.dart';
 import 'tuning.dart';
 
@@ -36,8 +37,9 @@ class Round {
     this.stage = 1,
     this.wind,
     this.birds,
+    Perk perk = Perk.none,
   }) : flight = Flight(
-         tuning: tuning.flight,
+         tuning: perk.apply(tuning.flight),
          bounds: layout.flightBounds,
          start: layout.startPosition(tuning.flight.start),
        );

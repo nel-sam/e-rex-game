@@ -69,6 +69,23 @@ class GameContent {
     ],
   };
 
+  /// The parts of a look, put together by PigPainter.
+  static List<String> lookImages(String look) => [
+    for (final part in ['back', 'wing', 'front_happy', 'front_oops'])
+      '${look}_$part.webp',
+  ];
+
+  /// Loads a look's parts. The first look is loaded with the flight images.
+  Future<void> loadLook(String look) => images.loadAll(lookImages(look));
+
+  /// Every look's parts and card, for the outfit screen.
+  Future<void> loadCloset() => images.loadAll([
+    for (final look in tuning.looks.all) ...[
+      ...lookImages(look.id),
+      '${look.id}_card.webp',
+    ],
+  ]);
+
   Future<void> loadStage(int stage) =>
       images.loadAll(stageImages[stage] ?? const []);
 

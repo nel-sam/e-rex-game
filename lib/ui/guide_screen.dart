@@ -22,6 +22,7 @@ class GuideScreen extends StatelessWidget {
     required this.height,
     required this.insets,
     required this.onBack,
+    this.onMaster,
   });
 
   /// Chart point (0, 0) on the screen and the chart's size, from the mockup.
@@ -57,6 +58,9 @@ class GuideScreen extends StatelessWidget {
   final double height;
   final EdgeInsets insets;
   final VoidCallback onBack;
+
+  /// Opens the 部位マスター screen again. Null until it has been shown.
+  final VoidCallback? onMaster;
 
   @override
   Widget build(BuildContext context) {
@@ -125,11 +129,23 @@ class GuideScreen extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 22),
-              Text(
-                l10n.collectAll,
-                textAlign: TextAlign.center,
-                style: bodyStyle(16, color: Palette.white),
-              ),
+              if (onMaster case final onMaster?)
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 40),
+                  child: PillButton(
+                    label: l10n.master,
+                    color: Palette.yellow,
+                    height: 54,
+                    fontSize: 19,
+                    onPressed: onMaster,
+                  ),
+                )
+              else
+                Text(
+                  l10n.collectAll,
+                  textAlign: TextAlign.center,
+                  style: bodyStyle(16, color: Palette.white),
+                ),
             ],
           ),
         ),

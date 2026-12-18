@@ -163,6 +163,7 @@ class _StageEndScreenState extends State<StageEndScreen>
       canvas,
       widget.content,
       PigView.front,
+      look: widget.content.tuning.looks.worn(widget.progress).id,
       at: Offset(size.width / 2, size.height / 2 + wave * 6),
       scale: scale,
       oops: !widget.cleared,

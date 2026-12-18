@@ -22,7 +22,8 @@ class Illustration extends CustomPainter {
   bool shouldRepaint(Illustration oldDelegate) => true;
 }
 
-/// Draws ブイちゃん with the middle of the body at [at].
+/// Draws ブイちゃん in [look] with the middle of the body at [at]. The
+/// look's images must be loaded.
 void drawPig(
   Canvas canvas,
   GameContent content,
@@ -32,12 +33,13 @@ void drawPig(
   double tiltDegrees = 0,
   double wingAngle = 0,
   bool oops = false,
+  String look = 'baby',
 }) {
   final body = view == PigView.back
-      ? 'baby_back.webp'
+      ? '${look}_back.webp'
       : oops
-      ? 'baby_front_oops.webp'
-      : 'baby_front_happy.webp';
+      ? '${look}_front_oops.webp'
+      : '${look}_front_happy.webp';
   canvas.save();
   canvas.translate(at.dx, at.dy);
   canvas.rotate(tiltDegrees * pi / 180);
@@ -45,7 +47,7 @@ void drawPig(
   canvas.translate(-PigPainter.origin.dx, -PigPainter.origin.dy);
   PigPainter(
     body: content.images.fromCache(body),
-    wing: content.images.fromCache('baby_wing.webp'),
+    wing: content.images.fromCache('${look}_wing.webp'),
     view: view,
   ).paint(canvas, wingAngle: wingAngle);
   canvas.restore();

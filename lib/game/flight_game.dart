@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 
 import '../content.dart';
 import '../core/layout.dart';
+import '../core/looks.dart';
 import '../core/obstacles.dart';
 import '../core/round.dart';
 import '../core/stage_run.dart';
@@ -26,6 +27,7 @@ class FlightGame extends FlameGame {
     required this.content,
     required this.layout,
     required Ask ask,
+    required this.look,
     this.stage = 1,
     int questionNumber = 1,
     Set<String>? seenHints,
@@ -41,6 +43,9 @@ class FlightGame extends FlameGame {
 
   final GameContent content;
   final int stage;
+
+  /// The look being worn. Its perk applies from the next round.
+  Look look;
   final SkyTheme sky;
   final Random _random;
 
@@ -125,8 +130,9 @@ class FlightGame extends FlameGame {
       target: ask.best,
       alsoCorrect: ask.alsoCorrect,
       stage: stage,
+      perk: look.perk,
       wind: tuning.wind.activeAt(stage, questionNumber)
-          ? Wind(tuning.wind, _random)
+          ? Wind(tuning.wind, _random, strength: look.perk.windDrift)
           : null,
       birds: tuning.birds.activeAt(stage, questionNumber)
           ? Birds(tuning.birds, _random, screenWidth: GameLayout.width)

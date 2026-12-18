@@ -9,8 +9,11 @@ import 'package:tonde_buibui/game/flight_game.dart';
 import 'package:tonde_buibui/platform/line/line_service.dart';
 import 'package:tonde_buibui/platform/progress_store.dart';
 import 'package:tonde_buibui/ui/app.dart';
+import 'package:tonde_buibui/ui/closet_screen.dart';
 import 'package:tonde_buibui/ui/guide_screen.dart';
 import 'package:tonde_buibui/ui/how_to_screen.dart';
+import 'package:tonde_buibui/ui/level_up_screen.dart';
+import 'package:tonde_buibui/ui/master_screen.dart';
 import 'package:tonde_buibui/ui/play_screen.dart';
 import 'package:tonde_buibui/ui/question_sign.dart';
 import 'package:tonde_buibui/ui/result_sheet.dart';
@@ -57,6 +60,28 @@ void main() {
     await tester.tap(finder);
     await tester.pump();
     await tester.pump();
+  }
+
+  /// Taps the result sheet's button, and "later" if the level rose.
+  Future<void> goOn(WidgetTester tester) async {
+    await tapAndSettle(
+      tester,
+      find.descendant(
+        of: find.byType(ResultSheet),
+        matching: find.byType(PillButton),
+      ),
+    );
+    if (find.byType(LevelUpScreen).evaluate().isNotEmpty) {
+      await tapAndSettle(
+        tester,
+        find
+            .descendant(
+              of: find.byType(LevelUpScreen),
+              matching: find.byType(PillButton),
+            )
+            .first,
+      );
+    }
   }
 
   /// From the title, through the stages and how to play, into stage 1.
@@ -210,6 +235,15 @@ void main() {
       expect(game(tester).round.answer, Answer.best);
       expect(find.text('ずかんに登録したよ'), findsOneWidget);
       await tapAndSettle(tester, find.byType(PillButton));
+      // 5 best answers reach level 2, which unlocks no wings.
+      final levelUp = find.byType(LevelUpScreen);
+      expect(levelUp, question == 5 ? findsOneWidget : findsNothing);
+      if (question == 5) {
+        expect(find.textContaining('Lv.2', findRichText: true), findsOneWidget);
+        expect(find.text('つけてとぶ'), findsNothing);
+        await tapAndSettle(tester, find.text('つぎへ'));
+        expect(levelUp, findsNothing);
+      }
     }
     expect(asked, hasLength(8), reason: 'every cut once');
     expect(find.byType(StageEndScreen), findsOneWidget);
@@ -252,7 +286,7 @@ void main() {
       for (var question = 1; question <= total; question++) {
         await landOn(tester);
         expect(game(tester).round.answer, Answer.best);
-        await tapAndSettle(tester, find.byType(PillButton));
+        await goOn(tester);
       }
       expect(
         tester.widget<StageEndScreen>(find.byType(StageEndScreen)).cleared,
@@ -276,7 +310,7 @@ void main() {
     // Answer until a question with other accepted cuts comes up.
     while (game(tester).round.alsoCorrect.isEmpty) {
       await landOn(tester);
-      await tapAndSettle(tester, find.byType(PillButton));
+      await goOn(tester);
     }
     final points = store.progress.points;
     final other = game(tester).round.alsoCorrect.first;
@@ -350,6 +384,128 @@ void main() {
     expect(find.text('？？？'), findsNWidgets(6));
     await tapAndSettle(tester, find.byType(BackButton));
     expect(find.byType(TitleScreen), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('new wings at level 3 can be put on at once, perk and all', (
+    tester,
+  ) async {
+    await open(
+      tester,
+      const Size(390, 844),
+      // One best answer short of level 3.
+      progress: Progress(knowsHowTo: true, points: 18),
+    );
+    await tester.runAsync(() => content.loadLook('fluffy'));
+    await tapAndSettle(tester, find.byType(PillButton).first);
+    await tapAndSettle(tester, find.byKey(const ValueKey('stage1')));
+    final flight = game(tester);
+    expect(flight.look.id, 'baby');
+    final gravity = flight.round.flight.tuning.gravity;
+    await landOn(tester);
+    await tapAndSettle(tester, find.byType(PillButton));
+    expect(find.byType(LevelUpScreen), findsOneWidget);
+    expect(find.textContaining('Lv.3', findRichText: true), findsOneWidget);
+    expect(find.text('わた羽'), findsOneWidget);
+    expect(find.text('ゆっくり落ちる'), findsOneWidget);
+    await tapAndSettle(tester, find.text('つけてとぶ'));
+    await tester.pump();
+    expect(find.byType(LevelUpScreen), findsNothing);
+    expect(store.progress.wearing, 'fluffy');
+    expect(flight.look.id, 'fluffy');
+    expect(find.text('2/8'), findsOneWidget);
+    // The next flight falls more slowly.
+    expect(flight.round.flight.tuning.gravity, closeTo(gravity * 0.85, 1e-9));
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('outfits: unlocked looks can be worn, locked ones cannot', (
+    tester,
+  ) async {
+    // Level 5: baby, fluffy and pilot are unlocked. 6 points into the level.
+    await open(tester, const Size(390, 844), progress: Progress(points: 46));
+    await tester.runAsync(() => content.loadCloset());
+    await tapAndSettle(tester, find.text('きせかえ'));
+    await tester.pump();
+    expect(find.byType(ClosetScreen), findsOneWidget);
+    expect(find.text('Lv.5'), findsOneWidget);
+    expect(find.text('あと2つ正解で Lv.6'), findsOneWidget);
+    expect(find.text('つけてるよ'), findsOneWidget);
+    expect(find.text('もってるよ'), findsNWidgets(2));
+    expect(find.text('Lv.8でゲット'), findsOneWidget);
+    expect(find.text('Lv.20でゲット'), findsOneWidget);
+    expect(find.text('ちび羽：さいしょの すがた'), findsOneWidget);
+
+    await tapAndSettle(tester, find.text('ひこうき羽'));
+    expect(store.progress.wearing, 'pilot');
+    expect(find.text('ひこうき羽：左右にすばやく曲がれる'), findsOneWidget);
+    await tapAndSettle(tester, find.text('ちょう羽'));
+    expect(store.progress.wearing, 'pilot', reason: 'still locked');
+
+    await tapAndSettle(tester, find.byType(BackButton));
+    expect(find.byType(TitleScreen), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('finishing everything unlocks the golden pig, then the master '
+      'screen once, which the guide opens again', (tester) async {
+    await open(
+      tester,
+      const Size(390, 844),
+      progress: Progress(
+        knowsHowTo: true,
+        clearedStages: {1, 2, 3},
+        foundCuts: {
+          'neck',
+          'kata_rosu',
+          'kata',
+          'rosu',
+          'hire',
+          'bara',
+          'momo',
+          'soto_momo',
+        },
+      ),
+    );
+    await tester.runAsync(() async {
+      await content.loadStage(4);
+      await content.loadLook('gold');
+    });
+    await tapAndSettle(tester, find.byType(PillButton).first);
+    await tapAndSettle(tester, find.byKey(const ValueKey('stage4')));
+    await tester.pump();
+    final total = content.questions.where((q) => q.stage == 4).length;
+    for (var question = 1; question <= total; question++) {
+      await landOn(tester);
+      await goOn(tester);
+    }
+    expect(find.byType(StageEndScreen), findsOneWidget);
+    await tapAndSettle(tester, find.byType(PillButton).first);
+    await tester.pump();
+
+    // The golden pig, unlocked by the stages and not by level.
+    expect(find.byType(LevelUpScreen), findsOneWidget);
+    expect(find.text('きんのぶた'), findsOneWidget);
+    await tapAndSettle(tester, find.text('つけてとぶ'));
+    await tester.pump();
+    expect(store.progress.wearing, 'gold');
+
+    expect(find.byType(MasterScreen), findsOneWidget);
+    expect(store.progress.masterShown, isTrue);
+    expect(find.text('E-REXの商品を見る'), findsNothing, reason: 'no products');
+    await tapAndSettle(tester, find.text('もう一度あそぶ'));
+    expect(find.byType(StageSelectScreen), findsOneWidget);
+
+    // The guide opens it again.
+    await tapAndSettle(tester, find.byType(BackButton));
+    await tapAndSettle(tester, find.text('ずかん'));
+    expect(find.text('ぜんぶ集めて、部位マスターになろう'), findsNothing);
+    await tapAndSettle(tester, find.text('部位マスター！'));
+    await tester.pump();
+    expect(find.byType(MasterScreen), findsOneWidget);
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pump();
+    expect(find.byType(GuideScreen), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
   });
 }

@@ -59,6 +59,8 @@ void main() {
       foundCuts: {'rosu', 'hire'},
       points: 14,
       seenHints: {'wind'},
+      wearing: 'pilot',
+      masterShown: true,
     );
     final text = jsonEncode(saved.toJson());
     expect(jsonDecode(text)['version'], Progress.version);
@@ -68,7 +70,40 @@ void main() {
     expect(loaded.foundCuts, {'hire', 'rosu'});
     expect(loaded.points, 14);
     expect(loaded.seenHints, {'wind'});
+    expect(loaded.wearing, 'pilot');
+    expect(loaded.masterShown, isTrue);
   });
+
+  test('upgrades a save from before outfits', () {
+    // As saved by milestones 2 and 3.
+    final progress = Progress.fromJson({
+      'version': 1,
+      'knowsHowTo': true,
+      'clearedStages': [1],
+      'foundCuts': ['rosu'],
+      'points': 12,
+      'seenHints': <String>[],
+    });
+    expect(progress.points, 12);
+    expect(progress.wearing, 'baby');
+    expect(progress.masterShown, isFalse);
+  });
+
+  test(
+    'the master screen is due once every stage is done and every cut found',
+    () {
+      final progress = Progress(
+        clearedStages: {1, 2, 3},
+        foundCuts: {'a', 'b'},
+      );
+      expect(progress.allStagesCleared, isFalse);
+      expect(progress.isMaster(2), isFalse);
+      progress.clearedStages.add(4);
+      expect(progress.allStagesCleared, isTrue);
+      expect(progress.isMaster(2), isTrue);
+      expect(progress.isMaster(3), isFalse);
+    },
+  );
 
   test('damaged or unversioned data gives a fresh start', () {
     for (final json in [
@@ -93,7 +128,11 @@ void main() {
       'clearedStages': [1, 'two', null],
       'foundCuts': 'rosu',
       'points': -5,
+      'wearing': 7,
+      'masterShown': 'yes',
     });
+    expect(progress.wearing, 'baby');
+    expect(progress.masterShown, isFalse);
     expect(progress.knowsHowTo, isFalse);
     expect(progress.clearedStages, {1});
     expect(progress.foundCuts, isEmpty);

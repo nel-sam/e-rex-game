@@ -21,6 +21,7 @@ class TitleScreen extends StatefulWidget {
     required this.insets,
     required this.onStart,
     required this.onGuide,
+    required this.onCloset,
   });
 
   final GameContent content;
@@ -28,6 +29,7 @@ class TitleScreen extends StatefulWidget {
   final EdgeInsets insets;
   final VoidCallback onStart;
   final VoidCallback onGuide;
+  final VoidCallback onCloset;
 
   @override
   State<TitleScreen> createState() => _TitleScreenState();
@@ -173,14 +175,13 @@ class _TitleScreenState extends State<TitleScreen>
             onPressed: widget.onStart,
           ),
         ),
-        // The closet opens in milestone 4, so it is shown but not active.
         Positioned(
           right: 25,
           bottom: 24,
           child: Row(
             children: [
               for (final (label, width, action) in [
-                (l10n.closet, 92.0, null),
+                (l10n.closet, 92.0, widget.onCloset),
                 (l10n.guide, 81.0, widget.onGuide),
               ])
                 Padding(

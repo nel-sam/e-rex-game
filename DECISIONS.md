@@ -18,14 +18,11 @@ Choices made where the brief left room, with the reason for each.
 - **How to play opens before the first flight** and adds a start button, which the
   mockup does not have. It can be opened again from the pause screen. Once seen,
   this is saved.
-- **Outfits is on the title screen but greyed out** until milestone 4.
 - **Screen order:** title, then stage select, then how to play (first time only),
   then the stage. Quitting a stage, and the stage clear and failed screens, lead
   back to stage select.
 - **Progress within a stage is not saved.** Closing the game mid-stage starts that
   stage again next time. Found cuts, points and cleared stages are saved at once.
-- **Points are counted and saved now** (2 per best answer), but levels only appear
-  in milestone 4.
 - **The pig hovers until the first tap.** The approach timer starts then.
 - **White lines between cuts count as no cut**, following the rule that only the
   cut under the centre of the reticle counts. They are about 3 units wide.
@@ -87,10 +84,11 @@ Choices made where the brief left room, with the reason for each.
 - **Skies:** sunset has a plain sun circle (no artwork was supplied); night has
   stars and the moon; space has stars and the planet, and no clouds. Ropes, the
   counter and the tap hint are white on the night and space skies.
-- **The pig always wears its first look** until outfits arrive in milestone 4.
-  The mockups for stages 2 to 4 show other wings.
 - **"Every part of the chart must be reachable"** is applied to the eight cuts,
-  not the cloud's face and tail. Reaching those would push the pig off screen.
+  not the cloud's face and tail. Since `chartEndScale` was raised to 1.9, the
+  left part of ネック (including its label point) is out of reach on phones 390
+  wide or more; the rest of ネック can still be hit. The test now asks for a
+  good part of every cut. Reaching those would push the pig off screen.
   At the far left and right, its hand tips go about 8 units past the edge so
   that the outermost cuts can be reached.
 - **The lock-on warning** is a second reticle that closes in over the last
@@ -100,6 +98,37 @@ Choices made where the brief left room, with the reason for each.
   frame on brand green.
 - **Text ignores the phone's font size setting** for now, so the fixed layouts
   cannot overflow. To be reviewed in milestone 5.
+
+## Levels and outfits
+
+- **Level** = 1 + points ÷ `pointsPerLevel`, up to `maxLevel`. "あとNつ正解で"
+  counts best answers (2 points each), rounded up.
+- **The level-up screen appears every time the level rises**, after the result
+  sheet and before the next question. Levels with no new wings show the worn
+  look and a single つぎへ button. Levels without wings had no mockup.
+- **Names and perk texts come from `tuning.json`.** Mockup 18 shows
+  「もこもこ わた羽」 and a longer perk text, which are example data.
+- **つけてとぶ puts the new look on at once.** Its perk applies from the next
+  question. あとで keeps the current look; the new one waits in the outfit screen.
+- **Perks multiply the values in `tuning.json`**: gravity, flap, steering and
+  wind push. Only the worn look's perk applies.
+- **Finishing all four stages unlocks the golden pig** even below level 20. That
+  is announced after the stage clear screen, on the level-up screen without the
+  level line, headed 「あたらしい羽をゲット」.
+- **The 部位マスター screen** follows (once) when every stage is done and every cut
+  found, whichever comes last, including after a replayed stage. The guide then
+  gets a 部位マスター！ button in place of its "collect them all" line. Its
+  もう一度あそぶ link goes to stage select.
+- **The master screen's product photo, name, text and button are left out**
+  until E-REX supplies real values. The sheet then holds only the line and logo.
+- **Pictures of looks are put together from parts** (front, wing) with the
+  happy face, as in mockups 18, 19 and 22. Locked looks in the outfit screen are
+  `full_front` filled with one flat colour, as the brief says.
+- **The title and how-to screens keep the first look**, as in their mockups.
+  Flight, results, stage end and the outfit screen show the worn look.
+- **Saving:** `wearing` and `masterShown` were added to version 1 without a new
+  version number. Older saves lack them and read as the first look and not
+  shown.
 
 ## Artwork and fonts
 

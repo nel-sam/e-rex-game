@@ -64,7 +64,7 @@ class PigComponent extends Component with HasGameReference<FlightGame> {
       // Knocked round to face the player, as in mockup 15.
       _paint(
         canvas,
-        'baby_front_oops.webp',
+        '${game.look.id}_front_oops.webp',
         PigView.front,
         at: Offset(round.flight.x, round.flight.y),
         scale: _flyingScale * 0.85,
@@ -77,7 +77,7 @@ class PigComponent extends Component with HasGameReference<FlightGame> {
     final bob = floating && !game.reducedMotion ? sin(_time * 3) * 5 : 0.0;
     _paint(
       canvas,
-      'baby_back.webp',
+      '${game.look.id}_back.webp',
       PigView.back,
       at: Offset(round.flight.x, round.flight.y + bob),
       scale: _flyingScale,
@@ -98,7 +98,7 @@ class PigComponent extends Component with HasGameReference<FlightGame> {
     final to = round.placement.toScreen(round.landingPoint!);
     _paint(
       canvas,
-      'baby_back.webp',
+      '${game.look.id}_back.webp',
       PigView.back,
       at: Offset(lerpDouble(from.x, to.x, t)!, lerpDouble(from.y, to.y, t)!),
       scale: lerpDouble(_flyingScale, _arrivedScale, t)!,
@@ -118,7 +118,7 @@ class PigComponent extends Component with HasGameReference<FlightGame> {
       );
       _paint(
         canvas,
-        'baby_front_happy.webp',
+        '${game.look.id}_front_happy.webp',
         PigView.front,
         at: Offset(top.x, top.y + 6 - PigPainter.feet * _happyScale),
         scale: _happyScale,
@@ -131,7 +131,7 @@ class PigComponent extends Component with HasGameReference<FlightGame> {
       final top = round.placement.toScreen(Pt(tag.center.dx, tag.top));
       _paint(
         canvas,
-        'baby_front_happy.webp',
+        '${game.look.id}_front_happy.webp',
         PigView.front,
         at: Offset(top.x, top.y + 6 - PigPainter.feet * _happyScale),
         scale: _happyScale,
@@ -141,7 +141,7 @@ class PigComponent extends Component with HasGameReference<FlightGame> {
     } else if (game.layout.height >= _oopsMinHeight) {
       _paint(
         canvas,
-        'baby_front_oops.webp',
+        '${game.look.id}_front_oops.webp',
         PigView.front,
         at: Offset(198, game.layout.chartTop + 300 + bob),
         scale: _oopsScale,
@@ -170,7 +170,7 @@ class PigComponent extends Component with HasGameReference<FlightGame> {
     canvas.translate(-PigPainter.origin.dx, -PigPainter.origin.dy);
     PigPainter(
       body: images.fromCache(image),
-      wing: images.fromCache('baby_wing.webp'),
+      wing: images.fromCache('${game.look.id}_wing.webp'),
       view: view,
     ).paint(canvas, wingAngle: wingAngle ?? _beat.angle);
     canvas.restore();

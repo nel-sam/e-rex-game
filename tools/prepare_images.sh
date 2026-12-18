@@ -18,10 +18,12 @@ convert $src/png/scenery/cloud_puff_1.png $out/cloud_puff_1.webp
 convert $src/png/scenery/cloud_puff_2.png $out/cloud_puff_2.webp
 convert $src/png/ui/reticle.png $out/reticle.webp
 convert $src/png/ui/tap_hand.png $out/tap_hand.webp
-convert $src/png/characters/baby/back.png $out/baby_back.webp
-convert $src/png/characters/baby/wing.png $out/baby_wing.webp
-convert $src/png/characters/baby/front_happy.png $out/baby_front_happy.webp
-convert $src/png/characters/baby/front_oops.png $out/baby_front_oops.webp
+# Parts of every look, put together by lib/game/pig_painter.dart.
+for look in baby fluffy pilot butterfly origami gold; do
+  for part in back wing front_happy front_oops; do
+    convert $src/png/characters/$look/$part.png $out/${look}_$part.webp
+  done
+done
 convert $src/brand/erex_mark.png $out/erex_mark.webp -resize 204 0
 convert $src/brand/erex_logo.png web/loading/erex_logo.webp -resize 510 0
 convert $src/png/scenery/hills_and_shop.png $out/hills_and_shop.webp
@@ -30,8 +32,8 @@ convert $src/png/ui/life_full.png $out/life_full.webp
 convert $src/png/ui/life_empty.png $out/life_empty.webp
 convert $src/png/food/tonkatsu.png $out/food_tonkatsu.webp
 convert $src/png/food/curry.png $out/food_curry.webp
-# Small pictures for the stage cards: 140 units wide at 3x.
-for look in baby pilot butterfly origami; do
+# Small pictures for the stage and outfit cards: 140 units wide at 3x.
+for look in baby fluffy pilot butterfly origami gold; do
   convert $src/png/characters/$look/full_front.png $out/${look}_card.webp -resize 420 0
 done
 # Obstacles and the skies of stages 2 to 4.

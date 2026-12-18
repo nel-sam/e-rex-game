@@ -9,6 +9,8 @@ class Progress {
     Set<String>? foundCuts,
     this.points = 0,
     Set<String>? seenHints,
+    this.wearing = 'baby',
+    this.masterShown = false,
   }) : clearedStages = clearedStages ?? {},
        foundCuts = foundCuts ?? {},
        seenHints = seenHints ?? {};
@@ -29,6 +31,12 @@ class Progress {
         _ => 0,
       },
       seenHints: {...?_list(json['seenHints'])?.whereType<String>()},
+      // Added in milestone 4 without a new version: older saves lack them.
+      wearing: switch (json['wearing']) {
+        final String id => id,
+        _ => 'baby',
+      },
+      masterShown: json['masterShown'] == true,
     );
   }
 
@@ -46,6 +54,12 @@ class Progress {
   /// Obstacles whose hint has been shown once: 'wind', 'birds'.
   final Set<String> seenHints;
 
+  /// The look being worn, by its id in tuning.json. Only its perk applies.
+  String wearing;
+
+  /// The 部位マスター screen has been shown once.
+  bool masterShown;
+
   Map<String, dynamic> toJson() => {
     'version': version,
     'knowsHowTo': knowsHowTo,
@@ -53,11 +67,21 @@ class Progress {
     'foundCuts': foundCuts.toList()..sort(),
     'points': points,
     'seenHints': seenHints.toList()..sort(),
+    'wearing': wearing,
+    'masterShown': masterShown,
   };
 
   /// Stage 1 is always open. Each later stage opens when the one before it
   /// is finished.
   bool isUnlocked(int stage) => stage == 1 || clearedStages.contains(stage - 1);
+
+  bool get allStagesCleared =>
+      clearedStages.containsAll({for (var s = 1; s <= stageCount; s++) s});
+
+  /// Every stage is finished and every cut found, so the 部位マスター screen
+  /// is due if it has not been shown.
+  bool isMaster(int cutCount) =>
+      allStagesCleared && foundCuts.length >= cutCount;
 
   /// The first stage that is open but not finished, or null when all are.
   int? get currentStage {

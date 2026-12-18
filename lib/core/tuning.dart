@@ -1,4 +1,5 @@
 import 'chart.dart';
+import 'looks.dart';
 
 /// Values from assets/data/tuning.json, in design units and seconds.
 class Tuning {
@@ -8,15 +9,25 @@ class Tuning {
     required this.rules,
     required this.wind,
     required this.birds,
+    required this.looks,
   });
 
-  factory Tuning.fromJson(Map<String, dynamic> json) => Tuning(
-    flight: FlightTuning.fromJson(json['flight'] as Map<String, dynamic>),
-    approach: ApproachTuning.fromJson(json['approach'] as Map<String, dynamic>),
-    rules: RulesTuning.fromJson(json['rules'] as Map<String, dynamic>),
-    wind: WindTuning.fromJson(json['wind'] as Map<String, dynamic>),
-    birds: BirdTuning.fromJson(json['birds'] as Map<String, dynamic>),
-  );
+  factory Tuning.fromJson(Map<String, dynamic> json) {
+    final rules = RulesTuning.fromJson(json['rules'] as Map<String, dynamic>);
+    return Tuning(
+      flight: FlightTuning.fromJson(json['flight'] as Map<String, dynamic>),
+      approach: ApproachTuning.fromJson(
+        json['approach'] as Map<String, dynamic>,
+      ),
+      rules: rules,
+      wind: WindTuning.fromJson(json['wind'] as Map<String, dynamic>),
+      birds: BirdTuning.fromJson(json['birds'] as Map<String, dynamic>),
+      looks: Looks([
+        for (final look in json['looks'] as List)
+          Look.fromJson(look as Map<String, dynamic>),
+      ], rules),
+    );
+  }
 
   final FlightTuning flight;
   final ApproachTuning approach;
@@ -24,6 +35,9 @@ class Tuning {
 
   final WindTuning wind;
   final BirdTuning birds;
+
+  /// Wings and the golden pig, in the order of the outfit screen.
+  final Looks looks;
 
   Set<int> get windStages => wind.stages;
   Set<int> get birdStages => birds.stages;
@@ -104,22 +118,60 @@ class RulesTuning {
 }
 
 class FlightTuning {
+  const FlightTuning({
+    required this.gravity,
+    required this.flapVelocity,
+    required this.maxFallSpeed,
+    required this.steerAcceleration,
+    required this.maxSteerSpeed,
+    required this.steerDamping,
+    required this.start,
+    required this.reticleOffsetY,
+    required this.tapDeadZone,
+    required this.tapShiftRatio,
+    required this.tapShiftMax,
+    required this.tapGlideSeconds,
+  });
+
   FlightTuning.fromJson(Map<String, dynamic> json)
-    : gravity = _d(json, 'gravity'),
-      flapVelocity = _d(json, 'flapVelocity'),
-      maxFallSpeed = _d(json, 'maxFallSpeed'),
-      steerAcceleration = _d(json, 'steerAcceleration'),
-      maxSteerSpeed = _d(json, 'maxSteerSpeed'),
-      steerDamping = _d(json, 'steerDamping'),
-      start = Pt(
-        ((json['startPosition'] as List)[0] as num).toDouble(),
-        ((json['startPosition'] as List)[1] as num).toDouble(),
-      ),
-      reticleOffsetY = _d(json, 'reticleOffsetY'),
-      tapDeadZone = _d(json, 'tapDeadZone'),
-      tapShiftRatio = _d(json, 'tapShiftRatio'),
-      tapShiftMax = _d(json, 'tapShiftMax'),
-      tapGlideSeconds = _d(json, 'tapGlideSeconds');
+    : this(
+        gravity: _d(json, 'gravity'),
+        flapVelocity: _d(json, 'flapVelocity'),
+        maxFallSpeed: _d(json, 'maxFallSpeed'),
+        steerAcceleration: _d(json, 'steerAcceleration'),
+        maxSteerSpeed: _d(json, 'maxSteerSpeed'),
+        steerDamping: _d(json, 'steerDamping'),
+        start: Pt(
+          ((json['startPosition'] as List)[0] as num).toDouble(),
+          ((json['startPosition'] as List)[1] as num).toDouble(),
+        ),
+        reticleOffsetY: _d(json, 'reticleOffsetY'),
+        tapDeadZone: _d(json, 'tapDeadZone'),
+        tapShiftRatio: _d(json, 'tapShiftRatio'),
+        tapShiftMax: _d(json, 'tapShiftMax'),
+        tapGlideSeconds: _d(json, 'tapGlideSeconds'),
+      );
+
+  /// The same values, with the ones a wing perk changes replaced.
+  FlightTuning copyWith({
+    double? gravity,
+    double? flapVelocity,
+    double? steerAcceleration,
+    double? maxSteerSpeed,
+  }) => FlightTuning(
+    gravity: gravity ?? this.gravity,
+    flapVelocity: flapVelocity ?? this.flapVelocity,
+    maxFallSpeed: maxFallSpeed,
+    steerAcceleration: steerAcceleration ?? this.steerAcceleration,
+    maxSteerSpeed: maxSteerSpeed ?? this.maxSteerSpeed,
+    steerDamping: steerDamping,
+    start: start,
+    reticleOffsetY: reticleOffsetY,
+    tapDeadZone: tapDeadZone,
+    tapShiftRatio: tapShiftRatio,
+    tapShiftMax: tapShiftMax,
+    tapGlideSeconds: tapGlideSeconds,
+  );
 
   final double gravity;
   final double flapVelocity;

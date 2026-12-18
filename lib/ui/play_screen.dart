@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 
 import '../content.dart';
 import '../core/layout.dart';
+import '../core/looks.dart';
 import '../core/round.dart';
 import '../core/stage_run.dart';
 import '../game/flight_game.dart';
@@ -13,6 +14,7 @@ import '../platform/progress_store.dart';
 import 'debug_readout.dart';
 import 'how_to_screen.dart';
 import 'illustrations.dart';
+import 'level_up_screen.dart';
 import 'question_sign.dart';
 import 'result_sheet.dart';
 import 'style.dart';
@@ -63,6 +65,7 @@ class _PlayScreenState extends State<PlayScreen> {
     content: widget.content,
     layout: _layout,
     ask: _ask,
+    look: _looks.worn(widget.store.progress),
     stage: widget.stage,
     questionNumber: _run.number,
     seenHints: widget.store.progress.seenHints,
@@ -77,6 +80,12 @@ class _PlayScreenState extends State<PlayScreen> {
 
   /// The cut of the current answer was just added to the guide.
   bool _newlyFound = false;
+
+  /// Set when the current answer raised the level: shown before going on.
+  _LevelUp? _levelUp;
+  bool _showingLevelUp = false;
+
+  Looks get _looks => widget.content.tuning.looks;
 
   bool get _dark => _game.sky.dark;
 
@@ -135,15 +144,54 @@ class _PlayScreenState extends State<PlayScreen> {
     final answer = _game.round.answer!;
     _run.record(answer);
     final store = widget.store;
-    _newlyFound = store.progress.record(
+    final progress = store.progress;
+    final before = _looks.levelFor(progress.points);
+    final unlockedBefore = _looks.unlocked(progress).toSet();
+    _newlyFound = progress.record(
       answer,
       _game.round.target,
       widget.content.tuning.rules,
     );
     if (answer == Answer.best || answer == Answer.alsoCorrect) store.save();
+    final after = _looks.levelFor(progress.points);
+    if (after > before) {
+      final unlocked = _looks
+          .unlocked(progress)
+          .where((look) => !unlockedBefore.contains(look));
+      final look = unlocked.isEmpty ? null : unlocked.last;
+      _levelUp = _LevelUp(before, after, look);
+      // Ready by the time the player has read the result.
+      if (look != null) widget.content.loadLook(look.id);
+    }
   }
 
+  /// After the result: the level-up screen if the level rose, then on.
   void _next() {
+    if (_levelUp != null && !_showingLevelUp) {
+      setState(() => _showingLevelUp = true);
+      return;
+    }
+    _goOn();
+  }
+
+  Future<void> _wear(Look look) async {
+    final levelUp = _levelUp;
+    await widget.content.loadLook(look.id);
+    // Gone already if the button was pressed twice.
+    if (!mounted || _levelUp != levelUp || !_showingLevelUp) return;
+    widget.store.progress.wearing = look.id;
+    widget.store.save();
+    _game.look = look;
+    _goOn();
+  }
+
+  void _goOn() {
+    if (_showingLevelUp) {
+      setState(() {
+        _showingLevelUp = false;
+        _levelUp = null;
+      });
+    }
     if (_run.over) {
       widget.onStageEnd(cleared: _run.cleared);
       return;
@@ -158,6 +206,19 @@ class _PlayScreenState extends State<PlayScreen> {
 
   KeyEventResult _onKey(FocusNode node, KeyEvent event) {
     final key = event.logicalKey;
+    // Focus stays here, so the level-up screen's keys are handled here.
+    if (_showingLevelUp) {
+      if (event is KeyDownEvent) {
+        final look = _levelUp!.look;
+        if (key == LogicalKeyboardKey.enter && look != null) {
+          _wear(look);
+        } else if (key == LogicalKeyboardKey.enter ||
+            key == LogicalKeyboardKey.escape) {
+          _goOn();
+        }
+      }
+      return KeyEventResult.handled;
+    }
     if (_howTo) {
       if (key == LogicalKeyboardKey.escape && event is KeyDownEvent) {
         setState(() => _howTo = false);
@@ -234,10 +295,26 @@ class _PlayScreenState extends State<PlayScreen> {
               insets: widget.insets,
               onBack: () => setState(() => _howTo = false),
             ),
+          if (_showingLevelUp) _levelUpLayer(),
           if (DebugReadout.enabled)
             DebugReadout(game: _game, line: widget.line),
         ],
       ),
+    );
+  }
+
+  Widget _levelUpLayer() {
+    final levelUp = _levelUp!;
+    final look = levelUp.look;
+    return LevelUpScreen(
+      content: widget.content,
+      levels: (levelUp.from, levelUp.to),
+      look: look ?? _game.look,
+      isNew: look != null,
+      height: widget.height,
+      insets: widget.insets,
+      onLater: _goOn,
+      onWear: look == null ? _goOn : () => _wear(look),
     );
   }
 
@@ -452,4 +529,13 @@ class _PlayScreenState extends State<PlayScreen> {
       ),
     );
   }
+}
+
+/// A rise in level, and the look it unlocked, if any.
+class _LevelUp {
+  const _LevelUp(this.from, this.to, this.look);
+
+  final int from;
+  final int to;
+  final Look? look;
 }
