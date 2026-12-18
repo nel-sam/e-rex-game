@@ -569,12 +569,6 @@ abstract class AppLocalizations {
   /// **'つぎへ'**
   String get next;
 
-  /// After a wrong answer: the right cut and its description.
-  ///
-  /// In ja, this message translates to:
-  /// **'{cut}は、{description}'**
-  String aboutCut(String cut, String description);
-
   /// Screen reader text for a stage that cannot be played yet.
   ///
   /// In ja, this message translates to:

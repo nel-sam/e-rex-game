@@ -57,6 +57,23 @@ void main() {
     }
   });
 
+  test('every stage 4 question names its dish, as written in the prompt', () {
+    final questions =
+        (readJson('assets/data/questions.json')['questions'] as List)
+            .cast<Map<String, dynamic>>();
+    for (final q in questions) {
+      final dish = q['dish'] as Map<String, dynamic>?;
+      if (q['stage'] != 4) {
+        expect(dish, isNull, reason: q['id']);
+        continue;
+      }
+      for (final language in ['ja', 'en']) {
+        final prompt = (q['prompt'][language] as String).replaceAll('\n', ' ');
+        expect(prompt, contains(dish![language]), reason: q['id']);
+      }
+    }
+  });
+
   test('every look that can be unlocked has a level-up message', () {
     final looks = (readJson('assets/data/tuning.json')['looks'] as List)
         .cast<Map<String, dynamic>>();

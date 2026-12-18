@@ -55,6 +55,10 @@
         "ja": "カレーに\n合う部位は？",
         "en": "Best cut\nfor curry?"
       },
+      "dish": {
+        "ja": "カレー",
+        "en": "curry"
+      },
       "best": "kata",
       "alsoCorrect": [
         "kata_rosu",
@@ -70,6 +74,10 @@
         "ja": "とんかつに\n合う部位は？",
         "en": "Best cut\nfor tonkatsu?"
       },
+      "dish": {
+        "ja": "とんかつ",
+        "en": "tonkatsu"
+      },
       "best": "rosu",
       "alsoCorrect": [
         "hire",
@@ -84,6 +92,10 @@
         "ja": "しょうが焼きに\n合う部位は？",
         "en": "Best cut for\nginger pork?"
       },
+      "dish": {
+        "ja": "しょうが焼き",
+        "en": "ginger pork"
+      },
       "best": "rosu",
       "alsoCorrect": [
         "kata_rosu"
@@ -97,6 +109,10 @@
         "ja": "角煮に\n合う部位は？",
         "en": "Best cut for\nbraised kakuni?"
       },
+      "dish": {
+        "ja": "角煮",
+        "en": "braised kakuni"
+      },
       "best": "bara",
       "alsoCorrect": [],
       "art": null
@@ -107,6 +123,10 @@
       "prompt": {
         "ja": "ローストポークに\n合う部位は？",
         "en": "Best cut for\nroast pork?"
+      },
+      "dish": {
+        "ja": "ローストポーク",
+        "en": "roast pork"
       },
       "best": "momo",
       "alsoCorrect": [

@@ -13,7 +13,7 @@ import 'illustrations.dart';
 import 'style.dart';
 import 'widgets.dart';
 
-/// Mockup 20: the cuts found so far. Cuts not found yet show as ？？？.
+/// Mockup 20: the cuts found so far. Cuts not found yet show as unknownCut.
 class GuideScreen extends StatelessWidget {
   const GuideScreen({
     super.key,
@@ -196,7 +196,7 @@ class _CutCard extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final language = Localizations.localeOf(context).languageCode;
     final english = language == 'en';
-    final name = found ? cut.name.of(language) : '？？？';
+    final name = found ? cut.name.of(language) : l10n.unknownCut;
     final note = found ? cut.shortDescription.of(language) : l10n.notFound;
     return Semantics(
       label: found

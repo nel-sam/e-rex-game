@@ -134,18 +134,6 @@
   "@next": {
     "description": "Button after the last answer of a stage, before stage clear or stage failed."
   },
-  "aboutCut": "{cut}は、{description}",
-  "@aboutCut": {
-    "description": "After a wrong answer: the right cut and its description.",
-    "placeholders": {
-      "cut": {
-        "type": "String"
-      },
-      "description": {
-        "type": "String"
-      }
-    }
-  },
   "locked": "ロック中",
   "@locked": {
     "description": "Screen reader text for a stage that cannot be played yet."

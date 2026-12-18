@@ -261,11 +261,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get next => 'つぎへ';
 
   @override
-  String aboutCut(String cut, String description) {
-    return '$cutは、$description';
-  }
-
-  @override
   String get locked => 'ロック中';
 
   @override

@@ -48,6 +48,10 @@ class Question {
     : id = json['id'] as String,
       stage = json['stage'] as int,
       prompt = LocalText.fromJson(json['prompt'] as Map<String, dynamic>),
+      dish = switch (json['dish']) {
+        final Map<String, dynamic> dish => LocalText.fromJson(dish),
+        _ => null,
+      },
       best = json['best'] as String,
       alsoCorrect = [for (final c in json['alsoCorrect'] as List) c as String],
       art = json['art'] as String?;
@@ -57,6 +61,10 @@ class Question {
 
   /// May contain line breaks.
   final LocalText prompt;
+
+  /// The dish a stage 4 question asks about, for "perfect for" on the answer
+  /// screen. Null in other stages.
+  final LocalText? dish;
   final String best;
   final List<String> alsoCorrect;
 

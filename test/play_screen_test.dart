@@ -297,6 +297,15 @@ void main() {
       for (var question = 1; question <= total; question++) {
         await landOn(tester);
         expect(game(tester).round.answer, Answer.best);
+        // Mockup 11: the dish above the cut's name.
+        final dish = tester
+            .widget<ResultSheet>(find.byType(ResultSheet))
+            .ask
+            .question
+            ?.dish;
+        if (stage == 4) {
+          expect(find.text('${dish!.ja}にぴったり'), findsOneWidget);
+        }
         await goOn(tester);
       }
       expect(
@@ -361,6 +370,12 @@ void main() {
       expect(game(tester).round.target, target, reason: 'same question');
       final sheet = tester.widget<ResultSheet>(find.byType(ResultSheet));
       expect(sheet.lives, lives);
+      // Mockup 07: the right cut, then its description.
+      final cut = content.cuts[target]!;
+      expect(
+        find.text('${cut.name.ja}は、${cut.description.ja}'),
+        findsOneWidget,
+      );
       expect(find.text('2/8'), findsNothing, reason: 'counter hidden');
       await tapAndSettle(tester, find.byType(PillButton));
     }

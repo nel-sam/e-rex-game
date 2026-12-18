@@ -91,8 +91,10 @@ class ResultSheet extends StatelessWidget {
     final art =
         (question == null ? null : content.questionArt(question)) ??
         content.dishArtFor(target);
-    // Mockup 11: in the dish stage, the other cuts that also work.
+    // Mockup 11: in the dish stage, the dish and the other cuts that also
+    // work.
     final others = stage == 4 ? ask.alsoCorrect : const <String>{};
+    final dish = stage == 4 ? question?.dish : null;
     return [
       Row(
         crossAxisAlignment: CrossAxisAlignment.end,
@@ -105,6 +107,11 @@ class ResultSheet extends StatelessWidget {
                   Text(
                     l10n.addedToGuide,
                     style: bodyStyle(16, color: Palette.greenText),
+                  ),
+                if (dish != null)
+                  Text(
+                    l10n.perfectFor(dish.of(language)),
+                    style: bodyStyle(15, color: Palette.greenText),
                   ),
                 FittedBox(
                   fit: BoxFit.scaleDown,
@@ -190,19 +197,20 @@ class ResultSheet extends StatelessWidget {
     ],
   );
 
+  /// Mockup 07: where the pig landed, then the right cut and its description.
   List<Widget> _wrong(AppLocalizations l10n, String language, bool english) {
-    final description = target.description.of(language);
+    final about =
+        l10n.cutIntro(target.name.of(language)) +
+        target.description.of(language);
     return [
       Text(l10n.thatWas(landed!.name.of(language)), style: headingStyle(24)),
       const SizedBox(height: 8),
-      if (english) ...[
+      if (english)
         Text(
-          '${target.name.en}  ${target.japaneseWithReading()}',
+          target.japaneseWithReading(),
           style: bodyStyle(16, color: Palette.greenText),
         ),
-        Text(description, style: bodyStyle(16)),
-      ] else
-        Text(l10n.aboutCut(target.name.ja, description), style: bodyStyle(16)),
+      Text(about, style: bodyStyle(16)),
       const SizedBox(height: 8),
       Row(
         children: [

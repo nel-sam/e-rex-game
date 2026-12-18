@@ -79,7 +79,6 @@
   "share": "Share",
   "loading": "Loading…",
   "next": "Next",
-  "aboutCut": "{cut}: {description}",
   "locked": "Locked",
   "foundCount": "{found}/{total}",
   "on": "On",
