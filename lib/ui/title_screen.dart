@@ -229,7 +229,7 @@ class _TitleScreenState extends State<TitleScreen>
     final paint = Paint()
       ..filterQuality = FilterQuality.medium
       ..colorFilter = ColorFilter.mode(
-        SkyTheme.morning.backClouds,
+        SkyTheme.morning.backClouds!,
         BlendMode.srcIn,
       );
     for (final (name, at) in const [

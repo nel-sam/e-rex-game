@@ -8,8 +8,10 @@ class Progress {
     Set<int>? clearedStages,
     Set<String>? foundCuts,
     this.points = 0,
+    Set<String>? seenHints,
   }) : clearedStages = clearedStages ?? {},
-       foundCuts = foundCuts ?? {};
+       foundCuts = foundCuts ?? {},
+       seenHints = seenHints ?? {};
 
   /// Reads saved progress. Damaged or unknown data gives a fresh start, and
   /// fields from other versions are read where they still make sense.
@@ -26,6 +28,7 @@ class Progress {
         final int p when p >= 0 => p,
         _ => 0,
       },
+      seenHints: {...?_list(json['seenHints'])?.whereType<String>()},
     );
   }
 
@@ -40,12 +43,16 @@ class Progress {
   final Set<String> foundCuts;
   int points;
 
+  /// Obstacles whose hint has been shown once: 'wind', 'birds'.
+  final Set<String> seenHints;
+
   Map<String, dynamic> toJson() => {
     'version': version,
     'knowsHowTo': knowsHowTo,
     'clearedStages': clearedStages.toList()..sort(),
     'foundCuts': foundCuts.toList()..sort(),
     'points': points,
+    'seenHints': seenHints.toList()..sort(),
   };
 
   /// Stage 1 is always open. Each later stage opens when the one before it
@@ -66,6 +73,9 @@ class Progress {
       case Answer.best:
         points += rules.pointsBest;
         return foundCuts.add(cut);
+      case Answer.alsoCorrect:
+        points += rules.pointsAlsoCorrect;
+        return false;
       case Answer.wrong || Answer.offChart:
         return false;
     }

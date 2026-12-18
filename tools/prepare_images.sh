@@ -34,3 +34,9 @@ convert $src/png/food/curry.png $out/food_curry.webp
 for look in baby pilot butterfly origami; do
   convert $src/png/characters/$look/full_front.png $out/${look}_card.webp -resize 420 0
 done
+# Obstacles and the skies of stages 2 to 4.
+for name in bird bird_bumped bird_helmet gust leaf star warning; do
+  convert $src/png/obstacles/$name.png $out/$name.webp
+done
+convert $src/png/scenery/moon.png $out/moon.webp
+convert $src/png/scenery/planet.png $out/planet.webp

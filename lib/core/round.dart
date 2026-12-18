@@ -3,6 +3,7 @@ import 'dart:math';
 import 'chart.dart';
 import 'flight.dart';
 import 'layout.dart';
+import 'obstacles.dart';
 import 'tuning.dart';
 
 enum RoundPhase {
@@ -15,7 +16,14 @@ enum RoundPhase {
   result,
 }
 
-enum Answer { best, wrong, offChart }
+enum Answer {
+  best,
+
+  /// Accepted too, for fewer points. Only some questions have these.
+  alsoCorrect,
+  wrong,
+  offChart,
+}
 
 /// One flight at the chart for one question. Plain Dart, no Flame or widgets.
 class Round {
@@ -24,7 +32,10 @@ class Round {
     required this.tuning,
     required this.layout,
     required this.target,
+    this.alsoCorrect = const {},
     this.stage = 1,
+    this.wind,
+    this.birds,
   }) : flight = Flight(
          tuning: tuning.flight,
          bounds: layout.flightBounds,
@@ -36,9 +47,20 @@ class Round {
   final CutChart chart;
   final Tuning tuning;
   final Flight flight;
+
+  /// The best answer.
   final String target;
+  final Set<String> alsoCorrect;
   final int stage;
+  final Wind? wind;
+  final Birds? birds;
   GameLayout layout;
+
+  /// Seconds since the last bird bump, or null if there was none.
+  double? sinceBump;
+
+  /// Bird bumps so far in this round.
+  int bumps = 0;
 
   RoundPhase phase = RoundPhase.ready;
   double _elapsed = 0;
@@ -105,7 +127,9 @@ class Round {
   Answer? get answer {
     if (phase != RoundPhase.landing && phase != RoundPhase.result) return null;
     if (landedCut == null) return Answer.offChart;
-    return landedCut == target ? Answer.best : Answer.wrong;
+    if (landedCut == target) return Answer.best;
+    if (alsoCorrect.contains(landedCut)) return Answer.alsoCorrect;
+    return Answer.wrong;
   }
 
   void resize(GameLayout value) {
@@ -118,9 +142,15 @@ class Round {
     }
   }
 
-  void flap({double? tapX}) {
+  /// A bird bump stuns the pig briefly: no flapping or steering.
+  bool get stunned => (birds?.stunned ?? 0) > 0;
+
+  /// Flaps, unless stunned. Returns true if the pig flapped.
+  bool flap({double? tapX}) {
     if (phase == RoundPhase.ready) phase = RoundPhase.flying;
-    if (phase == RoundPhase.flying) flight.flap(tapX: tapX);
+    if (phase != RoundPhase.flying || stunned) return false;
+    flight.flap(tapX: tapX);
+    return true;
   }
 
   void update(double dt, double steer) {
@@ -128,7 +158,8 @@ class Round {
       case RoundPhase.flying:
         // Never fly past the end of the approach, however long the frame was.
         final step = min(dt, duration - _elapsed);
-        flight.advance(step, steer);
+        _updateObstacles(step);
+        flight.advance(step, stunned ? 0 : steer, push: wind?.push ?? 0);
         _elapsed += step;
         if (_elapsed >= duration - 1e-9) _land();
       case RoundPhase.landing:
@@ -136,6 +167,30 @@ class Round {
         if (_landingElapsed >= landingSeconds) phase = RoundPhase.result;
       case RoundPhase.ready || RoundPhase.result:
         break;
+    }
+  }
+
+  void _updateObstacles(double dt) {
+    wind?.update(dt);
+    if (sinceBump != null) sinceBump = sinceBump! + dt;
+    final birds = this.birds;
+    if (birds == null) return;
+    final tuning = birds.tuning;
+    // No new birds near the end, so the landing stays the player's own.
+    final lastSpawn =
+        duration - this.tuning.approach.lockOnSeconds - tuning.warningSeconds;
+    final bounds = flight.bounds;
+    final bumped = birds.update(
+      dt,
+      pig: Pt(flight.x, flight.y),
+      minY: bounds.minY,
+      maxY: bounds.maxY - 20,
+      spawning: _elapsed < lastSpawn,
+    );
+    if (bumped) {
+      flight.drop(tuning.bumpDropVelocity);
+      sinceBump = 0;
+      bumps++;
     }
   }
 

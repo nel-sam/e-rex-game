@@ -22,16 +22,21 @@ class ChartComponent extends Component with HasGameReference<FlightGame> {
       );
       return;
     }
+    final questions = game.stage >= 3;
     switch (round.answer!) {
-      // Mockup 05: a faded chart. TagComponent adds the tag in front of
-      // the pig.
-      case Answer.best:
+      // Mockup 11: the best cut in green, other accepted cuts pale green.
+      case Answer.best || Answer.alsoCorrect when questions:
         painter.paint(
           canvas,
           round.placement,
-          labelled: const {},
-          faded: true,
+          labelled: {round.target, ...round.alsoCorrect},
+          highlight: round.target,
+          accepted: round.alsoCorrect,
         );
+      // Mockup 05: a faded chart. TagComponent adds the tag in front of
+      // the pig.
+      case Answer.best || Answer.alsoCorrect:
+        painter.paint(canvas, round.placement, labelled: const {}, faded: true);
       // Mockup 07: where the pig landed, and the tag of the right cut.
       case Answer.wrong:
         painter.paint(
@@ -58,7 +63,9 @@ class TagComponent extends Component with HasGameReference<FlightGame> {
   @override
   void render(Canvas canvas) {
     final round = game.round;
-    if (round.phase != RoundPhase.result || round.answer != Answer.best) {
+    if (round.phase != RoundPhase.result ||
+        round.answer != Answer.best ||
+        game.stage >= 3) {
       return;
     }
     game.chartPainter.paintTag(canvas, round.placement, round.target);

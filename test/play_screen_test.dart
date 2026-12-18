@@ -225,7 +225,71 @@ void main() {
     // Back on the stage select, stage 1 is done.
     await tapAndSettle(tester, find.byType(PillButton).first);
     expect(find.byType(StageSelectScreen), findsOneWidget);
-    expect(find.byType(Badge), findsNWidgets(4), reason: '1 done, 2-4 locked');
+    expect(find.byType(Badge), findsNWidgets(3), reason: '1 done, 3-4 locked');
+    expect(find.text('いまここ'), findsOneWidget, reason: 'stage 2 is next');
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  for (final stage in [2, 3, 4]) {
+    testWidgets('plays stage $stage to the end', (tester) async {
+      await open(
+        tester,
+        const Size(390, 844),
+        progress: Progress(
+          knowsHowTo: true,
+          clearedStages: {for (var s = 1; s < stage; s++) s},
+        ),
+      );
+      await tapAndSettle(tester, find.byType(PillButton).first);
+      await tester.runAsync(() => content.loadStage(stage));
+      await tapAndSettle(tester, find.byKey(ValueKey('stage$stage')));
+      await tester.pump();
+      expect(find.byType(PlayScreen), findsOneWidget);
+      final total = stage <= 2
+          ? 8
+          : content.questions.where((q) => q.stage == stage).length;
+      expect(find.text('1/$total'), findsOneWidget);
+      for (var question = 1; question <= total; question++) {
+        await landOn(tester);
+        expect(game(tester).round.answer, Answer.best);
+        await tapAndSettle(tester, find.byType(PillButton));
+      }
+      expect(
+        tester.widget<StageEndScreen>(find.byType(StageEndScreen)).cleared,
+        isTrue,
+      );
+      expect(store.progress.clearedStages, contains(stage));
+      await tester.pumpWidget(const SizedBox());
+    });
+  }
+
+  testWidgets('an also-correct cut moves on with fewer points', (tester) async {
+    await open(
+      tester,
+      const Size(390, 844),
+      progress: Progress(knowsHowTo: true, clearedStages: {1, 2, 3}),
+    );
+    await tapAndSettle(tester, find.byType(PillButton).first);
+    await tester.runAsync(() => content.loadStage(4));
+    await tapAndSettle(tester, find.byKey(const ValueKey('stage4')));
+    await tester.pump();
+    // Answer until a question with other accepted cuts comes up.
+    while (game(tester).round.alsoCorrect.isEmpty) {
+      await landOn(tester);
+      await tapAndSettle(tester, find.byType(PillButton));
+    }
+    final points = store.progress.points;
+    final other = game(tester).round.alsoCorrect.first;
+    await landOn(tester, cut: other);
+    expect(game(tester).round.answer, Answer.alsoCorrect);
+    expect(find.text('それもあり！'), findsWidgets);
+    expect(
+      store.progress.points - points,
+      content.tuning.rules.pointsAlsoCorrect,
+    );
+    expect(store.progress.foundCuts, isNot(contains(other)));
+    final sheet = tester.widget<ResultSheet>(find.byType(ResultSheet));
+    expect(sheet.lives, 3);
     await tester.pumpWidget(const SizedBox());
   });
 

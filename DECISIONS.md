@@ -22,8 +22,6 @@ Choices made where the brief left room, with the reason for each.
 - **Screen order:** title, then stage select, then how to play (first time only),
   then the stage. Quitting a stage, and the stage clear and failed screens, lead
   back to stage select.
-- **Only stage 1 can be played in milestone 2.** Stages 2 to 4 show as locked,
-  even after stage 1 is cleared, until milestone 3 builds them.
 - **Progress within a stage is not saved.** Closing the game mid-stage starts that
   stage again next time. Found cuts, points and cleared stages are saved at once.
 - **Points are counted and saved now** (2 per best answer), but levels only appear
@@ -57,6 +55,40 @@ Choices made where the brief left room, with the reason for each.
 - **Cut guide:** cuts not found yet are pale grey on the chart, without a name,
   as in mockup 20. Cards follow the order of `cuts.json`.
 - **Screen reader text** "ロック中" / "Locked" is a new key, for locked stages.
+
+## Stages 2 to 4
+
+- **Answer screens:** stages 1 and 2 use mockup 05 (せいかい！, the pig on the
+  cut's tag). Stages 3 and 4 use mockup 11 (ベスト！, the best cut in solid green
+  and other accepted cuts in pale green, the pig above the chart). The brief asks
+  for mockup 11 in stage 4; stage 3 follows it too, because its questions also
+  have other accepted cuts.
+- **The small green line above the cut name in mockup 11** (「カレーにぴったり」)
+  has no text key and the data has no dish name per question, so it is not
+  shown. ずかんに登録したよ shows there on a first find, as in mockup 05.
+- **Other accepted cuts** are listed under この部位でも、おいしい in stage 4, as in
+  mockup 11. In stage 3 that wording would not fit trait questions, so the cut's
+  recommended dishes are shown instead.
+- **Also correct (no mockup):** heading それもあり！ in yellow, the chart as in
+  mockup 11, and a sheet naming the landed cut, then ベストは「…」 with the best
+  cut's description. The question moves on. The cut is not added to the guide,
+  because only best answers are.
+- **Wind** is announced for 0.8 seconds (tuning.json), with gust lines and leaves
+  fading in, before it pushes. A green arrow shows which way to steer, as in
+  mockup 13. Each gust picks a random direction.
+- **Birds** fly in at about the pig's height, at most 2 at once. They wait off
+  screen while their warning sign shows. **No new birds come in the last 3.2
+  seconds** (lock-on plus warning time), so the landing stays the player's own.
+  While stunned the pig shows its front ("oops" face), as in mockup 15, and taps
+  and steering do nothing. It blinks during the safe period after.
+- **Hints:** the wind and bird hints show the first time each obstacle appears,
+  and this is saved. The bump hint shows after every bump, because it explains
+  what just happened.
+- **Skies:** sunset has a plain sun circle (no artwork was supplied); night has
+  stars and the moon; space has stars and the planet, and no clouds. Ropes, the
+  counter and the tap hint are white on the night and space skies.
+- **The pig always wears its first look** until outfits arrive in milestone 4.
+  The mockups for stages 2 to 4 show other wings.
 - **"Every part of the chart must be reachable"** is applied to the eight cuts,
   not the cloud's face and tail. Reaching those would push the pig off screen.
   At the far left and right, its hand tips go about 8 units past the edge so

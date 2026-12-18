@@ -20,4 +20,10 @@ final layouts = {
     topInset: 59 * 390 / 430,
   ),
   'shortest supported (360 x 540, inside LINE)': GameLayout(height: 585),
+  'shortest, with the question sign': GameLayout(height: 585, bigSign: true),
+  '430 x 932 with a notch and the question sign': GameLayout(
+    height: 932 * 390 / 430,
+    topInset: 59 * 390 / 430,
+    bigSign: true,
+  ),
 };

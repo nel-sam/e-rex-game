@@ -1,18 +1,26 @@
+import 'dart:math';
 import 'dart:ui';
 
 import 'package:flame/components.dart';
 
 import 'flight_game.dart';
 
-/// Colours of one sky, measured from the mockups.
+enum SkyArt { none, sun, moon, planet }
+
+/// Colours and scenery of one sky, measured from the mockups.
 class SkyTheme {
   const SkyTheme({
     required this.sky,
     required this.chartShadow,
     required this.backClouds,
     required this.frontClouds,
+    this.puffs = true,
+    this.stars = false,
+    this.art = SkyArt.none,
+    this.dark = false,
   });
 
+  /// Mockup 04.
   static const morning = SkyTheme(
     sky: Color(0xFFA9E0EC),
     chartShadow: Color(0xFF86CBDB),
@@ -20,10 +28,103 @@ class SkyTheme {
     frontClouds: Color(0xFFFFFFFF),
   );
 
+  /// Mockups 06 and 13.
+  static const sunset = SkyTheme(
+    sky: Color(0xFFFFB59A),
+    chartShadow: Color(0xFFE99880),
+    backClouds: Color(0xFFFFD0BD),
+    frontClouds: Color(0xFFFFEAE2),
+    art: SkyArt.sun,
+  );
+
+  /// Mockups 09 and 14.
+  static const night = SkyTheme(
+    sky: Color(0xFF39447F),
+    chartShadow: Color(0xFF2B3366),
+    backClouds: Color(0xFF5661A2),
+    frontClouds: Color(0xFF7D89C2),
+    puffs: false,
+    stars: true,
+    art: SkyArt.moon,
+    dark: true,
+  );
+
+  /// Mockups 10 and 16. No clouds in space.
+  static const space = SkyTheme(
+    sky: Color(0xFF1B1B33),
+    chartShadow: Color(0xFF11111F),
+    backClouds: null,
+    frontClouds: null,
+    puffs: false,
+    stars: true,
+    art: SkyArt.planet,
+    dark: true,
+  );
+
+  static SkyTheme forStage(int stage) =>
+      const [morning, sunset, night, space][stage - 1];
+
   final Color sky;
   final Color chartShadow;
-  final Color backClouds;
-  final Color frontClouds;
+
+  /// Null where the sky has no clouds.
+  final Color? backClouds;
+  final Color? frontClouds;
+  final bool puffs;
+  final bool stars;
+  final SkyArt art;
+
+  /// Light text and ropes are needed on this sky.
+  final bool dark;
+
+  static const starColor = Color(0xFFF5E7A6);
+  static const _sunColor = Color(0xFFFDDB8A);
+
+  /// Paints the stars and the sun, moon or planet behind everything else.
+  /// [floor] is the top of the front clouds.
+  void paintScenery(
+    Canvas canvas, {
+    required double height,
+    required double floor,
+    required Image? Function(String name) image,
+  }) {
+    if (stars) {
+      final paint = Paint()..color = starColor;
+      final random = Random(7);
+      for (var i = 0; i < 46; i++) {
+        canvas.drawCircle(
+          Offset(random.nextDouble() * 390, random.nextDouble() * height),
+          1.6 + random.nextDouble() * 1.6,
+          paint,
+        );
+      }
+    }
+    switch (art) {
+      case SkyArt.none:
+        break;
+      case SkyArt.sun:
+        canvas.drawCircle(
+          Offset(320, floor - 170),
+          64,
+          Paint()..color = _sunColor,
+        );
+      case SkyArt.moon:
+        _drawImage(canvas, image('moon.webp'), Offset(330, floor - 172), 70);
+      case SkyArt.planet:
+        _drawImage(canvas, image('planet.webp'), Offset(338, floor - 128), 98);
+    }
+  }
+
+  void _drawImage(Canvas canvas, Image? image, Offset center, double width) {
+    if (image == null) return;
+    final height = width * image.height / image.width;
+    canvas.drawImageRect(
+      image,
+      Offset.zero & Size(image.width.toDouble(), image.height.toDouble()),
+      Rect.fromCenter(center: center, width: width, height: height),
+      Paint()..filterQuality = FilterQuality.medium,
+    );
+  }
 }
 
 Paint _tint(Color color) => Paint()
@@ -44,43 +145,53 @@ const _bankSize = Size(390, 160);
 /// Highest point of the cloud bank artwork, from its top edge.
 const _bankCrest = 26.0;
 
-/// Distant clouds, behind the chart.
+/// Scenery and distant clouds, behind the chart.
 class BackClouds extends Component with HasGameReference<FlightGame> {
   BackClouds() : super(priority: 0);
 
-  late final _paint = _tint(game.sky.backClouds);
-
   @override
   void render(Canvas canvas) {
-    const puff = Size(136, 62);
+    final sky = game.sky;
     final front = game.layout.frontCloudY;
     final art = game.content.images;
-    _draw(
+    sky.paintScenery(
       canvas,
-      art.fromCache('cloud_puff_1.webp'),
-      Offset(-55, front - 262),
-      puff,
-      _paint,
+      height: game.layout.height,
+      floor: front,
+      image: (name) => art.containsKey(name) ? art.fromCache(name) : null,
     );
-    _draw(
-      canvas,
-      art.fromCache('cloud_puff_2.webp'),
-      Offset(308, front - 131),
-      puff,
-      _paint,
-    );
+    final color = sky.backClouds;
+    if (color == null) return;
+    final paint = _tint(color);
+    if (sky.puffs) {
+      const puff = Size(136, 62);
+      _draw(
+        canvas,
+        art.fromCache('cloud_puff_1.webp'),
+        Offset(-55, front - 262),
+        puff,
+        paint,
+      );
+      _draw(
+        canvas,
+        art.fromCache('cloud_puff_2.webp'),
+        Offset(308, front - 131),
+        puff,
+        paint,
+      );
+    }
     final top = front - 64;
     _draw(
       canvas,
       art.fromCache('cloud_bank_1.webp'),
       Offset(0, top - _bankCrest),
       _bankSize,
-      _paint,
+      paint,
     );
     // Fill below the artwork on tall screens.
     canvas.drawRect(
       Rect.fromLTRB(0, top + 100, 390, game.layout.height),
-      Paint()..color = game.sky.backClouds,
+      Paint()..color = color,
     );
   }
 }
@@ -89,21 +200,21 @@ class BackClouds extends Component with HasGameReference<FlightGame> {
 class FrontClouds extends Component with HasGameReference<FlightGame> {
   FrontClouds() : super(priority: 40);
 
-  late final _paint = _tint(game.sky.frontClouds);
-
   @override
   void render(Canvas canvas) {
+    final color = game.sky.frontClouds;
+    if (color == null) return;
     final top = game.layout.frontCloudY;
     _draw(
       canvas,
       game.content.images.fromCache('cloud_bank_2.webp'),
       Offset(0, top - _bankCrest),
       _bankSize,
-      _paint,
+      _tint(color),
     );
     canvas.drawRect(
       Rect.fromLTRB(0, top + 100, 390, game.layout.height + 1),
-      Paint()..color = game.sky.frontClouds,
+      Paint()..color = color,
     );
   }
 }

@@ -3,16 +3,20 @@ import 'package:flutter/widgets.dart';
 import '../content.dart';
 import '../core/cuts.dart';
 import '../core/round.dart';
+import '../core/stage_run.dart';
 import '../l10n/app_localizations.dart';
 import 'style.dart';
 import 'widgets.dart';
 
-/// What the player sees after landing: mockup 05 for the best answer and
-/// mockup 07 for a wrong cut. Product links stay hidden until real ones exist.
+/// What the player sees after landing: mockup 05 or 11 for the best answer,
+/// mockup 07 for a wrong cut, and a similar sheet for an also-correct cut.
+/// Product links stay hidden until real ones exist.
 class ResultSheet extends StatelessWidget {
   const ResultSheet({
     super.key,
     required this.content,
+    required this.stage,
+    required this.ask,
     required this.answer,
     required this.target,
     required this.landed,
@@ -25,6 +29,8 @@ class ResultSheet extends StatelessWidget {
   });
 
   final GameContent content;
+  final int stage;
+  final Ask ask;
   final Answer answer;
   final Cut target;
   final Cut? landed;
@@ -60,6 +66,7 @@ class ResultSheet extends StatelessWidget {
         children: [
           ...switch (answer) {
             Answer.best => _best(l10n, language, english),
+            Answer.alsoCorrect => _alsoCorrect(l10n, language, english),
             Answer.wrong => _wrong(l10n, language, english),
             Answer.offChart => [
               Text(l10n.missedChart, style: headingStyle(22)),
@@ -69,8 +76,8 @@ class ResultSheet extends StatelessWidget {
           PillButton(
             label: stageOver
                 ? l10n.next
-                : answer == Answer.best
-                ? l10n.nextCut
+                : answer == Answer.best || answer == Answer.alsoCorrect
+                ? (stage >= 3 ? l10n.nextQuestion : l10n.nextCut)
                 : l10n.flyAgain,
             onPressed: onNext,
           ),
@@ -80,7 +87,12 @@ class ResultSheet extends StatelessWidget {
   }
 
   List<Widget> _best(AppLocalizations l10n, String language, bool english) {
-    final art = content.dishArtFor(target);
+    final question = ask.question;
+    final art =
+        (question == null ? null : content.questionArt(question)) ??
+        content.dishArtFor(target);
+    // Mockup 11: in the dish stage, the other cuts that also work.
+    final others = stage == 4 ? ask.alsoCorrect : const <String>{};
     return [
       Row(
         crossAxisAlignment: CrossAxisAlignment.end,
@@ -113,28 +125,62 @@ class ResultSheet extends StatelessWidget {
       const SizedBox(height: 8),
       Text(target.description.of(language), style: bodyStyle(16.5)),
       const SizedBox(height: 10),
-      Wrap(
-        spacing: 8,
-        runSpacing: 8,
-        crossAxisAlignment: WrapCrossAlignment.center,
-        children: [
-          Padding(
-            padding: const EdgeInsets.only(right: 2),
-            child: Text(l10n.recommended, style: bodyStyle(15)),
-          ),
-          for (final dish in target.dishes)
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
-              decoration: BoxDecoration(
-                color: Palette.paleGreen,
-                borderRadius: BorderRadius.circular(16),
-              ),
-              child: Text(dish.of(language), style: bodyStyle(16)),
-            ),
-        ],
-      ),
+      if (others.isEmpty)
+        _chips(l10n.recommended, [
+          for (final dish in target.dishes) dish.of(language),
+        ])
+      else ...[
+        Text(l10n.alsoTasty, style: bodyStyle(15)),
+        const SizedBox(height: 6),
+        _chips(null, [for (final id in others) content.cuts[id]!.name.ja]),
+      ],
     ];
   }
+
+  /// An also-correct cut: say so, and name the best one.
+  List<Widget> _alsoCorrect(
+    AppLocalizations l10n,
+    String language,
+    bool english,
+  ) {
+    final others = stage == 4 ? ask.alsoCorrect : const <String>{};
+    return [
+      Text(landed!.name.ja, style: bodyStyle(16, color: Palette.greenText)),
+      Text(l10n.bestIs(target.name.ja), style: headingStyle(26)),
+      if (english)
+        Text('${target.romaji} / ${target.name.en}', style: bodyStyle(15)),
+      const SizedBox(height: 8),
+      Text(target.description.of(language), style: bodyStyle(16)),
+      if (others.isNotEmpty) ...[
+        const SizedBox(height: 10),
+        Text(l10n.alsoTasty, style: bodyStyle(15)),
+        const SizedBox(height: 6),
+        _chips(null, [for (final id in others) content.cuts[id]!.name.ja]),
+      ],
+    ];
+  }
+
+  Widget _chips(String? label, List<String> chips) => Wrap(
+    spacing: 8,
+    runSpacing: 8,
+    crossAxisAlignment: WrapCrossAlignment.center,
+    children: [
+      if (label != null)
+        Padding(
+          padding: const EdgeInsets.only(right: 2),
+          child: Text(label, style: bodyStyle(15)),
+        ),
+      for (final chip in chips)
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
+          decoration: BoxDecoration(
+            color: Palette.paleGreen,
+            borderRadius: BorderRadius.circular(16),
+          ),
+          child: Text(chip, style: bodyStyle(16)),
+        ),
+    ],
+  );
 
   List<Widget> _wrong(AppLocalizations l10n, String language, bool english) {
     final description = target.description.of(language);

@@ -52,6 +52,27 @@ class PigComponent extends Component with HasGameReference<FlightGame> {
   }
 
   void _fly(Canvas canvas, Round round) {
+    final birds = round.birds;
+    // Blinking while safe after a bump.
+    if (birds != null &&
+        birds.safe > 0 &&
+        !game.reducedMotion &&
+        (_time * 10).floor().isEven) {
+      return;
+    }
+    if (round.stunned) {
+      // Knocked round to face the player, as in mockup 15.
+      _paint(
+        canvas,
+        'baby_front_oops.webp',
+        PigView.front,
+        at: Offset(round.flight.x, round.flight.y),
+        scale: _flyingScale * 0.85,
+        tilt: game.reducedMotion ? 0 : -0.35,
+        wingAngle: 0.3,
+      );
+      return;
+    }
     final floating = round.phase == RoundPhase.ready || round.flight.resting;
     final bob = floating && !game.reducedMotion ? sin(_time * 3) * 5 : 0.0;
     _paint(
@@ -87,7 +108,24 @@ class PigComponent extends Component with HasGameReference<FlightGame> {
 
   void _showResult(Canvas canvas, Round round) {
     final bob = game.reducedMotion ? 0.0 : sin(_time * 3) * 3;
-    if (round.answer == Answer.best) {
+    final answer = round.answer!;
+    if (game.stage >= 3 &&
+        (answer == Answer.best || answer == Answer.alsoCorrect)) {
+      // Above the chart, as in mockup 11.
+      final area = game.content.chart.cutArea;
+      final top = round.placement.toScreen(
+        Pt(area.left + area.width / 2, area.top),
+      );
+      _paint(
+        canvas,
+        'baby_front_happy.webp',
+        PigView.front,
+        at: Offset(top.x, top.y + 6 - PigPainter.feet * _happyScale),
+        scale: _happyScale,
+        tilt: 0,
+        wingAngle: bob * 0.05,
+      );
+    } else if (answer == Answer.best) {
       // Standing on the found cut's name tag, as in mockup 05.
       final tag = game.chartPainter.tagRect(round.target);
       final top = round.placement.toScreen(Pt(tag.center.dx, tag.top));

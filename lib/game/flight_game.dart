@@ -1,3 +1,4 @@
+import 'dart:math';
 import 'dart:ui';
 
 import 'package:flame/game.dart';
@@ -5,13 +6,18 @@ import 'package:flutter/foundation.dart';
 
 import '../content.dart';
 import '../core/layout.dart';
+import '../core/obstacles.dart';
 import '../core/round.dart';
+import '../core/stage_run.dart';
 import '../core/steering.dart';
 import 'chart_component.dart';
 import 'chart_painter.dart';
+import 'obstacle_components.dart';
 import 'pig_component.dart';
 import 'reticle_component.dart';
 import 'sky.dart';
+
+enum Hint { wind, birds, bump }
 
 /// Draws one [Round] and feeds it time and input. The rules live in lib/core.
 /// The canvas is always 390 units wide; lib/ui/portrait_frame.dart scales it.
@@ -19,18 +25,36 @@ class FlightGame extends FlameGame {
   FlightGame({
     required this.content,
     required this.layout,
-    required String target,
+    required Ask ask,
     this.stage = 1,
-    this.sky = SkyTheme.morning,
-  }) {
+    int questionNumber = 1,
+    Set<String>? seenHints,
+    this.onHintSeen,
+    Random? random,
+  }) : sky = SkyTheme.forStage(stage),
+       seenHints = seenHints ?? {},
+       _random = random ?? Random() {
     // The play screen decides when to pause and resume.
     pauseWhenBackgrounded = false;
-    startRound(target);
+    startRound(ask, questionNumber: questionNumber);
   }
 
   final GameContent content;
   final int stage;
   final SkyTheme sky;
+  final Random _random;
+
+  /// Obstacles whose hint was already shown. [onHintSeen] saves a new one.
+  final Set<String> seenHints;
+  final VoidCallback? onHintSeen;
+
+  /// Shown after a bird bump. Set by the play screen in the right language.
+  String bumpText = 'ごっつん！';
+
+  /// The hint to show at the bottom of the screen, if any.
+  final hint = ValueNotifier<Hint?>(null);
+  double _hintLeft = 0;
+  int _bumpsHinted = 0;
   final steering = Steering();
   GameLayout layout;
   bool reducedMotion = false;
@@ -62,8 +86,11 @@ class FlightGame extends FlameGame {
       ChartComponent(),
       ReticleComponent(),
       _trail,
+      WindComponent(),
       _pig,
+      BirdsComponent(),
       TagComponent(),
+      BumpComponent(),
       FrontClouds(),
     ]);
   }
@@ -78,30 +105,72 @@ class FlightGame extends FlameGame {
     if (paused) return;
     if (round.phase == RoundPhase.ready || round.phase == RoundPhase.flying) {
       // While another finger is steering, a tap only flaps.
-      round.flap(tapX: steering.value == 0 ? tapX : null);
-      _pig.flap();
+      if (round.flap(tapX: steering.value == 0 ? tapX : null)) _pig.flap();
       phase.value = round.phase;
     }
   }
 
-  /// A new flight at the chart, hovering until the first flap.
-  void startRound(String target) {
+  /// A new flight at the chart, hovering until the first flap. Obstacles
+  /// join from the question numbers in tuning.json.
+  void startRound(Ask ask, {required int questionNumber}) {
+    final tuning = content.tuning;
     steering.clear();
     _trail.clear();
+    _bumpsHinted = 0;
+    _hide();
     round = Round(
       chart: content.chart,
-      tuning: content.tuning,
+      tuning: tuning,
       layout: layout,
-      target: target,
+      target: ask.best,
+      alsoCorrect: ask.alsoCorrect,
       stage: stage,
+      wind: tuning.wind.activeAt(stage, questionNumber)
+          ? Wind(tuning.wind, _random)
+          : null,
+      birds: tuning.birds.activeAt(stage, questionNumber)
+          ? Birds(tuning.birds, _random, screenWidth: GameLayout.width)
+          : null,
     );
     phase.value = round.phase;
+  }
+
+  /// Shows each obstacle's hint the first time it appears, and the bump
+  /// hint after every bump.
+  void _updateHints(double dt) {
+    if (round.phase != RoundPhase.flying) return _hide();
+    if (round.wind?.phase == WindPhase.warning && seenHints.add('wind')) {
+      _show(Hint.wind, 4);
+      onHintSeen?.call();
+    }
+    final birds = round.birds?.birds ?? const [];
+    if (birds.isNotEmpty && seenHints.add('birds')) {
+      _show(Hint.birds, 4);
+      onHintSeen?.call();
+    }
+    if (round.bumps > _bumpsHinted) {
+      _bumpsHinted = round.bumps;
+      _show(Hint.bump, 2.5);
+    }
+    _hintLeft -= dt;
+    if (_hintLeft <= 0) _hide();
+  }
+
+  void _show(Hint value, double seconds) {
+    hint.value = value;
+    _hintLeft = seconds;
+  }
+
+  void _hide() {
+    hint.value = null;
+    _hintLeft = 0;
   }
 
   @override
   void update(double dt) {
     round.update(dt, steering.value);
     phase.value = round.phase;
+    _updateHints(dt);
     super.update(dt);
 
     _frames++;

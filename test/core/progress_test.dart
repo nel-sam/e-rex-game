@@ -36,6 +36,14 @@ void main() {
     expect(progress.points, 2 * rules.pointsBest);
   });
 
+  test('an also-correct answer scores less and finds nothing', () {
+    final progress = Progress();
+    expect(progress.record(Answer.alsoCorrect, 'bara', rules), isFalse);
+    expect(progress.points, rules.pointsAlsoCorrect);
+    expect(rules.pointsAlsoCorrect, lessThan(rules.pointsBest));
+    expect(progress.foundCuts, isEmpty);
+  });
+
   test('wrong answers and misses neither score nor find', () {
     final progress = Progress();
     expect(progress.record(Answer.wrong, 'rosu', rules), isFalse);
@@ -50,6 +58,7 @@ void main() {
       clearedStages: {1, 2},
       foundCuts: {'rosu', 'hire'},
       points: 14,
+      seenHints: {'wind'},
     );
     final text = jsonEncode(saved.toJson());
     expect(jsonDecode(text)['version'], Progress.version);
@@ -58,6 +67,7 @@ void main() {
     expect(loaded.clearedStages, {1, 2});
     expect(loaded.foundCuts, {'hire', 'rosu'});
     expect(loaded.points, 14);
+    expect(loaded.seenHints, {'wind'});
   });
 
   test('damaged or unversioned data gives a fresh start', () {

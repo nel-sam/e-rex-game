@@ -58,6 +58,7 @@ class ChartPainter {
   /// [faded] softens every cut. [highlight] fills one cut in solid green.
   /// [tag] puts a green name tag on one cut, as on the result screens.
   /// [known] colours only those cuts and greys out the rest.
+  /// [accepted] shows other accepted cuts in pale green, as in mockup 11.
   void paint(
     Canvas canvas,
     ChartPlacement placement, {
@@ -66,6 +67,7 @@ class ChartPainter {
     String? highlight,
     String? tag,
     Set<String>? known,
+    Set<String> accepted = const {},
   }) {
     final corner = placement.toScreen(const Pt(0, 0));
     final area = Rect.fromLTWH(
@@ -90,6 +92,13 @@ class ChartPainter {
       );
       final named = labelled == null || labelled.contains(cut.id);
       if (named && isKnown && cut.id != tag) _label(canvas, cut);
+    }
+    for (final id in accepted) {
+      final path = _paths[id]!;
+      canvas.drawPath(path, Paint()..color = Palette.paleGreen);
+      canvas.drawPath(path, _acceptedOutline);
+      final named = labelled == null || labelled.contains(id);
+      if (named && id != tag) _label(canvas, chart[id]);
     }
     if (highlight != null) {
       final path = _paths[highlight]!;
@@ -138,6 +147,12 @@ class ChartPainter {
     canvas.drawRRect(box, _outline);
     _label(canvas, cut);
   }
+
+  static final _acceptedOutline = Paint()
+    ..color = Palette.green
+    ..style = PaintingStyle.stroke
+    ..strokeJoin = StrokeJoin.round
+    ..strokeWidth = 4;
 
   static final _outline = Paint()
     ..color = Palette.ink

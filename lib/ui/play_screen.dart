@@ -53,14 +53,20 @@ class PlayScreen extends StatefulWidget {
 class _PlayScreenState extends State<PlayScreen> {
   late final _run = StageRun(
     stage: widget.stage,
-    targets: widget.content.targetsFor(widget.stage),
+    asks: widget.content.asksFor(widget.stage),
     lives: widget.content.tuning.rules.livesPerStage,
   );
+
+  /// What the current flight asks. The run moves on as soon as it is answered.
+  late Ask _ask = _run.ask;
   late final FlightGame _game = FlightGame(
     content: widget.content,
     layout: _layout,
-    target: _run.target,
+    ask: _ask,
     stage: widget.stage,
+    questionNumber: _run.number,
+    seenHints: widget.store.progress.seenHints,
+    onHintSeen: widget.store.save,
   );
   late final AppLifecycleListener _lifecycle;
   bool _paused = false;
@@ -72,8 +78,13 @@ class _PlayScreenState extends State<PlayScreen> {
   /// The cut of the current answer was just added to the guide.
   bool _newlyFound = false;
 
-  GameLayout get _layout =>
-      GameLayout(height: widget.height, topInset: widget.insets.top);
+  bool get _dark => _game.sky.dark;
+
+  GameLayout get _layout => GameLayout(
+    height: widget.height,
+    topInset: widget.insets.top,
+    bigSign: widget.stage >= 3,
+  );
 
   @override
   void initState() {
@@ -94,6 +105,7 @@ class _PlayScreenState extends State<PlayScreen> {
   void didChangeDependencies() {
     super.didChangeDependencies();
     _game.reducedMotion = MediaQuery.disableAnimationsOf(context);
+    _game.bumpText = AppLocalizations.of(context).bump;
   }
 
   @override
@@ -128,7 +140,7 @@ class _PlayScreenState extends State<PlayScreen> {
       _game.round.target,
       widget.content.tuning.rules,
     );
-    if (answer == Answer.best) store.save();
+    if (answer == Answer.best || answer == Answer.alsoCorrect) store.save();
   }
 
   void _next() {
@@ -139,7 +151,8 @@ class _PlayScreenState extends State<PlayScreen> {
     setState(() {
       _answered = false;
       _newlyFound = false;
-      _game.startRound(_run.target);
+      _ask = _run.ask;
+      _game.startRound(_ask, questionNumber: _run.number);
     });
   }
 
@@ -208,6 +221,11 @@ class _PlayScreenState extends State<PlayScreen> {
                   : _flightLayer(context, phase),
             ),
           ),
+          ValueListenableBuilder(
+            valueListenable: _game.hint,
+            builder: (context, hint, _) =>
+                hint == null ? const SizedBox() : _hintPill(context, hint),
+          ),
           if (_paused) _pauseLayer(context),
           if (_howTo)
             HowToScreen(
@@ -227,15 +245,20 @@ class _PlayScreenState extends State<PlayScreen> {
     final l10n = AppLocalizations.of(context);
     final images = widget.content.images;
     final shift = _layout.hudShift;
+    final question = _ask.question;
+    final art = question == null ? null : widget.content.questionArt(question);
     return [
       Positioned(
         top: 0,
-        left: (GameLayout.width - QuestionSign.width) / 2,
+        left: (GameLayout.width - QuestionSign.widthFor(question)) / 2,
         child: IgnorePointer(
           child: QuestionSign(
-            cut: widget.content.cuts[_game.round.target]!,
+            cut: question == null ? widget.content.cuts[_ask.best]! : null,
+            question: question,
+            dish: art == null ? null : images.fromCache(art),
             mark: images.fromCache('erex_mark.webp'),
             ropeLength: 40 + shift,
+            ropeColor: _dark ? Palette.white : Palette.ink,
           ),
         ),
       ),
@@ -252,7 +275,7 @@ class _PlayScreenState extends State<PlayScreen> {
         child: Text(
           l10n.foundCount(_run.number, _run.total),
           textAlign: TextAlign.center,
-          style: headingStyle(19),
+          style: headingStyle(19, color: _dark ? Palette.white : Palette.ink),
         ),
       ),
       Positioned(
@@ -285,7 +308,13 @@ class _PlayScreenState extends State<PlayScreen> {
               children: [
                 RawImage(image: images.fromCache('tap_hand.webp'), height: 56),
                 const SizedBox(width: 12),
-                Text(l10n.tapToFlap, style: headingStyle(20)),
+                Text(
+                  l10n.tapToFlap,
+                  style: headingStyle(
+                    20,
+                    color: _dark ? Palette.white : Palette.ink,
+                  ),
+                ),
               ],
             ),
           ),
@@ -305,8 +334,21 @@ class _PlayScreenState extends State<PlayScreen> {
         right: 20,
         child: Center(
           child: OutlinedHeading(
-            answer == Answer.best ? l10n.correct : l10n.close,
-            color: answer == Answer.best ? Palette.green : Palette.white,
+            switch (answer) {
+              Answer.best => widget.stage >= 3 ? l10n.best : l10n.correct,
+              Answer.alsoCorrect => l10n.alsoCorrectTitle,
+              _ => l10n.close,
+            },
+            color: switch (answer) {
+              Answer.best => Palette.green,
+              Answer.alsoCorrect => Palette.yellow,
+              _ => Palette.white,
+            },
+            // Mockup 11: a white outline on the dark skies.
+            outline:
+                _dark && answer != Answer.wrong && answer != Answer.offChart
+                ? Palette.white
+                : Palette.ink,
           ),
         ),
       ),
@@ -317,6 +359,8 @@ class _PlayScreenState extends State<PlayScreen> {
         bottom: -4,
         child: ResultSheet(
           content: widget.content,
+          stage: widget.stage,
+          ask: _ask,
           answer: answer,
           target: widget.content.cuts[round.target]!,
           landed: widget.content.cuts[round.landedCut],
@@ -329,6 +373,37 @@ class _PlayScreenState extends State<PlayScreen> {
         ),
       ),
     ];
+  }
+
+  /// The hint at the bottom of the screen, as in mockups 13 to 15.
+  Widget _hintPill(BuildContext context, Hint hint) {
+    final l10n = AppLocalizations.of(context);
+    return Positioned(
+      left: 30,
+      right: 30,
+      bottom: 46 + widget.insets.bottom,
+      child: IgnorePointer(
+        child: Center(
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 6),
+            decoration: BoxDecoration(
+              color: Palette.white,
+              borderRadius: BorderRadius.circular(24),
+              border: Border.all(color: Palette.ink, width: 4),
+            ),
+            child: Text(
+              switch (hint) {
+                Hint.wind => l10n.windHint,
+                Hint.birds => l10n.birdHint,
+                Hint.bump => l10n.bumpHint,
+              },
+              textAlign: TextAlign.center,
+              style: bodyStyle(17).copyWith(height: 1.5),
+            ),
+          ),
+        ),
+      ),
+    );
   }
 
   Widget _pauseLayer(BuildContext context) {

@@ -55,15 +55,23 @@ class Flight {
   }
 
   /// Moves by [dt] seconds. [steer] runs from -1 (left) to 1 (right).
-  void advance(double dt, double steer) {
+  /// [push] is a sideways acceleration from wind.
+  void advance(double dt, double steer, {double push = 0}) {
     if (dt <= 0) return;
     final steps = (dt / _maxStep).ceil();
     for (var i = 0; i < steps; i++) {
-      _step(dt / steps, steer);
+      _step(dt / steps, steer, push);
     }
   }
 
-  void _step(double dt, double steer) {
+  /// Knocked downwards, as by a bird. Any tap drift stops.
+  void drop(double speed) {
+    vy = speed;
+    _glide = 0;
+    resting = false;
+  }
+
+  void _step(double dt, double steer, double push) {
     if (steer == 0) {
       vx *= pow(tuning.steerDamping, dt * 60);
     } else {
@@ -74,6 +82,7 @@ class Flight {
       final change = tuning.steerAcceleration * dt;
       vx += (target - vx).clamp(-change, change);
     }
+    vx += push * dt;
     final oldVy = vy;
     vy = min(vy + tuning.gravity * dt, tuning.maxFallSpeed);
     final fade = exp(-dt / tuning.tapGlideSeconds);

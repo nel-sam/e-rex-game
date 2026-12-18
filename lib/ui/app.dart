@@ -81,8 +81,8 @@ class _Screens extends StatefulWidget {
 }
 
 class _ScreensState extends State<_Screens> {
-  /// Stages built so far. Stages 2 to 4 arrive in milestone 3.
-  static const _playableStages = 1;
+  /// Stages built so far.
+  static const _playableStages = 4;
 
   _Screen _screen = _Screen.title;
   int _stage = 1;
@@ -100,7 +100,10 @@ class _ScreensState extends State<_Screens> {
     _show(_Screen.stages);
   }
 
-  void _playStage(int stage) {
+  Future<void> _playStage(int stage) async {
+    // The stage's sky and obstacles: a few small files.
+    await widget.content.loadStage(stage);
+    if (!mounted || _screen != _Screen.stages) return;
     _stage = stage;
     _show(_progress.knowsHowTo ? _Screen.play : _Screen.howTo);
   }

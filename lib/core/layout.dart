@@ -6,10 +6,13 @@ import 'flight.dart';
 /// Positions on the design-size screen. The width is always 390 units; the
 /// height follows the phone, so nothing is ever stretched.
 class GameLayout {
-  GameLayout({required double height, double topInset = 0})
-    : height = max(height, minHeight),
-      // The mockups leave 40 units above the sign. Only larger insets move it.
-      hudShift = max(0, topInset - 40);
+  GameLayout({
+    required double height,
+    double topInset = 0,
+    this.bigSign = false,
+  }) : height = max(height, minHeight),
+       // The mockups leave 40 units above the sign. Only larger insets move it.
+       hudShift = max(0, topInset - 40);
 
   static const width = 390.0;
 
@@ -19,7 +22,10 @@ class GameLayout {
   final double height;
   final double hudShift;
 
-  double get chartTop => 172 + hudShift;
+  /// The taller sign for trait and dish questions moves the chart down.
+  final bool bigSign;
+
+  double get chartTop => (bigSign ? 186 : 172) + hudShift;
 
   /// Lowest position of the pig, where it bobs on the clouds. It leaves room
   /// for the reticle to reach the lowest cut on short screens.

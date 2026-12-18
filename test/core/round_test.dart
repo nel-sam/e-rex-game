@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tonde_buibui/core/chart.dart';
 import 'package:tonde_buibui/core/layout.dart';
+import 'package:tonde_buibui/core/obstacles.dart';
 import 'package:tonde_buibui/core/round.dart';
 import 'package:tonde_buibui/core/steering.dart';
 
@@ -136,6 +137,27 @@ void main() {
         expect(last.y, greaterThanOrEqualTo(cuts.bottom));
       });
     });
+  });
+
+  test('one thumb sliding can still land on every cut in the wind', () {
+    for (final cut in chart.cuts) {
+      var hits = 0;
+      const tries = 20;
+      for (var seed = 0; seed < tries; seed++) {
+        final round = Round(
+          chart: chart,
+          tuning: tuning,
+          layout: GameLayout(height: 640 * 390 / 360),
+          target: cut.id,
+          stage: 2,
+          wind: Wind(tuning.wind, Random(seed + 100)),
+        );
+        _flyWithOneThumb(round, cut.labelAnchor, Random(seed), slides: true);
+        if (round.answer == Answer.best) hits++;
+      }
+      printOnFailure('wind ${cut.id}: $hits of $tries');
+      expect(hits, greaterThanOrEqualTo(tries / 2), reason: cut.id);
+    }
   });
 
   for (final slides in [true, false]) {

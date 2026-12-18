@@ -242,11 +242,15 @@ class OutlinedHeading extends StatelessWidget {
     super.key,
     required this.color,
     this.size = 50,
+    this.outline = Palette.ink,
   });
 
   final String text;
   final Color color;
   final double size;
+
+  /// White on the dark skies, as in mockup 11.
+  final Color outline;
 
   @override
   Widget build(BuildContext context) {
@@ -268,7 +272,7 @@ class OutlinedHeading extends StatelessWidget {
                     ..style = PaintingStyle.stroke
                     ..strokeJoin = StrokeJoin.miter
                     ..strokeWidth = 14
-                    ..color = Palette.ink,
+                    ..color = outline,
                 ),
               ),
             ),

@@ -6,29 +6,81 @@ class Tuning {
     required this.flight,
     required this.approach,
     required this.rules,
-    required this.windStages,
-    required this.birdStages,
+    required this.wind,
+    required this.birds,
   });
 
   factory Tuning.fromJson(Map<String, dynamic> json) => Tuning(
     flight: FlightTuning.fromJson(json['flight'] as Map<String, dynamic>),
     approach: ApproachTuning.fromJson(json['approach'] as Map<String, dynamic>),
     rules: RulesTuning.fromJson(json['rules'] as Map<String, dynamic>),
-    windStages: _stages(json['wind']),
-    birdStages: _stages(json['birds']),
+    wind: WindTuning.fromJson(json['wind'] as Map<String, dynamic>),
+    birds: BirdTuning.fromJson(json['birds'] as Map<String, dynamic>),
   );
 
   final FlightTuning flight;
   final ApproachTuning approach;
   final RulesTuning rules;
 
-  /// Stages where wind blows and where birds fly.
-  final Set<int> windStages;
-  final Set<int> birdStages;
+  final WindTuning wind;
+  final BirdTuning birds;
 
-  static Set<int> _stages(dynamic json) => {
-    for (final s in (json as Map<String, dynamic>)['stages'] as List) s as int,
-  };
+  Set<int> get windStages => wind.stages;
+  Set<int> get birdStages => birds.stages;
+}
+
+/// When an obstacle starts: in which stages, and from which question.
+class ObstacleStart {
+  ObstacleStart.fromJson(Map<String, dynamic> json)
+    : stages = {for (final s in json['stages'] as List) s as int},
+      firstQuestion = (json['firstQuestionByStage'] as Map<String, dynamic>)
+          .map((k, v) => MapEntry(int.parse(k), v as int));
+
+  final Set<int> stages;
+
+  /// The question number, counting from 1, where it first appears.
+  final Map<int, int> firstQuestion;
+
+  /// True from the first question set for [stage] onwards.
+  bool activeAt(int stage, int questionNumber) =>
+      stages.contains(stage) && questionNumber >= (firstQuestion[stage] ?? 1);
+}
+
+class WindTuning extends ObstacleStart {
+  WindTuning.fromJson(super.json)
+    : driftAcceleration = _d(json, 'driftAcceleration'),
+      gustSeconds = _range(json, 'gustSeconds'),
+      pauseSeconds = _range(json, 'pauseSeconds'),
+      warningSeconds = _d(json, 'warningSeconds'),
+      super.fromJson();
+
+  final double driftAcceleration;
+  final (double, double) gustSeconds;
+  final (double, double) pauseSeconds;
+  final double warningSeconds;
+}
+
+class BirdTuning extends ObstacleStart {
+  BirdTuning.fromJson(super.json)
+    : speed = _range(json, 'speed'),
+      maxOnScreen = json['maxOnScreen'] as int,
+      warningSeconds = _d(json, 'warningSeconds'),
+      bumpDropVelocity = _d(json, 'bumpDropVelocity'),
+      stunSeconds = _d(json, 'stunSeconds'),
+      invulnerableSeconds = _d(json, 'invulnerableSeconds'),
+      super.fromJson();
+
+  final (double, double) speed;
+  final int maxOnScreen;
+  final double warningSeconds;
+  final double bumpDropVelocity;
+  final double stunSeconds;
+  final double invulnerableSeconds;
+}
+
+(double, double) _range(Map<String, dynamic> json, String key) {
+  final list = json[key] as List;
+  return ((list[0] as num).toDouble(), (list[1] as num).toDouble());
 }
 
 class RulesTuning {

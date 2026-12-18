@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 
 import 'core/chart.dart';
 import 'core/cuts.dart';
+import 'core/stage_run.dart';
 import 'core/tuning.dart';
 
 /// Data and artwork the game needs.
@@ -48,6 +49,37 @@ class GameContent {
     'origami_card.webp',
   ];
 
+  /// Loaded when a stage starts: its sky and obstacles.
+  static const stageImages = {
+    2: ['gust.webp', 'leaf.webp'],
+    3: [
+      'moon.webp',
+      'bird.webp',
+      'bird_bumped.webp',
+      'warning.webp',
+      'star.webp',
+    ],
+    4: [
+      'planet.webp',
+      'gust.webp',
+      'leaf.webp',
+      'bird_helmet.webp',
+      'warning.webp',
+      'star.webp',
+    ],
+  };
+
+  Future<void> loadStage(int stage) =>
+      images.loadAll(stageImages[stage] ?? const []);
+
+  /// The picture for a question's dish, such as food/curry, if supplied.
+  String? questionArt(Question question) {
+    final art = question.art;
+    if (art == null) return null;
+    final name = '${art.replaceAll('/', '_')}.webp';
+    return images.containsKey(name) ? name : null;
+  }
+
   /// Food pictures for dishes, by the dish's Japanese name.
   static const dishArt = {
     'とんかつ': 'food_tonkatsu.webp',
@@ -90,12 +122,20 @@ class GameContent {
     );
   }
 
-  /// What a stage asks for: every cut in stages 1 and 2, and the questions
-  /// listed for that stage in stages 3 and 4.
-  List<String> targetsFor(int stage) => switch (stage) {
-    1 || 2 => cuts.keys.toList(),
-    _ => throw UnimplementedError('Stages 3 and 4 arrive in milestone 3.'),
-  };
+  /// What a stage asks for: every cut by name in stages 1 and 2, and the
+  /// questions listed for the stage in stages 3 and 4. tuning.json can limit
+  /// how many.
+  List<Ask> asksFor(int stage) {
+    final asks = stage <= 2
+        ? [for (final id in cuts.keys) Ask.cut(id)]
+        : [
+            for (final q in questions)
+              if (q.stage == stage) Ask.question(q),
+          ];
+    final limit = tuning.rules.questionsPerStage[stage];
+    if (limit == null || limit >= asks.length) return asks;
+    return (asks..shuffle()).take(limit).toList();
+  }
 
   /// The first dish of [cut] that has a picture.
   String? dishArtFor(Cut cut) {
