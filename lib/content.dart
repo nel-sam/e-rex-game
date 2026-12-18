@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 
 import 'core/chart.dart';
 import 'core/cuts.dart';
+import 'core/looks.dart';
 import 'core/stage_run.dart';
 import 'core/tuning.dart';
 
@@ -15,6 +16,7 @@ class GameContent {
     required this.cuts,
     required this.questions,
     required this.tuning,
+    required this.levelUpText,
     required this.images,
   });
 
@@ -109,6 +111,9 @@ class GameContent {
   final Map<String, Cut> cuts;
   final List<Question> questions;
   final Tuning tuning;
+
+  /// What the level-up screen says about each look it unlocks, by look id.
+  final Map<String, LevelUpText> levelUpText;
   final Images images;
 
   static Future<GameContent> load() async {
@@ -117,11 +122,12 @@ class GameContent {
             as Map<String, dynamic>;
 
     final images = Images();
-    final (chart, cuts, questions, tuning, _) = await (
+    final (chart, cuts, questions, tuning, levelUp, _) = await (
       json('chart_regions'),
       json('cuts'),
       json('questions'),
       json('tuning'),
+      json('level_up_text'),
       images.loadAll(startupImages),
     ).wait;
     return GameContent(
@@ -135,6 +141,7 @@ class GameContent {
           Question.fromJson(q as Map<String, dynamic>),
       ],
       tuning: Tuning.fromJson(tuning),
+      levelUpText: LevelUpText.parse(levelUp),
       images: images,
     );
   }

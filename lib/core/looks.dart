@@ -64,6 +64,25 @@ class Look {
   final bool unlockedByAllStages;
 }
 
+/// What the level-up screen says about a look when it unlocks, from
+/// assets/data/level_up_text.json.
+class LevelUpText {
+  LevelUpText.fromJson(Map<String, dynamic> json)
+    : name = LocalText.fromJson(json['levelUpName'] as Map<String, dynamic>),
+      text = LocalText.fromJson(json['levelUpText'] as Map<String, dynamic>);
+
+  final LocalText name;
+  final LocalText text;
+
+  /// By look id.
+  static Map<String, LevelUpText> parse(Map<String, dynamic> json) => {
+    for (final look in json['looks'] as List)
+      (look as Map<String, dynamic>)['id'] as String: LevelUpText.fromJson(
+        look,
+      ),
+  };
+}
+
 /// Levels from points, and which looks they unlock.
 class Looks {
   Looks(this.all, this.rules);

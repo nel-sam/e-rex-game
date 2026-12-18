@@ -417,8 +417,9 @@ void main() {
     await tapAndSettle(tester, find.byType(PillButton));
     expect(find.byType(LevelUpScreen), findsOneWidget);
     expect(find.textContaining('Lv.3', findRichText: true), findsOneWidget);
-    expect(find.text('わた羽'), findsOneWidget);
-    expect(find.text('ゆっくり落ちる'), findsOneWidget);
+    // The message from level_up_text.json, not the outfit screen's text.
+    expect(find.text('もこもこ わた羽'), findsOneWidget);
+    expect(find.text('ゆっくり落ちるから、ねらいやすい。'), findsOneWidget);
     await tapAndSettle(tester, find.text('つけてとぶ'));
     await tester.pump();
     expect(find.byType(LevelUpScreen), findsNothing);
@@ -497,6 +498,7 @@ void main() {
     // The golden pig, unlocked by the stages and not by level.
     expect(find.byType(LevelUpScreen), findsOneWidget);
     expect(find.text('きんのぶた'), findsOneWidget);
+    expect(find.text('部位マスターの あかしだよ。'), findsOneWidget);
     await tapAndSettle(tester, find.text('つけてとぶ'));
     await tester.pump();
     expect(store.progress.wearing, 'gold');

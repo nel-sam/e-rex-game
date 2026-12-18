@@ -93,6 +93,7 @@ class LevelUpScreen extends StatelessWidget {
               if (isNew) ...[
                 _LookCard(
                   look: look,
+                  text: content.levelUpText[look.id],
                   language: language,
                   title: levels == null ? null : l10n.newWings,
                 ),
@@ -203,17 +204,27 @@ class _Arrow extends CustomPainter {
   bool shouldRepaint(_Arrow old) => false;
 }
 
-/// The white card naming the new look and its perk.
+/// The white card naming the new look and what it does.
 class _LookCard extends StatelessWidget {
-  const _LookCard({required this.look, required this.language, this.title});
+  const _LookCard({
+    required this.look,
+    required this.text,
+    required this.language,
+    this.title,
+  });
 
   final Look look;
+
+  /// From level_up_text.json. Without it, the look's name and perk are shown.
+  final LevelUpText? text;
   final String language;
   final String? title;
 
   @override
   Widget build(BuildContext context) {
     final title = this.title;
+    final name = (text?.name ?? look.name).of(language);
+    final body = (text?.text ?? look.perkText).of(language);
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 18),
       decoration: BoxDecoration(
@@ -231,11 +242,11 @@ class _LookCard extends StatelessWidget {
             ),
           FittedBox(
             fit: BoxFit.scaleDown,
-            child: Text(look.name.of(language), style: headingStyle(29)),
+            child: Text(name, style: headingStyle(29)),
           ),
           const SizedBox(height: 4),
           Text(
-            look.perkText.of(language),
+            body,
             textAlign: TextAlign.center,
             style: bodyStyle(16).copyWith(height: 1.4),
           ),

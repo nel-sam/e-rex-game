@@ -57,6 +57,24 @@ void main() {
     }
   });
 
+  test('every look that can be unlocked has a level-up message', () {
+    final looks = (readJson('assets/data/tuning.json')['looks'] as List)
+        .cast<Map<String, dynamic>>();
+    final messages = {
+      for (final m in readJson('assets/data/level_up_text.json')['looks'])
+        m['id']: m,
+    };
+    for (final look in looks.skip(1)) {
+      final message = messages[look['id']] as Map<String, dynamic>?;
+      expect(message, isNotNull, reason: look['id']);
+      for (final key in ['levelUpName', 'levelUpText']) {
+        expect(message![key]['ja'], isNotEmpty, reason: '${look['id']} $key');
+        expect(message[key]['en'], isNotEmpty, reason: '${look['id']} $key');
+      }
+    }
+    expect(messages.keys.toSet(), {for (final l in looks.skip(1)) l['id']});
+  });
+
   test('both language files have the same keys', () {
     Set<String> keys(String language) =>
         readJson('lib/l10n/app_$language.arb').keys
