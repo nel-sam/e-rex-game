@@ -28,14 +28,30 @@ class Flight {
   double x, y;
   double vx = 0, vy = 0;
 
+  /// Sideways drift from the last tap, on top of [vx].
+  double _glide = 0;
+
   /// True while the pig sits on the clouds.
   bool resting = false;
 
+  double get sidewaysSpeed => vx + _glide;
+
   Pt get reticle => Pt(x, y + tuning.reticleOffsetY);
 
-  void flap() {
+  /// Flaps. A tap at [tapX] also makes this hop drift a little towards it.
+  void flap({double? tapX}) {
     vy = tuning.flapVelocity;
     resting = false;
+    if (tapX == null) return;
+    final distance = tapX - x;
+    final shift = distance.abs() <= tuning.tapDeadZone
+        ? 0.0
+        : (distance * tuning.tapShiftRatio).clamp(
+            -tuning.tapShiftMax,
+            tuning.tapShiftMax,
+          );
+    // Fading at this rate, the drift adds up to exactly [shift].
+    _glide = shift / tuning.tapGlideSeconds;
   }
 
   /// Moves by [dt] seconds. [steer] runs from -1 (left) to 1 (right).
@@ -51,18 +67,24 @@ class Flight {
     if (steer == 0) {
       vx *= pow(tuning.steerDamping, dt * 60);
     } else {
+      // Steering takes over from the drift without a jump in speed.
+      vx += _glide;
+      _glide = 0;
       final target = steer * tuning.maxSteerSpeed;
       final change = tuning.steerAcceleration * dt;
       vx += (target - vx).clamp(-change, change);
     }
     final oldVy = vy;
     vy = min(vy + tuning.gravity * dt, tuning.maxFallSpeed);
-    x += vx * dt;
+    final fade = exp(-dt / tuning.tapGlideSeconds);
+    x += vx * dt + _glide * tuning.tapGlideSeconds * (1 - fade);
+    _glide *= fade;
     y += (oldVy + vy) / 2 * dt;
 
     if (x < bounds.minX || x > bounds.maxX) {
       x = x.clamp(bounds.minX, bounds.maxX);
       vx = 0;
+      _glide = 0;
     }
     if (y < bounds.minY) {
       y = bounds.minY;

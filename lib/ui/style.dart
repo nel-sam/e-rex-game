@@ -2,9 +2,13 @@ import 'package:flutter/painting.dart';
 
 abstract final class Palette {
   static const ink = Color(0xFF1C1719);
+
+  /// Text on buttons that are not active yet. 4.6:1 on white.
+  static const mutedInk = Color(0xFF757072);
   static const green = Color(0xFF61BD38);
   static const greenText = Color(0xFF2B7312);
   static const offWhite = Color(0xFFF5EDEA);
+  static const yellow = Color(0xFFFFCB3D);
   static const white = Color(0xFFFFFFFF);
 }
 

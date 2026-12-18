@@ -61,6 +61,33 @@ void main() {
     expect(flight.y, greaterThanOrEqualTo(flight.bounds.minY));
   });
 
+  group('a tap beside the pig', () {
+    double shiftFrom(double tapX) {
+      final flight = newFlight()..flap(tapX: tapX);
+      flight.advance(3, 0);
+      return flight.x - 195;
+    }
+
+    test('drifts that way, further for a tap further out', () {
+      expect(shiftFrom(255), closeTo(60 * 0.35, 0.5));
+      expect(shiftFrom(135), closeTo(-60 * 0.35, 0.5));
+    });
+
+    test('never shifts the pig far', () {
+      expect(shiftFrom(390), closeTo(40, 0.5));
+    });
+
+    test('in line with the pig goes straight up', () {
+      expect(shiftFrom(205), 0);
+    });
+
+    test('gives way to steering', () {
+      final flight = newFlight()..flap(tapX: 390);
+      flight.advance(0.5, -1);
+      expect(flight.sidewaysSpeed, -tuning.flight.maxSteerSpeed);
+    });
+  });
+
   group('steering', () {
     test('a tap does not steer', () {
       final steering = Steering()

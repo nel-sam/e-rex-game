@@ -59,18 +59,18 @@ void main() {
 
   group('placement', () {
     test('matches the mockups at full size', () {
-      final p = ChartPlacement(center: chart.center, top: 172);
+      final p = ChartPlacement.mockup(top: 172);
       final s = p.toScreen(const Pt(100, 100));
       expect(s.x, closeTo(8 + 98.4, 1e-9));
       expect(s.y, closeTo(172 + 98.4, 1e-9));
     });
 
     test('converts back and forth at every approach size', () {
-      for (final scale in [0.72, 0.9, 1.0]) {
+      for (final scale in [0.7, 1.0, 1.4]) {
         final p = ChartPlacement(
-          center: chart.center,
-          top: 186,
-          approachScale: scale,
+          focus: chart.center,
+          at: const Pt(195, 320),
+          scale: scale,
         );
         final back = p.toChart(p.toScreen(const Pt(281, 164)));
         expect(back.x, closeTo(281, 1e-9));

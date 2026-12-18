@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import 'style.dart';
@@ -11,7 +12,9 @@ class _Pressable extends StatefulWidget {
   });
 
   final String label;
-  final VoidCallback onPressed;
+
+  /// Null for a button that is not active yet.
+  final VoidCallback? onPressed;
   final Widget Function(bool pressed) builder;
 
   @override
@@ -25,6 +28,15 @@ class _PressableState extends State<_Pressable> {
 
   @override
   Widget build(BuildContext context) {
+    if (widget.onPressed == null) {
+      return Semantics(
+        button: true,
+        enabled: false,
+        label: widget.label,
+        excludeSemantics: true,
+        child: widget.builder(false),
+      );
+    }
     return Semantics(
       button: true,
       label: widget.label,
@@ -45,14 +57,28 @@ class _PressableState extends State<_Pressable> {
   }
 }
 
-/// The main green button. Its solid shadow compresses when pressed.
+/// A pill button, green by default. Its solid shadow compresses when pressed.
 class PillButton extends StatelessWidget {
-  const PillButton({super.key, required this.label, required this.onPressed});
+  const PillButton({
+    super.key,
+    required this.label,
+    required this.onPressed,
+    this.color = Palette.green,
+    this.height = 62,
+    this.fontSize = 22,
+  });
 
   static const _shadow = 6.0;
 
   final String label;
-  final VoidCallback onPressed;
+
+  /// Null shows the button muted, for something that is not active yet.
+  final VoidCallback? onPressed;
+  final Color color;
+
+  /// Height of the pill without its shadow.
+  final double height;
+  final double fontSize;
 
   @override
   Widget build(BuildContext context) {
@@ -65,11 +91,11 @@ class PillButton extends StatelessWidget {
           bottom: pressed ? 0 : _shadow,
         ),
         child: Container(
-          height: 62,
+          height: height,
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            color: Palette.green,
-            borderRadius: BorderRadius.circular(31),
+            color: color,
+            borderRadius: BorderRadius.circular(height / 2),
             border: Border.all(color: Palette.ink, width: 4),
             boxShadow: pressed
                 ? null
@@ -77,7 +103,19 @@ class PillButton extends StatelessWidget {
                     BoxShadow(color: Palette.ink, offset: Offset(0, _shadow)),
                   ],
           ),
-          child: Text(label, style: headingStyle(22)),
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              child: Text(
+                label,
+                style: headingStyle(
+                  fontSize,
+                  color: onPressed == null ? Palette.mutedInk : Palette.ink,
+                ),
+              ),
+            ),
+          ),
         ),
       ),
     );
@@ -91,15 +129,48 @@ class PauseButton extends StatelessWidget {
   final VoidCallback onPressed;
 
   @override
+  Widget build(BuildContext context) => _RoundButton(
+    label: label,
+    onPressed: onPressed,
+    lines: Path()
+      ..moveTo(17, 14.5)
+      ..lineTo(17, 27.5)
+      ..moveTo(25, 14.5)
+      ..lineTo(25, 27.5),
+  );
+}
+
+class BackButton extends StatelessWidget {
+  const BackButton({super.key, required this.label, required this.onPressed});
+
+  final String label;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) => _RoundButton(
+    label: label,
+    onPressed: onPressed,
+    lines: Path()
+      ..moveTo(24, 14)
+      ..lineTo(17, 21)
+      ..lineTo(24, 28),
+  );
+}
+
+/// A white circle with a simple line drawing on a 42 x 42 area.
+class _RoundButton extends StatelessWidget {
+  const _RoundButton({
+    required this.label,
+    required this.onPressed,
+    required this.lines,
+  });
+
+  final String label;
+  final VoidCallback onPressed;
+  final Path lines;
+
+  @override
   Widget build(BuildContext context) {
-    Widget bar() => Container(
-      width: 4,
-      height: 17,
-      decoration: BoxDecoration(
-        color: Palette.ink,
-        borderRadius: BorderRadius.circular(2),
-      ),
-    );
     return _Pressable(
       label: label,
       onPressed: onPressed,
@@ -111,13 +182,52 @@ class PauseButton extends StatelessWidget {
           color: pressed ? Palette.offWhite : Palette.white,
           border: Border.all(color: Palette.ink, width: 4),
         ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [bar(), const SizedBox(width: 4), bar()],
-        ),
+        child: CustomPaint(painter: _LinesPainter(lines)),
       ),
     );
   }
+}
+
+class _LinesPainter extends CustomPainter {
+  const _LinesPainter(this.lines);
+
+  final Path lines;
+
+  @override
+  void paint(Canvas canvas, Size size) => canvas.drawPath(
+    lines,
+    Paint()
+      ..color = Palette.ink
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round
+      ..strokeWidth = 4,
+  );
+
+  @override
+  bool shouldRepaint(_LinesPainter oldDelegate) => false;
+}
+
+/// Runs an action when its key is pressed, for desktop browsers.
+class KeyActions extends StatelessWidget {
+  const KeyActions({super.key, required this.actions, required this.child});
+
+  final Map<LogicalKeyboardKey, VoidCallback> actions;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Focus(
+    autofocus: true,
+    onKeyEvent: (node, event) {
+      final action = actions[event.logicalKey];
+      if (action == null || event is! KeyDownEvent) {
+        return KeyEventResult.ignored;
+      }
+      action();
+      return KeyEventResult.handled;
+    },
+    child: child,
+  );
 }
 
 /// Big heading with a thick outline, as on the result screens.
@@ -151,7 +261,7 @@ class OutlinedHeading extends StatelessWidget {
                   height: 1.25,
                   foreground: Paint()
                     ..style = PaintingStyle.stroke
-                    ..strokeJoin = StrokeJoin.round
+                    ..strokeJoin = StrokeJoin.miter
                     ..strokeWidth = 14
                     ..color = Palette.ink,
                 ),

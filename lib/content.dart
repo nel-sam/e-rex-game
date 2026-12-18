@@ -20,19 +20,24 @@ class GameContent {
   static const startupImages = [
     'cloud_base.webp',
     'cloud_face.webp',
-    'cloud_bank_1.webp',
-    'cloud_bank_2.webp',
     'cloud_puff_1.webp',
     'cloud_puff_2.webp',
+    'baby_wing.webp',
+    'baby_front_happy.webp',
+    'hills_and_shop.webp',
+    'erex_logo.webp',
+  ];
+
+  /// Loaded while the title is on screen. Needed to explain and to fly.
+  static const flightImages = [
+    'cloud_bank_1.webp',
+    'cloud_bank_2.webp',
     'reticle.webp',
     'tap_hand.webp',
     'erex_mark.webp',
     'baby_back.webp',
-    'baby_wing.webp',
+    'baby_front_oops.webp',
   ];
-
-  /// Loaded while the player is already flying.
-  static const laterImages = ['baby_front_happy.webp', 'baby_front_oops.webp'];
 
   final CutChart chart;
   final Map<String, Cut> cuts;
@@ -62,5 +67,7 @@ class GameContent {
     );
   }
 
-  Future<void> loadLater() => images.loadAll(laterImages);
+  bool get readyToFly => flightImages.every(images.containsKey);
+
+  Future<void> loadFlight() => images.loadAll(flightImages);
 }

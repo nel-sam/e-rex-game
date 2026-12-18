@@ -9,6 +9,8 @@ import '../game/flight_game.dart';
 import '../l10n/app_localizations.dart';
 import '../platform/line/line_service.dart';
 import 'debug_readout.dart';
+import 'how_to_screen.dart';
+import 'illustrations.dart';
 import 'question_sign.dart';
 import 'result_sheet.dart';
 import 'style.dart';
@@ -22,6 +24,7 @@ class PlayScreen extends StatefulWidget {
     required this.line,
     required this.height,
     required this.insets,
+    required this.onQuit,
   });
 
   final GameContent content;
@@ -30,6 +33,7 @@ class PlayScreen extends StatefulWidget {
   /// In design units.
   final double height;
   final EdgeInsets insets;
+  final VoidCallback onQuit;
 
   @override
   State<PlayScreen> createState() => _PlayScreenState();
@@ -42,6 +46,7 @@ class _PlayScreenState extends State<PlayScreen> {
   );
   late final AppLifecycleListener _lifecycle;
   bool _paused = false;
+  bool _howTo = false;
 
   GameLayout get _layout =>
       GameLayout(height: widget.height, topInset: widget.insets.top);
@@ -89,6 +94,12 @@ class _PlayScreenState extends State<PlayScreen> {
 
   KeyEventResult _onKey(FocusNode node, KeyEvent event) {
     final key = event.logicalKey;
+    if (_howTo) {
+      if (key == LogicalKeyboardKey.escape && event is KeyDownEvent) {
+        setState(() => _howTo = false);
+      }
+      return KeyEventResult.handled;
+    }
     final held = event is! KeyUpEvent;
     if (key == LogicalKeyboardKey.arrowLeft || key == LogicalKeyboardKey.keyA) {
       _game.steering.leftKey = held && !_paused;
@@ -128,7 +139,7 @@ class _PlayScreenState extends State<PlayScreen> {
             onPointerDown: (event) {
               if (_paused) return;
               _game.steering.down(event.pointer, event.localPosition.dx);
-              _game.flap();
+              _game.flap(tapX: event.localPosition.dx);
             },
             onPointerMove: (event) =>
                 _game.steering.move(event.pointer, event.localPosition.dx),
@@ -147,6 +158,13 @@ class _PlayScreenState extends State<PlayScreen> {
             ),
           ),
           if (_paused) _pauseLayer(context),
+          if (_howTo)
+            HowToScreen(
+              content: widget.content,
+              height: widget.height,
+              insets: widget.insets,
+              onBack: () => setState(() => _howTo = false),
+            ),
           if (DebugReadout.enabled)
             DebugReadout(game: _game, line: widget.line),
         ],
@@ -258,54 +276,26 @@ class _PlayScreenState extends State<PlayScreen> {
               ),
               const SizedBox(height: 22),
               PillButton(label: l10n.resume, onPressed: _resume),
+              const SizedBox(height: 12),
+              PillButton(
+                label: l10n.howToTitle,
+                color: Palette.white,
+                height: 50,
+                fontSize: 17,
+                onPressed: () => setState(() => _howTo = true),
+              ),
+              const SizedBox(height: 12),
+              PillButton(
+                label: l10n.quitStage,
+                color: Palette.white,
+                height: 50,
+                fontSize: 17,
+                onPressed: widget.onQuit,
+              ),
             ],
           ),
         ),
       ),
     );
   }
-}
-
-/// The white left and right arrows from the first gameplay mockup.
-class SteerArrows extends StatelessWidget {
-  const SteerArrows({super.key});
-
-  @override
-  Widget build(BuildContext context) => const CustomPaint(
-    size: Size(double.infinity, 44),
-    painter: _SteerArrowsPainter(),
-  );
-}
-
-class _SteerArrowsPainter extends CustomPainter {
-  const _SteerArrowsPainter();
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final arrow = Path()
-      ..moveTo(49, 22)
-      ..lineTo(8, 22)
-      ..moveTo(25, 6)
-      ..lineTo(8, 22)
-      ..lineTo(25, 38);
-    Paint stroke(Color color, double width) => Paint()
-      ..color = color
-      ..style = PaintingStyle.stroke
-      ..strokeCap = StrokeCap.round
-      ..strokeJoin = StrokeJoin.round
-      ..strokeWidth = width;
-    for (final mirrored in const [false, true]) {
-      canvas.save();
-      if (mirrored) {
-        canvas.translate(size.width, 0);
-        canvas.scale(-1, 1);
-      }
-      canvas.drawPath(arrow, stroke(Palette.ink, 14));
-      canvas.drawPath(arrow, stroke(Palette.white, 7));
-      canvas.restore();
-    }
-  }
-
-  @override
-  bool shouldRepaint(_SteerArrowsPainter oldDelegate) => false;
 }

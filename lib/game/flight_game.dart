@@ -63,10 +63,12 @@ class FlightGame extends FlameGame {
     round.resize(value);
   }
 
-  void flap() {
+  /// [tapX] is where the screen was touched, or null for a key press.
+  void flap({double? tapX}) {
     if (paused) return;
     if (round.phase == RoundPhase.ready || round.phase == RoundPhase.flying) {
-      round.flap();
+      // While another finger is steering, a tap only flaps.
+      round.flap(tapX: steering.value == 0 ? tapX : null);
       _pig.flap();
       phase.value = round.phase;
     }

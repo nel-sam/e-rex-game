@@ -46,6 +46,8 @@ class Round {
 
   /// The cut that was hit, or null when the pig missed every cut.
   String? landedCut;
+
+  /// Where the reticle was at landing, in chart coordinates.
   Pt? landingPoint;
 
   double get duration => tuning.approach.secondsByStage[stage]!;
@@ -58,12 +60,45 @@ class Round {
     return ((_elapsed - (duration - warning)) / warning).clamp(0, 1);
   }
 
+  /// The chart grows until the lock-on starts, then holds still for aiming.
+  double get growth =>
+      min(_elapsed / (duration - tuning.approach.lockOnSeconds), 1);
+
   ChartPlacement get placement {
-    final start = tuning.approach.startScale;
+    final mockup = ChartPlacement.mockup(top: layout.chartTop);
+    final far = ChartPlacement(
+      focus: chart.center,
+      at: mockup.toScreen(chart.center),
+      scale: ChartPlacement.mockupScale * tuning.approach.startScale,
+    );
+    // Moving against the pig keeps the outer cuts of the large chart in reach.
+    final pan = (GameLayout.width / 2 - flight.x) * tuning.approach.pan;
+    final approached = far.towards(_closeUp, growth).shifted(pan * growth);
+    return switch (phase) {
+      RoundPhase.ready || RoundPhase.flying => approached,
+      // Back to the size in the mockups, so the result shows the whole cloud.
+      RoundPhase.landing => approached.towards(mockup, landingProgress),
+      RoundPhase.result => mockup,
+    };
+  }
+
+  /// The chart at its largest: centred on the cuts and as big as the tuning
+  /// asks, but never too tall for the reticle to reach every cut.
+  ChartPlacement get _closeUp {
+    const margin = 5.0;
+    final bounds = flight.bounds;
+    final offset = tuning.flight.reticleOffsetY;
+    final top = bounds.minY + offset + margin;
+    final bottom = bounds.maxY + offset - margin;
+    final area = chart.cutArea;
+    final scale = min(
+      ChartPlacement.mockupScale * tuning.approach.endScale,
+      (bottom - top) / area.height,
+    );
     return ChartPlacement(
-      center: chart.center,
-      top: layout.chartTop,
-      approachScale: start + (1 - start) * progress,
+      focus: Pt(area.left + area.width / 2, area.top),
+      at: Pt(GameLayout.width / 2, top),
+      scale: scale,
     );
   }
 
@@ -83,9 +118,9 @@ class Round {
     }
   }
 
-  void flap() {
+  void flap({double? tapX}) {
     if (phase == RoundPhase.ready) phase = RoundPhase.flying;
-    if (phase == RoundPhase.flying) flight.flap();
+    if (phase == RoundPhase.flying) flight.flap(tapX: tapX);
   }
 
   void update(double dt, double steer) {
@@ -107,8 +142,8 @@ class Round {
   /// Only this moment counts: cuts passed during the approach are ignored.
   void _land() {
     _elapsed = duration;
-    landingPoint = flight.reticle;
-    landedCut = chart.cutAt(placement.toChart(flight.reticle));
+    landingPoint = placement.toChart(flight.reticle);
+    landedCut = chart.cutAt(landingPoint!);
     phase = RoundPhase.landing;
   }
 }

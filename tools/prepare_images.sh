@@ -24,3 +24,5 @@ convert $src/png/characters/baby/front_happy.png $out/baby_front_happy.webp
 convert $src/png/characters/baby/front_oops.png $out/baby_front_oops.webp
 convert $src/brand/erex_mark.png $out/erex_mark.webp -resize 204 0
 convert $src/brand/erex_logo.png web/loading/erex_logo.webp -resize 510 0
+convert $src/png/scenery/hills_and_shop.png $out/hills_and_shop.webp
+convert $src/brand/erex_logo.png $out/erex_logo.webp -resize 416 0

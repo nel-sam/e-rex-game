@@ -19,11 +19,12 @@ Round newRound(String target, {GameLayout? layout}) => Round(
 void landOn(Round round, Pt point) {
   round.flap();
   while (round.phase == RoundPhase.flying) {
-    final s = round.placement.toScreen(point);
-    // The chart is at full size when it counts.
+    // The chart pans with the pig, so close in on the point step by step.
+    for (var i = 0; i < 12; i++) {
+      round.flight.x = round.placement.toScreen(point).x;
+    }
     round.flight
-      ..x = s.x
-      ..y = s.y - tuning.flight.reticleOffsetY
+      ..y = round.placement.toScreen(point).y - tuning.flight.reticleOffsetY
       ..vx = 0
       ..vy = 0;
     round.update(1 / 240, 0);
@@ -74,11 +75,21 @@ void main() {
     expect(round.answer, Answer.best);
   });
 
-  test('the chart grows from its start size to full size', () {
+  test('the chart grows past the mockup size, then holds still to aim', () {
     final round = newRound('rosu');
-    expect(round.placement.approachScale, closeTo(0.72, 1e-9));
-    landOn(round, chart['rosu'].labelAnchor);
-    expect(round.placement.approachScale, 1);
+    const full = ChartPlacement.mockupScale;
+    expect(round.placement.scale, closeTo(0.72 * full, 1e-9));
+    round
+      ..flap()
+      ..update(10, 0);
+    expect(round.placement.scale, closeTo(1.4 * full, 1e-9));
+    round.update(1, 0);
+    expect(round.placement.scale, closeTo(1.4 * full, 1e-9));
+    round
+      ..update(1, 0)
+      ..update(1, 0);
+    expect(round.phase, RoundPhase.result);
+    expect(round.placement.scale, full);
   });
 
   test('lock-on runs only during the last two seconds', () {
@@ -102,40 +113,57 @@ void main() {
     layouts.forEach((name, layout) {
       test(name, () {
         final bounds = layout.flightBounds;
-        final placement = ChartPlacement(
-          center: chart.center,
-          top: layout.chartTop,
+        final round = newRound('rosu', layout: layout)
+          ..flap()
+          ..update(11, 0);
+        expect(
+          round.placement.scale,
+          greaterThan(1.1 * ChartPlacement.mockupScale),
         );
-        for (final cut in chart.cuts) {
-          for (final corner in cut.polygon) {
-            final s = placement.toScreen(corner);
-            final y = s.y - tuning.flight.reticleOffsetY;
-            expect(s.x, inInclusiveRange(bounds.minX, bounds.maxX));
-            expect(y, inInclusiveRange(bounds.minY, bounds.maxY));
-          }
+        Pt reach(double x, double y) {
+          round.flight
+            ..x = x
+            ..y = y;
+          return round.placement.toChart(round.flight.reticle);
         }
+
+        final first = reach(bounds.minX, bounds.minY);
+        final last = reach(bounds.maxX, bounds.maxY);
+        final cuts = chart.cutArea;
+        expect(first.x, lessThanOrEqualTo(cuts.left));
+        expect(first.y, lessThanOrEqualTo(cuts.top));
+        expect(last.x, greaterThanOrEqualTo(cuts.right));
+        expect(last.y, greaterThanOrEqualTo(cuts.bottom));
       });
     });
   });
 
-  group('one thumb can land on every cut', () {
-    layouts.forEach((name, layout) {
-      test(name, () {
-        for (final cut in chart.cuts) {
-          var hits = 0;
-          const tries = 20;
-          for (var seed = 0; seed < tries; seed++) {
-            final round = newRound(cut.id, layout: layout);
-            _flyWithOneThumb(round, cut.labelAnchor, Random(seed));
-            if (round.answer == Answer.best) hits++;
+  for (final slides in [true, false]) {
+    final how = slides ? 'sliding' : 'only tapping';
+    group('one thumb can land on every cut by $how', () {
+      layouts.forEach((name, layout) {
+        test(name, () {
+          for (final cut in chart.cuts) {
+            var hits = 0;
+            const tries = 20;
+            for (var seed = 0; seed < tries; seed++) {
+              final round = newRound(cut.id, layout: layout);
+              _flyWithOneThumb(
+                round,
+                cut.labelAnchor,
+                Random(seed),
+                slides: slides,
+              );
+              if (round.answer == Answer.best) hits++;
+            }
+            printOnFailure('$name ${cut.id}: $hits of $tries');
+            // Small cuts are meant to be harder, but never out of reach.
+            expect(hits, greaterThanOrEqualTo(tries / 2), reason: cut.id);
           }
-          printOnFailure('$name ${cut.id}: $hits of $tries');
-          // Small cuts are meant to be harder, but never out of reach.
-          expect(hits, greaterThanOrEqualTo(tries / 3), reason: cut.id);
-        }
+        });
       });
     });
-  });
+  }
 
   test('the deck asks for every cut once before repeating', () {
     final ids = chart.cuts.map((c) => c.id).toList();
@@ -149,13 +177,14 @@ void main() {
 /// A rough player: one thumb that must lift to flap, so it cannot steer for a
 /// moment around each tap. It decides ten times a second, with some noise.
 /// This checks that the controls make every cut possible, not that they are fun.
-void _flyWithOneThumb(Round round, Pt aim, Random random) {
+void _flyWithOneThumb(
+  Round round,
+  Pt aim,
+  Random random, {
+  required bool slides,
+}) {
   const frame = 1 / 60;
   final steering = Steering();
-  final target = ChartPlacement(
-    center: round.chart.center,
-    top: round.layout.chartTop,
-  ).toScreen(aim);
   var liftedFor = 0.0;
   var untilDecision = 0.0;
   var thumb = 200.0;
@@ -163,12 +192,19 @@ void _flyWithOneThumb(Round round, Pt aim, Random random) {
   round.flap();
   steering.down(1, thumb);
   while (round.phase == RoundPhase.flying) {
+    final target = round.placement.toScreen(aim);
     untilDecision -= frame;
     if (liftedFor > 0) {
       liftedFor -= frame;
       if (liftedFor <= 0) {
         steering.down(1, thumb = 200);
-        round.flap();
+        final error =
+            target.x - round.flight.x + (random.nextDouble() - 0.5) * 16;
+        round.flap(
+          tapX: slides
+              ? null
+              : round.flight.x + error / tuning.flight.tapShiftRatio,
+        );
       }
     } else if (untilDecision <= 0) {
       untilDecision = 0.1;
@@ -192,7 +228,7 @@ void _flyWithOneThumb(Round round, Pt aim, Random random) {
       if (wantsFlap) {
         steering.up(1);
         liftedFor = 0.08;
-      } else {
+      } else if (slides) {
         final ahead = flight.x + flight.vx * 0.1;
         final error = target.x - ahead + (random.nextDouble() - 0.5) * 16;
         final wanted = (error * 1.2).clamp(-36.0, 36.0);

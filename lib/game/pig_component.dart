@@ -34,7 +34,7 @@ class PigComponent extends Component with HasGameReference<FlightGame> {
     final flight = game.round.flight;
     final target = game.reducedMotion
         ? 0.0
-        : flight.vx / flight.tuning.maxSteerSpeed * _maxTilt;
+        : flight.sidewaysSpeed / flight.tuning.maxSteerSpeed * _maxTilt;
     _tilt += (target - _tilt) * (1 - exp(-12 * dt));
   }
 
@@ -62,13 +62,19 @@ class PigComponent extends Component with HasGameReference<FlightGame> {
       scale: _flyingScale,
       tilt: _tilt,
     );
-    if (_beat.active) _airLines(canvas, round.flight.x, round.flight.y);
+    if (_beat.active) {
+      paintAirLines(
+        canvas,
+        Offset(round.flight.x, round.flight.y),
+        opacity: _beat.amount,
+      );
+    }
   }
 
   void _land(Canvas canvas, Round round) {
     final t = round.landingProgress * round.landingProgress;
     final from = round.flight;
-    final to = round.landingPoint!;
+    final to = round.placement.toScreen(round.landingPoint!);
     _paint(
       canvas,
       'baby_back.webp',
@@ -130,24 +136,25 @@ class PigComponent extends Component with HasGameReference<FlightGame> {
     ).paint(canvas, wingAngle: wingAngle ?? _beat.angle);
     canvas.restore();
   }
+}
 
-  /// The short white curves the mockups show under beating wings.
-  void _airLines(Canvas canvas, double x, double y) {
-    final paint = Paint()
-      ..color = const Color(0xFFFFFFFF).withValues(alpha: _beat.amount)
-      ..style = PaintingStyle.stroke
-      ..strokeCap = StrokeCap.round
-      ..strokeWidth = 5;
-    for (final side in const [-1.0, 1.0]) {
-      canvas.drawPath(
-        Path()
-          ..moveTo(x + side * 82, y + 62)
-          ..quadraticBezierTo(x + side * 72, y + 80, x + side * 53, y + 83)
-          ..moveTo(x + side * 63, y + 58)
-          ..quadraticBezierTo(x + side * 56, y + 69, x + side * 43, y + 72),
-        paint,
-      );
-    }
+/// The short white curves the mockups show under beating wings.
+void paintAirLines(Canvas canvas, Offset pig, {required double opacity}) {
+  final (x, y) = (pig.dx, pig.dy);
+  final paint = Paint()
+    ..color = const Color(0xFFFFFFFF).withValues(alpha: opacity)
+    ..style = PaintingStyle.stroke
+    ..strokeCap = StrokeCap.round
+    ..strokeWidth = 5;
+  for (final side in const [-1.0, 1.0]) {
+    canvas.drawPath(
+      Path()
+        ..moveTo(x + side * 82, y + 62)
+        ..quadraticBezierTo(x + side * 72, y + 80, x + side * 53, y + 83)
+        ..moveTo(x + side * 63, y + 58)
+        ..quadraticBezierTo(x + side * 56, y + 69, x + side * 43, y + 72),
+      paint,
+    );
   }
 }
 

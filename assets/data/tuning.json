@@ -11,7 +11,11 @@
       195,
       640
     ],
-    "reticleOffsetY": -112
+    "reticleOffsetY": -112,
+    "tapDeadZone": 14,
+    "tapShiftRatio": 0.35,
+    "tapShiftMax": 40,
+    "tapGlideSeconds": 0.3
   },
   "approach": {
     "secondsByStage": {
@@ -21,6 +25,8 @@
       "4": 12
     },
     "chartStartScale": 0.72,
+    "chartEndScale": 1.4,
+    "chartPan": 0.25,
     "lockOnWarningSeconds": 2
   },
   "rules": {

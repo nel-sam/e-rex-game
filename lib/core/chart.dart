@@ -72,6 +72,16 @@ class CutChart {
   Pt get center =>
       Pt(image.left + image.width / 2, image.top + image.height / 2);
 
+  /// The area covered by the cuts, without the cloud around them.
+  late final Rectangle<double> cutArea = () {
+    final points = cuts.expand((c) => c.polygon);
+    final xs = points.map((p) => p.x), ys = points.map((p) => p.y);
+    return Rectangle.fromPoints(
+      Pt(xs.reduce(min), ys.reduce(min)),
+      Pt(xs.reduce(max), ys.reduce(max)),
+    );
+  }();
+
   CutRegion operator [](String id) => cuts.firstWhere((c) => c.id == id);
 
   /// The cut under [p] (chart coordinates), or null between or outside cuts.
@@ -84,35 +94,42 @@ class CutChart {
   }
 }
 
-/// Where the chart sits on the design-size screen.
-///
-/// At full size a chart point (x, y) sits at (left + 0.984x, top + 0.984y).
-/// While approaching, the chart is scaled around its own centre.
+/// Where the chart sits on the design-size screen: [focus] (chart coordinates)
+/// is drawn at [at] (screen coordinates), at [scale].
 class ChartPlacement {
   const ChartPlacement({
-    required this.center,
-    required this.top,
-    this.left = 8,
-    this.approachScale = 1,
+    required this.focus,
+    required this.at,
+    required this.scale,
   });
 
-  static const fullScale = 0.984;
+  /// The full size in the mockups: (x, y) sits at (8 + 0.984x, top + 0.984y).
+  ChartPlacement.mockup({required double top})
+    : this(focus: const Pt(0, 0), at: Pt(8, top), scale: mockupScale);
 
-  /// Centre of the chart in chart coordinates.
-  final Pt center;
-  final double left;
-  final double top;
-  final double approachScale;
+  static const mockupScale = 0.984;
 
-  double get scale => fullScale * approachScale;
+  final Pt focus;
+  final Pt at;
+  final double scale;
 
-  Pt toScreen(Pt p) => Pt(
-    left + fullScale * center.x + scale * (p.x - center.x),
-    top + fullScale * center.y + scale * (p.y - center.y),
-  );
+  Pt toScreen(Pt p) =>
+      Pt(at.x + scale * (p.x - focus.x), at.y + scale * (p.y - focus.y));
 
-  Pt toChart(Pt s) => Pt(
-    (s.x - left - fullScale * center.x) / scale + center.x,
-    (s.y - top - fullScale * center.y) / scale + center.y,
-  );
+  Pt toChart(Pt s) =>
+      Pt((s.x - at.x) / scale + focus.x, (s.y - at.y) / scale + focus.y);
+
+  /// Moves smoothly from this placement (0) to [other] (1).
+  ChartPlacement towards(ChartPlacement other, double t) {
+    double mix(double a, double b) => a + (b - a) * t;
+    final from = toScreen(other.focus);
+    return ChartPlacement(
+      focus: other.focus,
+      at: Pt(mix(from.x, other.at.x), mix(from.y, other.at.y)),
+      scale: mix(scale, other.scale),
+    );
+  }
+
+  ChartPlacement shifted(double dx) =>
+      ChartPlacement(focus: focus, at: Pt(at.x + dx, at.y), scale: scale);
 }

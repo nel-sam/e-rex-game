@@ -4,6 +4,7 @@ import 'content.dart';
 import 'platform/line/line_service.dart';
 import 'platform/startup.dart';
 import 'ui/app.dart';
+import 'ui/debug_readout.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -12,8 +13,9 @@ Future<void> main() async {
   final line = LineService();
   runApp(BuiBuiApp(content: content, line: line));
 
-  // The game is on screen first. LINE and later artwork follow.
+  // The title is on screen first. LINE and later artwork follow.
   await WidgetsBinding.instance.endOfFrame;
+  DebugReadout.readyMilliseconds = millisecondsSincePageOpened();
   line.start();
-  await content.loadLater();
+  await content.loadFlight();
 }

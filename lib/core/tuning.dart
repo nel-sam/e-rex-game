@@ -25,7 +25,11 @@ class FlightTuning {
         ((json['startPosition'] as List)[0] as num).toDouble(),
         ((json['startPosition'] as List)[1] as num).toDouble(),
       ),
-      reticleOffsetY = _d(json, 'reticleOffsetY');
+      reticleOffsetY = _d(json, 'reticleOffsetY'),
+      tapDeadZone = _d(json, 'tapDeadZone'),
+      tapShiftRatio = _d(json, 'tapShiftRatio'),
+      tapShiftMax = _d(json, 'tapShiftMax'),
+      tapGlideSeconds = _d(json, 'tapGlideSeconds');
 
   final double gravity;
   final double flapVelocity;
@@ -37,6 +41,18 @@ class FlightTuning {
   final double steerDamping;
   final Pt start;
   final double reticleOffsetY;
+
+  /// A tap this close to the pig's middle flaps straight up.
+  final double tapDeadZone;
+
+  /// Share of the distance to a tap that the pig drifts towards it.
+  final double tapShiftRatio;
+
+  /// The most one tap can shift the pig.
+  final double tapShiftMax;
+
+  /// How quickly that drift fades. Larger is slower and smoother.
+  final double tapGlideSeconds;
 }
 
 class ApproachTuning {
@@ -45,10 +61,18 @@ class ApproachTuning {
         (k, v) => MapEntry(int.parse(k), (v as num).toDouble()),
       ),
       startScale = _d(json, 'chartStartScale'),
+      endScale = _d(json, 'chartEndScale'),
+      pan = _d(json, 'chartPan'),
       lockOnSeconds = _d(json, 'lockOnWarningSeconds');
 
   final Map<int, double> secondsByStage;
+
+  /// Chart sizes, where 1 is the full size in the mockups.
   final double startScale;
+  final double endScale;
+
+  /// How far the close-up chart moves against the pig, per unit it steers.
+  final double pan;
   final double lockOnSeconds;
 }
 

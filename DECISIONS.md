@@ -7,6 +7,19 @@ Choices made where the brief left room, with the reason for each.
 - **Steering** works like a small joystick. Sliding more than 6 units from where
   the finger landed steers; 36 units is full speed. The centre follows long
   slides, so turning back is quick. Every touch also flaps.
+- **A tap beside the pig makes that hop drift towards the tap**, by about a third
+  of the distance and at most 40 units. Within 14 units of its middle it goes
+  straight up. Added after the first feel test. The values are in `tuning.json`.
+- **The chart grows to 1.4 times the mockup size**, because it was too small to
+  aim at. It reaches that size 2 seconds before landing and then holds still. It
+  moves slightly against the pig, so the outer cuts stay in reach, and returns to
+  the mockup size for the result. Short screens use a smaller maximum, so that
+  every cut still fits between the sign and the clouds.
+- **How to play opens before the first flight** and adds a start button, which the
+  mockup does not have. It can be opened again from the pause screen. Until
+  saving exists (milestone 2), "first" means first since the game was opened.
+- **Outfits and Cut guide are on the title screen but greyed out** until their
+  screens exist.
 - **The pig hovers until the first tap.** The approach timer starts then.
 - **White lines between cuts count as no cut**, following the rule that only the
   cut under the centre of the reticle counts. They are about 3 units wide.

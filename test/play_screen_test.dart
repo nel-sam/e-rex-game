@@ -4,7 +4,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:tonde_buibui/content.dart';
 import 'package:tonde_buibui/platform/line/line_service.dart';
 import 'package:tonde_buibui/ui/app.dart';
+import 'package:tonde_buibui/ui/how_to_screen.dart';
+import 'package:tonde_buibui/ui/play_screen.dart';
 import 'package:tonde_buibui/ui/question_sign.dart';
+import 'package:tonde_buibui/ui/title_screen.dart';
 import 'package:tonde_buibui/ui/widgets.dart';
 
 void main() {
@@ -24,10 +27,21 @@ void main() {
         )..addFont(rootBundle.load('assets/fonts/$file.ttf'))).load();
       }
       content = await GameContent.load();
-      await content.loadLater();
+      await content.loadFlight();
     });
     await tester.pumpWidget(BuiBuiApp(content: content, line: LineService()));
     await tester.pump();
+  }
+
+  /// From the title, through how to play, into the first flight.
+  Future<void> startPlaying(WidgetTester tester) async {
+    for (final screen in [TitleScreen, HowToScreen]) {
+      expect(find.byType(screen), findsOneWidget);
+      await tester.tap(find.byType(PillButton).first);
+      await tester.pump();
+      await tester.pump();
+    }
+    expect(find.byType(PlayScreen), findsOneWidget);
   }
 
   Future<void> passTime(WidgetTester tester, double seconds) async {
@@ -48,6 +62,7 @@ void main() {
         tester.platformDispatcher.localesTestValue = [Locale(language)];
         addTearDown(tester.platformDispatcher.clearLocalesTestValue);
         await open(tester, size);
+        await startPlaying(tester);
         expect(find.byType(QuestionSign), findsOneWidget);
         expect(find.byType(PauseButton), findsNothing);
 
@@ -68,14 +83,19 @@ void main() {
 
   testWidgets('keyboard flaps, pauses and resumes', (tester) async {
     await open(tester, const Size(1280, 800));
+    for (var screen = 0; screen < 2; screen++) {
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pump();
+      await tester.pump();
+    }
     await tester.sendKeyEvent(LogicalKeyboardKey.space);
     await tester.pump();
     expect(find.byType(PauseButton), findsOneWidget);
     await tester.sendKeyEvent(LogicalKeyboardKey.escape);
     await tester.pump();
-    expect(find.byType(PillButton), findsOneWidget);
+    expect(find.byType(PillButton), findsNWidgets(3));
     await passTime(tester, 20);
-    expect(find.byType(PillButton), findsOneWidget, reason: 'time must stop');
+    expect(find.byType(PillButton), findsNWidgets(3), reason: 'time must stop');
     await tester.sendKeyEvent(LogicalKeyboardKey.escape);
     await tester.pump();
     expect(find.byType(PillButton), findsNothing);
@@ -84,12 +104,39 @@ void main() {
 
   testWidgets('pauses when the app goes to the background', (tester) async {
     await open(tester, const Size(390, 844));
+    await startPlaying(tester);
     await tester.tapAt(const Offset(195, 500));
     await tester.pump();
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
     await tester.pump();
-    expect(find.byType(PillButton), findsOneWidget);
+    expect(find.byType(PillButton), findsNWidgets(3));
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('how to play: before the first flight, then from pause', (
+    tester,
+  ) async {
+    await open(tester, const Size(390, 844));
+    await startPlaying(tester);
+    await tester.tapAt(const Offset(195, 500));
+    await tester.pump();
+    await tester.tap(find.byType(PauseButton));
+    await tester.pump();
+
+    await tester.tap(find.byType(PillButton).at(1));
+    await tester.pump();
+    expect(find.byType(HowToScreen), findsOneWidget);
+    await tester.tap(find.byType(BackButton));
+    await tester.pump();
+    expect(find.byType(HowToScreen), findsNothing);
+
+    await tester.tap(find.byType(PillButton).at(2));
+    await tester.pump();
+    expect(find.byType(TitleScreen), findsOneWidget);
+    await tester.tap(find.byType(PillButton).first);
+    await tester.pump();
+    expect(find.byType(PlayScreen), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
   });
 }
