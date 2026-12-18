@@ -30,6 +30,9 @@ flutter:
   assets:
     - assets/data/
     - assets/images/
+    # The original drawing, shipped byte for byte as supplied. Loaded only
+    # when the origin page opens.
+    - assets/origin/
     - assets/licenses/
   # Subsets written by tools/subset_fonts.py. Re-run it when any text changes.
   fonts:

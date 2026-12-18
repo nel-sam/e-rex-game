@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -18,6 +19,7 @@ import 'package:tonde_buibui/ui/guide_screen.dart';
 import 'package:tonde_buibui/ui/how_to_screen.dart';
 import 'package:tonde_buibui/ui/level_up_screen.dart';
 import 'package:tonde_buibui/ui/master_screen.dart';
+import 'package:tonde_buibui/ui/origin_screen.dart';
 import 'package:tonde_buibui/ui/play_screen.dart';
 import 'package:tonde_buibui/ui/question_sign.dart';
 import 'package:tonde_buibui/ui/result_sheet.dart';
@@ -562,6 +564,77 @@ void main() {
     await tapAndSettle(tester, find.byType(SettingsButton));
     await tapAndSettle(tester, findText('日本語'));
     expect(store.progress.language, 'ja');
+    expect(findText('せってい'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  for (final size in const [
+    Size(360, 640),
+    Size(390, 844),
+    Size(430, 932),
+    Size(1280, 800),
+  ]) {
+    testWidgets('the origin page opens from the outfits and scrolls at '
+        '${size.width.toInt()} x ${size.height.toInt()}', (tester) async {
+      final semantics = tester.ensureSemantics();
+      // A new player: the page is never locked.
+      await open(tester, size);
+      await tester.runAsync(() => content.loadCloset());
+      await tapAndSettle(tester, findText('きせかえ'));
+      await tapAndSettle(tester, findText('ブイちゃんの原画'));
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(find.byType(OriginScreen), findsOneWidget);
+      expect(findText('ブイちゃんは、この絵から'), findsOneWidget);
+      // The credit always goes with the drawing.
+      expect(findText('原画：オーナーのお嬢さま'), findsOneWidget);
+      expect(find.bySemanticsLabel('オーナーのお嬢さまが描いたブイちゃんの原画'), findsOneWidget);
+      final image = tester.widget<Image>(find.byType(Image));
+      expect((image.image as AssetImage).assetName, OriginScreen.drawing);
+      expect(image.fit, BoxFit.contain, reason: 'never cropped');
+      // Everything down to the last feature can be scrolled into view.
+      await tester.ensureVisible(findText('ギザギザの ひづめ'));
+      await tester.pump();
+      expect(tester.takeException(), isNull);
+      await tapAndSettle(tester, find.byType(BackButton));
+      expect(find.byType(ClosetScreen), findsOneWidget);
+      semantics.dispose();
+      await tester.pumpWidget(const SizedBox());
+    });
+  }
+
+  testWidgets('credits are short; the origin page and licences are one step '
+      'further', (tester) async {
+    // Widget tests have no bundled licence file, so add one.
+    LicenseRegistry.addLicense(
+      () => Stream.value(
+        const LicenseEntryWithLineBreaks([
+          'flame',
+        ], 'Permission is hereby granted, free of charge'),
+      ),
+    );
+    await open(tester, const Size(390, 844));
+    await tapAndSettle(tester, find.byType(SettingsButton));
+    await tapAndSettle(tester, findText('クレジット'));
+    expect(findText('原画：オーナーのお嬢さま'), findsOneWidget);
+    expect(find.textContaining('Mochiy Pop One'), findsOneWidget);
+    // No licence text on the credits.
+    expect(find.textContaining('Permission is hereby granted'), findsNothing);
+    await tapAndSettle(tester, findText('ブイちゃんの原画'));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.byType(OriginScreen), findsOneWidget);
+    // Back to the credits, not the settings.
+    await tapAndSettle(tester, find.byType(BackButton));
+    expect(findText('原画：オーナーのお嬢さま'), findsOneWidget);
+    await tapAndSettle(tester, findText('ライセンス'));
+    await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+    await tester.pump();
+    final flame = find.textContaining('flame');
+    expect(flame, findsWidgets);
+    expect(find.textContaining('Permission is hereby granted'), findsNothing);
+    await tapAndSettle(tester, flame.first);
+    expect(find.textContaining('Permission is hereby granted'), findsWidgets);
+    await tapAndSettle(tester, find.byType(BackButton));
+    await tapAndSettle(tester, find.byType(BackButton));
     expect(findText('せってい'), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
   });

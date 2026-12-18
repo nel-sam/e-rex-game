@@ -24,6 +24,7 @@ class ClosetScreen extends StatelessWidget {
     required this.height,
     required this.insets,
     required this.onWear,
+    required this.onOrigin,
     required this.onBack,
   });
 
@@ -35,6 +36,9 @@ class ClosetScreen extends StatelessWidget {
   final double height;
   final EdgeInsets insets;
   final void Function(Look look) onWear;
+
+  /// Opens the page about the drawing ブイちゃん comes from.
+  final VoidCallback onOrigin;
   final VoidCallback onBack;
 
   @override
@@ -71,9 +75,30 @@ class ClosetScreen extends StatelessWidget {
               ),
             ),
             Expanded(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(60, 6, 60, 6),
-                child: FloatingPig(content: content, look: worn.id),
+              child: Stack(
+                children: [
+                  Positioned.fill(
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(60, 6, 60, 6),
+                      child: FloatingPig(content: content, look: worn.id),
+                    ),
+                  ),
+                  // To the drawing ブイちゃん comes from (mockup 23).
+                  Positioned(
+                    right: 16,
+                    top: 6,
+                    child: SizedBox(
+                      width: 128,
+                      child: PillButton(
+                        label: l10n.originLink,
+                        color: Palette.white,
+                        height: 44,
+                        fontSize: 14,
+                        onPressed: onOrigin,
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
             _LevelBar(progress: looks.levelProgress(points)),

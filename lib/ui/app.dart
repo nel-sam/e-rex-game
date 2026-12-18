@@ -15,6 +15,7 @@ import 'furigana_text.dart';
 import 'leave_game.dart';
 import 'level_up_screen.dart';
 import 'master_screen.dart';
+import 'origin_screen.dart';
 import 'play_screen.dart';
 import 'portrait_frame.dart';
 import 'settings_screen.dart';
@@ -102,6 +103,9 @@ enum _Screen {
   guide,
   closet,
   settings,
+
+  /// The drawing ブイちゃん comes from (mockup 23).
+  origin,
 }
 
 /// Title, stage select, how to play before the first flight, the game, the
@@ -149,6 +153,12 @@ class _ScreensState extends State<_Screens> {
 
   /// The look on the unlocked screen. Kept while the next screen loads.
   Look? _unlockedShown;
+
+  /// Where the origin page goes back to: the outfits or the credits.
+  _Screen _originBack = _Screen.closet;
+
+  /// Settings open on the credits when coming back from the origin page.
+  bool _settingsOnCredits = false;
 
   late final _sound = widget.sound ?? Sound(widget.store);
 
@@ -227,6 +237,14 @@ class _ScreensState extends State<_Screens> {
     _show(_Screen.master);
   }
 
+  Future<void> _openOrigin({required _Screen back}) async {
+    // The first look, in case it is opened before the flight art loads.
+    await widget.content.loadLook('baby');
+    if (!mounted) return;
+    _originBack = back;
+    _show(_Screen.origin);
+  }
+
   Future<void> _openGuide() async {
     await widget.content.loadGuide();
     if (mounted && _screen == _Screen.title) _show(_Screen.guide);
@@ -269,7 +287,10 @@ class _ScreensState extends State<_Screens> {
         onStart: _openStages,
         onGuide: _openGuide,
         onCloset: _openCloset,
-        onSettings: () => _show(_Screen.settings),
+        onSettings: () {
+          _settingsOnCredits = false;
+          _show(_Screen.settings);
+        },
       ),
       _Screen.stages => StageSelectScreen(
         content: content,
@@ -342,14 +363,26 @@ class _ScreensState extends State<_Screens> {
         height: height,
         insets: insets,
         onWear: _wear,
+        onOrigin: () => _openOrigin(back: _Screen.closet),
         onBack: () => _show(_Screen.title),
       ),
       _Screen.settings => SettingsScreen(
         progress: _progress,
         height: height,
         insets: insets,
+        showCredits: _settingsOnCredits,
         onChanged: store.save,
+        onOrigin: () => _openOrigin(back: _Screen.settings),
         onBack: () => _show(_Screen.title),
+      ),
+      _Screen.origin => OriginScreen(
+        content: content,
+        height: height,
+        insets: insets,
+        onBack: () {
+          _settingsOnCredits = _originBack == _Screen.settings;
+          _show(_originBack);
+        },
       ),
     };
   }

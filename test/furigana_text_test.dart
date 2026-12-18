@@ -7,10 +7,9 @@ import 'package:tonde_buibui/ui/furigana_text.dart';
 void main() {
   setUpAll(() async {
     TestWidgetsFlutterBinding.ensureInitialized();
-    await (FontLoader('ZenMaruGothic')..addFont(
-          rootBundle.load('assets/fonts/ZenMaruGothic-Bold.ttf'),
-        ))
-        .load();
+    await (FontLoader(
+      'ZenMaruGothic',
+    )..addFont(rootBundle.load('assets/fonts/ZenMaruGothic-Bold.ttf'))).load();
   });
 
   const style = TextStyle(fontFamily: 'ZenMaruGothic', fontSize: 20);
@@ -31,11 +30,7 @@ void main() {
   testWidgets('a long reading never moves the kanji apart', (tester) async {
     await show(tester, '部位はどこ', null);
     final plain = tester.getSize(find.byType(FuriganaText)).width;
-    await show(
-      tester,
-      '部位はどこ',
-      Readings(['｜部位《ぶいぶいぶいぶいぶい》はどこ']),
-    );
+    await show(tester, '部位はどこ', Readings(['｜部位《ぶいぶいぶいぶいぶい》はどこ']));
     final word = find.text('部位');
     expect(word, findsOneWidget, reason: 'the annotated word stays whole');
     // The line is as wide as without readings: the reading overhangs.

@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'furigana_text.dart';
+import 'leave_game.dart';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
@@ -8,6 +9,7 @@ import 'package:flutter/widgets.dart';
 
 import '../core/progress.dart';
 import '../l10n/app_localizations.dart';
+import '../platform/links.dart';
 import 'style.dart';
 import 'widgets.dart';
 
@@ -20,7 +22,9 @@ class SettingsScreen extends StatefulWidget {
     required this.height,
     required this.insets,
     required this.onChanged,
+    required this.onOrigin,
     required this.onBack,
+    this.showCredits = false,
   });
 
   final Progress progress;
@@ -29,16 +33,28 @@ class SettingsScreen extends StatefulWidget {
 
   /// Saves [progress] after a setting changed.
   final VoidCallback onChanged;
+
+  /// Opens the page about the drawing ブイちゃん comes from.
+  final VoidCallback onOrigin;
   final VoidCallback onBack;
+
+  /// Open on the credits, as when coming back from the origin page.
+  final bool showCredits;
 
   @override
   State<SettingsScreen> createState() => _SettingsScreenState();
 }
 
-class _SettingsScreenState extends State<SettingsScreen> {
-  bool _credits = false;
+enum _View { settings, credits, licenses }
 
-  void _back() => _credits ? setState(() => _credits = false) : widget.onBack();
+class _SettingsScreenState extends State<SettingsScreen> {
+  late var _view = widget.showCredits ? _View.credits : _View.settings;
+
+  void _back() => switch (_view) {
+    _View.settings => widget.onBack(),
+    _View.credits => setState(() => _view = _View.settings),
+    _View.licenses => setState(() => _view = _View.credits),
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -58,18 +74,25 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   BackButton(label: l10n.back, onPressed: _back),
                   const SizedBox(width: 15),
                   Expanded(
-                    child: FuriganaText(
-                      _credits ? l10n.credits : l10n.settings,
-                      style: headingStyle(30),
-                    ),
+                    child: FuriganaText(switch (_view) {
+                      _View.settings => l10n.settings,
+                      _View.credits => l10n.credits,
+                      _View.licenses => l10n.licenses,
+                    }, style: headingStyle(30)),
                   ),
                 ],
               ),
               const SizedBox(height: 20),
               Expanded(
-                child: _credits
-                    ? _Credits(bottom: widget.insets.bottom)
-                    : _settings(l10n),
+                child: switch (_view) {
+                  _View.settings => _settings(l10n),
+                  _View.credits => _Credits(
+                    bottom: widget.insets.bottom,
+                    onOrigin: widget.onOrigin,
+                    onLicenses: () => setState(() => _view = _View.licenses),
+                  ),
+                  _View.licenses => _Licenses(bottom: widget.insets.bottom),
+                },
               ),
             ],
           ),
@@ -128,7 +151,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             color: Palette.white,
             height: 54,
             fontSize: 19,
-            onPressed: () => setState(() => _credits = true),
+            onPressed: () => setState(() => _view = _View.credits),
           ),
         ],
       ),
@@ -218,49 +241,171 @@ class _Choice extends StatelessWidget {
   );
 }
 
-/// Who made what, and every licence the app ships with.
+/// Who made what, kept short. The licences are one step further in.
 class _Credits extends StatelessWidget {
-  const _Credits({required this.bottom});
+  const _Credits({
+    required this.bottom,
+    required this.onOrigin,
+    required this.onLicenses,
+  });
 
   final double bottom;
+  final VoidCallback onOrigin;
+  final VoidCallback onLicenses;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return Container(
-      decoration: BoxDecoration(
-        color: Palette.white,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(26)),
-        border: Border.all(color: Palette.ink, width: 4),
-      ),
-      child: FutureBuilder(
-        future: LicenseRegistry.licenses.toList(),
-        builder: (context, snapshot) => ListView(
-          padding: EdgeInsets.fromLTRB(20, 18, 20, bottom + 24),
-          children: [
-            FuriganaText(l10n.creditsFonts, style: bodyStyle(15)),
-            const SizedBox(height: 8),
-            FuriganaText(l10n.creditsEngine, style: bodyStyle(15)),
-            const SizedBox(height: 20),
-            FuriganaText(l10n.licenses, style: headingStyle(20)),
-            for (final entry in snapshot.data ?? const <LicenseEntry>[]) ...[
-              const SizedBox(height: 14),
-              FuriganaText(entry.packages.join(', '), style: headingStyle(15)),
-              for (final paragraph in entry.paragraphs)
-                Padding(
-                  padding: EdgeInsets.only(
-                    top: 6,
-                    left: paragraph.indent > 0 ? 12.0 * paragraph.indent : 0,
-                  ),
-                  child: FuriganaText(
-                    paragraph.text,
-                    style: bodyStyle(12).copyWith(height: 1.5),
-                  ),
-                ),
-            ],
+    return _Sheet(
+      child: ListView(
+        padding: EdgeInsets.fromLTRB(20, 18, 20, bottom + 24),
+        children: [
+          FuriganaText(l10n.originCredit, style: bodyStyle(15)),
+          const SizedBox(height: 10),
+          PillButton(
+            label: l10n.originLink,
+            color: Palette.paleGreen,
+            height: 50,
+            fontSize: 17,
+            onPressed: onOrigin,
+          ),
+          const SizedBox(height: 18),
+          FuriganaText(l10n.creditsFonts, style: bodyStyle(15)),
+          const SizedBox(height: 8),
+          FuriganaText(l10n.creditsEngine, style: bodyStyle(15)),
+          if (LeaveGame.canOpen(context)) ...[
+            const SizedBox(height: 18),
+            PillButton(
+              label: l10n.erexSite,
+              color: Palette.white,
+              height: 50,
+              fontSize: 17,
+              onPressed: () => LeaveGame.ask(context, Links.erexSite),
+            ),
           ],
-        ),
+          const SizedBox(height: 26),
+          Center(child: _SmallLink(l10n.licenses, onLicenses)),
+        ],
       ),
     );
   }
+}
+
+/// Every licence the app ships with, as the open source licences require,
+/// by package. Tap a package to read its licence.
+class _Licenses extends StatefulWidget {
+  const _Licenses({required this.bottom});
+
+  final double bottom;
+
+  @override
+  State<_Licenses> createState() => _LicensesState();
+}
+
+class _LicensesState extends State<_Licenses> {
+  late final Future<Map<String, List<LicenseEntry>>> _byPackage = () async {
+    final byPackage = <String, List<LicenseEntry>>{};
+    await for (final entry in LicenseRegistry.licenses) {
+      for (final package in entry.packages) {
+        (byPackage[package] ??= []).add(entry);
+      }
+    }
+    return Map.fromEntries(
+      byPackage.entries.toList()..sort((a, b) => a.key.compareTo(b.key)),
+    );
+  }();
+
+  String? _open;
+
+  @override
+  Widget build(BuildContext context) => _Sheet(
+    child: FutureBuilder(
+      future: _byPackage,
+      builder: (context, snapshot) {
+        final packages = snapshot.data ?? const {};
+        return ListView(
+          padding: EdgeInsets.fromLTRB(14, 10, 14, widget.bottom + 24),
+          children: [
+            for (final MapEntry(key: package, value: entries)
+                in packages.entries) ...[
+              Pressable(
+                label: package,
+                toggled: _open == package,
+                onPressed: () =>
+                    setState(() => _open = _open == package ? null : package),
+                builder: (pressed) => Container(
+                  constraints: const BoxConstraints(minHeight: 48),
+                  padding: const EdgeInsets.symmetric(horizontal: 6),
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    '${_open == package ? '▾' : '▸'} $package',
+                    style: bodyStyle(
+                      15,
+                      color: pressed ? Palette.mutedInk : Palette.ink,
+                    ),
+                  ),
+                ),
+              ),
+              if (_open == package)
+                for (final entry in entries)
+                  for (final paragraph in entry.paragraphs)
+                    Padding(
+                      padding: EdgeInsets.only(
+                        top: 6,
+                        left: 6 + 12.0 * max(0, paragraph.indent),
+                        right: 6,
+                      ),
+                      child: Text(
+                        paragraph.text,
+                        style: bodyStyle(12).copyWith(height: 1.5),
+                      ),
+                    ),
+            ],
+          ],
+        );
+      },
+    ),
+  );
+}
+
+/// The white sheet the credits and licences sit on.
+class _Sheet extends StatelessWidget {
+  const _Sheet({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    decoration: BoxDecoration(
+      color: Palette.white,
+      borderRadius: const BorderRadius.vertical(top: Radius.circular(26)),
+      border: Border.all(color: Palette.ink, width: 4),
+    ),
+    child: child,
+  );
+}
+
+/// Small underlined text that works as a button, 48 high to be easy to tap.
+class _SmallLink extends StatelessWidget {
+  const _SmallLink(this.text, this.onPressed);
+
+  final String text;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) => Pressable(
+    label: text,
+    onPressed: onPressed,
+    builder: (pressed) => Container(
+      constraints: const BoxConstraints(minHeight: 48, minWidth: 96),
+      alignment: Alignment.center,
+      child: FuriganaText(
+        text,
+        style: bodyStyle(
+          14,
+          color: pressed ? Palette.ink : Palette.mutedInk,
+        ).copyWith(decoration: TextDecoration.underline),
+      ),
+    ),
+  );
 }
