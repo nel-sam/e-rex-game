@@ -6,6 +6,7 @@ import 'package:tonde_buibui/content.dart';
 import 'package:tonde_buibui/core/progress.dart';
 import 'package:tonde_buibui/core/round.dart';
 import 'package:tonde_buibui/game/flight_game.dart';
+import 'package:tonde_buibui/game/pig_component.dart';
 import 'package:tonde_buibui/platform/line/line_service.dart';
 import 'package:tonde_buibui/platform/progress_store.dart';
 import 'package:tonde_buibui/platform/sound.dart';
@@ -402,6 +403,7 @@ void main() {
       const Size(390, 844),
       progress: Progress(foundCuts: {'rosu', 'bara'}),
     );
+    await tester.runAsync(() => content.loadGuide());
     await tapAndSettle(tester, find.text('ずかん'));
     expect(find.byType(GuideScreen), findsOneWidget);
     expect(find.text('2/8'), findsOneWidget);
@@ -497,6 +499,8 @@ void main() {
     await tester.runAsync(() async {
       await content.loadStage(4);
       await content.loadLook('gold');
+      await content.loadMaster();
+      await content.loadGuide();
     });
     await tapAndSettle(tester, find.byType(PillButton).first);
     await tapAndSettle(tester, find.byKey(const ValueKey('stage4')));
@@ -692,6 +696,8 @@ void main() {
     await tester.runAsync(() async {
       await content.loadCloset();
       await content.loadLook('gold');
+      await content.loadMaster();
+      await content.loadGuide();
     });
     final seen = <String>{};
     void check(String screen) {
@@ -734,6 +740,83 @@ void main() {
     expect(seen, hasLength(9));
     await tester.pumpWidget(const SizedBox());
   });
+
+  testWidgets('the trail is dots 7 units wide, 19 units apart', (tester) async {
+    await open(
+      tester,
+      const Size(390, 844),
+      progress: Progress(knowsHowTo: true),
+    );
+    await tapAndSettle(tester, find.byType(PillButton).first);
+    await tapAndSettle(tester, find.byKey(const ValueKey('stage1')));
+    await tester.tapAt(const Offset(195, 500));
+    await tester.pump();
+    final flight = game(tester);
+    for (var i = 0; i < 20; i++) {
+      // Climbing and drifting sideways.
+      flight.round.flight
+        ..x = 150 + i * 6
+        ..y = 600 - i * 9
+        ..vx = 0
+        ..vy = 0;
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+    final trail = flight.children.whereType<TrailComponent>().single;
+    expect(TrailComponent.diameter, 7);
+    final dots = trail.dots;
+    expect(dots.length, greaterThan(5));
+    for (var i = 1; i < dots.length; i++) {
+      expect((dots[i] - dots[i - 1]).distance, closeTo(19, 0.01));
+    }
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  for (final still in [true, false]) {
+    testWidgets('the master screen\'s confetti is '
+        '${still ? 'still with reduced motion' : 'falling'}', (tester) async {
+      if (still) {
+        tester.platformDispatcher.accessibilityFeaturesTestValue =
+            const FakeAccessibilityFeatures(disableAnimations: true);
+        addTearDown(
+          tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
+        );
+      }
+      await open(
+        tester,
+        const Size(390, 844),
+        progress: Progress(
+          masterShown: true,
+          foundCuts: {
+            'neck',
+            'kata_rosu',
+            'kata',
+            'rosu',
+            'hire',
+            'bara',
+            'momo',
+            'soto_momo',
+          },
+        ),
+      );
+      await tester.runAsync(() async {
+        await content.loadGuide();
+        await content.loadMaster();
+        await content.loadLook('gold');
+      });
+      await tapAndSettle(tester, find.text('ずかん'));
+      await tester.ensureVisible(find.text('部位マスター！'));
+      await tapAndSettle(tester, find.text('部位マスター！'));
+      expect(find.byType(MasterScreen), findsOneWidget);
+      final confetti = find.byWidgetPredicate(
+        (w) =>
+            w is RawImage &&
+            w.image != null &&
+            w.image!.isCloneOf(content.images.fromCache('confetti.webp')),
+      );
+      expect(confetti, still ? findsOneWidget : findsNothing);
+      await tester.pumpWidget(const SizedBox());
+    });
+  }
 
   testWidgets('with reduced motion, screens appear without fading', (
     tester,

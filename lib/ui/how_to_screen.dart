@@ -81,9 +81,14 @@ class HowToScreen extends StatelessWidget {
                         picture: Stack(
                           alignment: Alignment.center,
                           children: [
-                            const Padding(
-                              padding: EdgeInsets.symmetric(horizontal: 28),
-                              child: SteerArrows(color: Palette.yellow),
+                            Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 28,
+                              ),
+                              child: SteerArrows(
+                                content: content,
+                                art: SteerArrows.yellow,
+                              ),
                             ),
                             SizedBox.expand(
                               child: CustomPaint(painter: Illustration(_steer)),
@@ -127,7 +132,14 @@ class HowToScreen extends StatelessWidget {
     canvas.save();
     canvas.translate(at.dx, at.dy);
     canvas.scale(0.54);
-    paintAirLines(canvas, Offset.zero, opacity: 1);
+    paintAirLines(
+      canvas,
+      Offset.zero,
+      content.images.containsKey('flap_lines.webp')
+          ? content.images.fromCache('flap_lines.webp')
+          : null,
+      opacity: 1,
+    );
     canvas.restore();
     paintImage(
       canvas: canvas,

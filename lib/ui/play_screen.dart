@@ -400,7 +400,7 @@ class _PlayScreenState extends State<PlayScreen> {
           left: 24,
           right: 24,
           top: _game.round.flight.y - 22,
-          child: const IgnorePointer(child: SteerArrows()),
+          child: IgnorePointer(child: SteerArrows(content: widget.content)),
         ),
         Positioned(
           left: 0,

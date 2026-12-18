@@ -15,7 +15,7 @@ class SkyTheme {
     required this.backClouds,
     required this.frontClouds,
     this.puffs = true,
-    this.stars = false,
+    this.stars,
     this.art = SkyArt.none,
     this.dark = false,
   });
@@ -44,7 +44,7 @@ class SkyTheme {
     backClouds: Color(0xFF5661A2),
     frontClouds: Color(0xFF7D89C2),
     puffs: false,
-    stars: true,
+    stars: 'stars_night.webp',
     art: SkyArt.moon,
     dark: true,
   );
@@ -56,7 +56,7 @@ class SkyTheme {
     backClouds: null,
     frontClouds: null,
     puffs: false,
-    stars: true,
+    stars: 'stars_space.webp',
     art: SkyArt.planet,
     dark: true,
   );
@@ -71,14 +71,13 @@ class SkyTheme {
   final Color? backClouds;
   final Color? frontClouds;
   final bool puffs;
-  final bool stars;
+
+  /// The star field drawn over the whole sky, if any.
+  final String? stars;
   final SkyArt art;
 
   /// Light text and ropes are needed on this sky.
   final bool dark;
-
-  static const starColor = Color(0xFFF5E7A6);
-  static const _sunColor = Color(0xFFFDDB8A);
 
   /// Paints the stars and the sun, moon or planet behind everything else.
   /// [floor] is the top of the front clouds.
@@ -88,26 +87,21 @@ class SkyTheme {
     required double floor,
     required Image? Function(String name) image,
   }) {
-    if (stars) {
-      final paint = Paint()..color = starColor;
-      final random = Random(7);
-      for (var i = 0; i < 46; i++) {
-        canvas.drawCircle(
-          Offset(random.nextDouble() * 390, random.nextDouble() * height),
-          1.6 + random.nextDouble() * 1.6,
-          paint,
-        );
-      }
+    final stars = this.stars == null ? null : image(this.stars!);
+    if (stars != null) {
+      // Drawn for a 390 x 844 screen. Taller screens stretch it.
+      canvas.drawImageRect(
+        stars,
+        Offset.zero & Size(stars.width.toDouble(), stars.height.toDouble()),
+        Rect.fromLTWH(0, 0, 390, max(844.0, height)),
+        Paint()..filterQuality = FilterQuality.medium,
+      );
     }
     switch (art) {
       case SkyArt.none:
         break;
       case SkyArt.sun:
-        canvas.drawCircle(
-          Offset(320, floor - 170),
-          64,
-          Paint()..color = _sunColor,
-        );
+        _drawImage(canvas, image('sun.webp'), Offset(320, floor - 170), 128);
       case SkyArt.moon:
         _drawImage(canvas, image('moon.webp'), Offset(330, floor - 172), 70);
       case SkyArt.planet:

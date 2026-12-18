@@ -2,6 +2,8 @@ import 'dart:math';
 
 import 'package:flutter/widgets.dart';
 
+import 'package:flame/cache.dart';
+
 import '../content.dart';
 import '../game/pig_painter.dart';
 import 'illustrations.dart';
@@ -15,15 +17,14 @@ class RayAnchor {
 /// The green background of the level-up and master screens (mockups 18 and
 /// 21), with rays meeting behind the child wrapped in [RayCentre].
 class SunburstBackground extends StatefulWidget {
-  const SunburstBackground({
-    super.key,
-    required this.builder,
-    this.confetti = false,
-  });
+  const SunburstBackground({super.key, required this.builder, this.confetti});
 
   /// Builds the screen. Wrap the picture in a [RayCentre] with the anchor.
   final Widget Function(BuildContext context, RayAnchor rays) builder;
-  final bool confetti;
+
+  /// Where the confetti artwork is loaded, on the master screen (mockup
+  /// 21). Null for none.
+  final Images? confetti;
 
   @override
   State<SunburstBackground> createState() => _SunburstBackgroundState();
@@ -55,9 +56,21 @@ class _SunburstBackgroundState extends State<SunburstBackground> {
   @override
   Widget build(BuildContext context) {
     WidgetsBinding.instance.addPostFrameCallback(_measure);
+    final confetti = widget.confetti;
     return CustomPaint(
-      painter: _Sunburst(centre: _centre, confetti: widget.confetti),
-      child: widget.builder(context, _anchor),
+      painter: _Sunburst(centre: _centre),
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          if (confetti != null)
+            IgnorePointer(
+              child: MediaQuery.disableAnimationsOf(context)
+                  ? _StillConfetti(confetti)
+                  : _FallingConfetti(confetti),
+            ),
+          widget.builder(context, _anchor),
+        ],
+      ),
     );
   }
 }
@@ -74,17 +87,21 @@ class RayCentre extends StatelessWidget {
       KeyedSubtree(key: link._key, child: child);
 }
 
+/// The rays of effects/rays_level_up and rays_master: 17 rays, each 11
+/// degrees wide, meeting behind the picture.
 class _Sunburst extends CustomPainter {
-  _Sunburst({required this.centre, this.confetti = false})
-    : super(repaint: centre);
+  _Sunburst({required this.centre}) : super(repaint: centre);
 
-  static const _light = Color(0xFF84CB60);
-  static const _rays = 18;
+  static const _light = Color(0xFF82CC5F);
+
+  /// Where each ray starts and ends, in degrees clockwise from the right.
+  static const _rays = [
+    (0, 11), (22, 33), (44, 55), (66, 77), (88, 99), (110, 121), //
+    (132, 143), (154, 165), (176, 187), (198, 209), (220, 231), //
+    (242, 253), (264, 275), (286, 297), (308, 319), (330, 341), (352, 363),
+  ];
 
   final ValueNotifier<Offset?> centre;
-
-  /// A few scattered pieces of paper, as in mockup 21.
-  final bool confetti;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -93,51 +110,119 @@ class _Sunburst extends CustomPainter {
         this.centre.value ?? Offset(size.width / 2, size.height * 0.4);
     final reach = size.longestSide * 2;
     final light = Paint()..color = _light;
-    const step = 2 * pi / _rays;
-    for (var i = 0; i < _rays; i++) {
-      final a = i * step - pi / 2 + step / 4;
+    Offset at(int degrees) =>
+        centre + Offset.fromDirection(degrees * pi / 180, reach);
+    for (final (from, to) in _rays) {
+      final a = at(from);
+      final b = at(to);
       canvas.drawPath(
         Path()
           ..moveTo(centre.dx, centre.dy)
-          ..lineTo(centre.dx + cos(a) * reach, centre.dy + sin(a) * reach)
-          ..lineTo(
-            centre.dx + cos(a + step / 2) * reach,
-            centre.dy + sin(a + step / 2) * reach,
-          )
+          ..lineTo(a.dx, a.dy)
+          ..lineTo(b.dx, b.dy)
           ..close(),
         light,
       );
     }
-    if (confetti) _paintConfetti(canvas, centre);
-  }
-
-  void _paintConfetti(Canvas canvas, Offset centre) {
-    // Placed around the circle, as in the mockup.
-    const pieces = [
-      (-158.0, -40.0, Palette.yellow, 0.0),
-      (-130.0, 37.0, Palette.white, 1.4),
-      (-176.0, 117.0, Color(0xFFF0928C), 0.2),
-      (118.0, 85.0, Color(0xFF8FD0C4), -0.6),
-      (150.0, -50.0, Palette.yellow, 0.7),
-    ];
-    for (final (dx, dy, color, angle) in pieces) {
-      canvas.save();
-      canvas.translate(centre.dx + dx, centre.dy + dy);
-      canvas.rotate(angle);
-      canvas.drawRRect(
-        RRect.fromRectAndRadius(
-          const Rect.fromLTWH(-7, -4.5, 14, 9),
-          const Radius.circular(2.5),
-        ),
-        Paint()..color = color,
-      );
-      canvas.restore();
-    }
   }
 
   @override
-  bool shouldRepaint(_Sunburst old) =>
-      old.centre != centre || old.confetti != confetti;
+  bool shouldRepaint(_Sunburst old) => old.centre != centre;
+}
+
+/// effects/confetti: the still arrangement, for reduced motion. Drawn for a
+/// 390 x 844 screen, from the top.
+class _StillConfetti extends StatelessWidget {
+  const _StillConfetti(this.images);
+
+  final Images images;
+
+  @override
+  Widget build(BuildContext context) {
+    const name = 'confetti.webp';
+    if (!images.containsKey(name)) return const SizedBox();
+    return Align(
+      alignment: Alignment.topCenter,
+      child: RawImage(
+        image: images.fromCache(name),
+        width: 390,
+        height: 844,
+        fit: BoxFit.fill,
+      ),
+    );
+  }
+}
+
+/// Pieces of effects/confetti_piece_1 to 5 drifting down and turning.
+class _FallingConfetti extends StatefulWidget {
+  const _FallingConfetti(this.images);
+
+  final Images images;
+
+  @override
+  State<_FallingConfetti> createState() => _FallingConfettiState();
+}
+
+class _FallingConfettiState extends State<_FallingConfetti>
+    with SingleTickerProviderStateMixin {
+  static const _count = 16;
+  static const _period = Duration(seconds: 60);
+
+  late final _clock = AnimationController(vsync: this, duration: _period)
+    ..repeat();
+  final _pieces = [
+    for (var i = 0; i < _count; i++) _Piece(Random(i * 31 + 7), i % 5),
+  ];
+
+  @override
+  void dispose() {
+    _clock.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => CustomPaint(
+    painter: Illustration((canvas, size) {
+      final seconds = _clock.value * _period.inSeconds;
+      final paint = Paint()..filterQuality = FilterQuality.medium;
+      for (final piece in _pieces) {
+        final name = GameContent.confettiPieces[piece.art];
+        if (!widget.images.containsKey(name)) continue;
+        final image = widget.images.fromCache(name);
+        final fall = size.height + 40;
+        final y = (piece.start * fall + seconds * piece.speed) % fall - 20;
+        final x =
+            piece.x * size.width + sin(seconds * piece.sway + piece.start) * 14;
+        canvas.save();
+        canvas.translate(x, y);
+        canvas.rotate(seconds * piece.spin + piece.start * 6);
+        // 14 x 9 units, drawn at 3x.
+        canvas.drawImageRect(
+          image,
+          Offset.zero & Size(image.width.toDouble(), image.height.toDouble()),
+          const Rect.fromLTWH(-7, -4.5, 14, 9),
+          paint,
+        );
+        canvas.restore();
+      }
+    }, repaint: _clock),
+  );
+}
+
+class _Piece {
+  _Piece(Random random, this.art)
+    : x = random.nextDouble(),
+      start = random.nextDouble(),
+      speed = 45 + random.nextDouble() * 50,
+      sway = 0.8 + random.nextDouble() * 1.2,
+      spin = (random.nextBool() ? 1 : -1) * (1 + random.nextDouble() * 2);
+
+  final int art;
+  final double x;
+  final double start;
+  final double speed;
+  final double sway;
+  final double spin;
 }
 
 /// ブイちゃん in [look], floating gently and beating its wings now and then.

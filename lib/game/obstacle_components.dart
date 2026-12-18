@@ -8,6 +8,7 @@ import '../core/obstacles.dart';
 import '../core/round.dart';
 import '../ui/style.dart';
 import 'flight_game.dart';
+import 'pig_component.dart';
 
 void _image(
   Canvas canvas,
@@ -29,35 +30,6 @@ void _image(
     Rect.fromCenter(center: Offset.zero, width: width, height: height),
     paint ?? (Paint()..filterQuality = FilterQuality.medium),
   );
-  canvas.restore();
-}
-
-/// An outlined arrow pointing left, or right when [right].
-void paintArrow(
-  Canvas canvas,
-  Offset tip, {
-  required Color color,
-  bool right = false,
-  bool down = false,
-}) {
-  final arrow = Path()
-    ..moveTo(41, 0)
-    ..lineTo(0, 0)
-    ..moveTo(17, -16)
-    ..lineTo(0, 0)
-    ..lineTo(17, 16);
-  canvas.save();
-  canvas.translate(tip.dx, tip.dy);
-  if (down) canvas.rotate(-pi / 2);
-  if (right) canvas.scale(-1, 1);
-  Paint stroke(Color color, double width) => Paint()
-    ..color = color
-    ..style = PaintingStyle.stroke
-    ..strokeCap = StrokeCap.round
-    ..strokeJoin = StrokeJoin.round
-    ..strokeWidth = width;
-  canvas.drawPath(arrow, stroke(Palette.ink, 14));
-  canvas.drawPath(arrow, stroke(color, 7));
   canvas.restore();
 }
 
@@ -135,13 +107,15 @@ class WindComponent extends Component with HasGameReference<FlightGame> {
       );
     }
 
-    // Steer against the wind.
-    if (alpha > 0.5) {
-      paintArrow(
+    // Steer against the wind: the green arrow, mirrored to point left.
+    const arrow = 'steer_arrow_green.webp';
+    if (alpha > 0.5 && images.containsKey(arrow)) {
+      _image(
         canvas,
-        Offset(right ? 28 : 362, flight.y),
-        color: Palette.green,
-        right: !right,
+        images.fromCache(arrow),
+        Offset(right ? 50 : 340, flight.y),
+        60,
+        mirrored: right,
       );
     }
   }
@@ -181,8 +155,11 @@ class BirdsComponent extends Component with HasGameReference<FlightGame> {
         final pulse = 0.5 + 0.5 * sin(_time * 10);
         for (var i = 1; i <= 4; i++) {
           canvas.drawCircle(
-            Offset(edge + (fromLeft ? 1 : -1) * (24 + i * 18), bird.y + 2),
-            4,
+            Offset(
+              edge + (fromLeft ? 1 : -1) * (24 + i * TrailComponent.spacing),
+              bird.y + 2,
+            ),
+            TrailComponent.diameter / 2,
             dot..color = Palette.yellow.withValues(alpha: 0.4 + 0.6 * pulse),
           );
         }
@@ -191,8 +168,11 @@ class BirdsComponent extends Component with HasGameReference<FlightGame> {
       // A short dotted trail behind it.
       for (var i = 1; i <= 3; i++) {
         canvas.drawCircle(
-          Offset(bird.x - (fromLeft ? 1 : -1) * (36 + i * 18), bird.y + 4),
-          4,
+          Offset(
+            bird.x - (fromLeft ? 1 : -1) * (36 + i * TrailComponent.spacing),
+            bird.y + 4,
+          ),
+          TrailComponent.diameter / 2,
           dot..color = Palette.yellow,
         );
       }
@@ -246,12 +226,14 @@ class BumpComponent extends Component with HasGameReference<FlightGame> {
         30,
       );
     }
-    if (round.stunned) {
-      paintArrow(
+    const fall = 'fall_arrow.webp';
+    if (round.stunned && images.containsKey(fall)) {
+      // The tip, at (30, 76) of the 60 x 90 drawing, just below the pig.
+      _image(
         canvas,
-        Offset(flight.x, flight.y + 150),
-        color: Palette.white,
-        down: true,
+        images.fromCache(fall),
+        Offset(flight.x, flight.y + 150 - 76 + 45),
+        60,
       );
     }
 

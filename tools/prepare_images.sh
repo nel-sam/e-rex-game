@@ -47,3 +47,14 @@ for name in bird bird_bumped bird_helmet gust leaf star warning; do
 done
 convert $src/png/scenery/moon.png $out/moon.webp
 convert $src/png/scenery/planet.png $out/planet.webp
+# Phase 2 artwork: steering and fall arrows, flap lines, sun, star fields and
+# confetti.
+for name in steer_arrow_white steer_arrow_green steer_arrow_yellow fall_arrow; do
+  convert $src2/png/ui/$name.png $out/$name.webp
+done
+for name in flap_lines confetti confetti_piece_1 confetti_piece_2 confetti_piece_3 confetti_piece_4 confetti_piece_5; do
+  convert $src2/png/effects/$name.png $out/$name.webp
+done
+for name in sun stars_night stars_space stars_cut_guide; do
+  convert $src2/png/scenery/$name.png $out/$name.webp
+done

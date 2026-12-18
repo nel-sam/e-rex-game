@@ -7,7 +7,6 @@ import '../core/chart.dart';
 import '../game/chart_painter.dart';
 import '../game/pig_painter.dart';
 import '../game/sky.dart';
-import 'style.dart';
 
 /// Draws in design units for the still pictures on the menu screens.
 class Illustration extends CustomPainter {
@@ -79,9 +78,19 @@ void drawChart(
 
 /// Outlined arrows pointing out to the left and right edges.
 class SteerArrows extends StatelessWidget {
-  const SteerArrows({super.key, this.color = Palette.white});
+  const SteerArrows({
+    super.key,
+    required this.content,
+    this.art = 'steer_arrow_white.webp',
+  });
 
-  final Color color;
+  /// The yellow arrows on the how-to-play page.
+  static const yellow = 'steer_arrow_yellow.webp';
+
+  final GameContent content;
+
+  /// The arrow pointing right. The left one is its mirror image.
+  final String art;
 
   @override
   Widget build(BuildContext context) => CustomPaint(
@@ -90,27 +99,28 @@ class SteerArrows extends StatelessWidget {
   );
 
   void _paint(Canvas canvas, Size size) {
-    final arrow = Path()
-      ..moveTo(49, 22)
-      ..lineTo(8, 22)
-      ..moveTo(25, 6)
-      ..lineTo(8, 22)
-      ..lineTo(25, 38);
-    Paint stroke(Color color, double width) => Paint()
-      ..color = color
-      ..style = PaintingStyle.stroke
-      ..strokeCap = StrokeCap.round
-      ..strokeJoin = StrokeJoin.round
-      ..strokeWidth = width;
-    for (final mirrored in const [false, true]) {
-      canvas.save();
-      if (mirrored) {
-        canvas.translate(size.width, 0);
-        canvas.scale(-1, 1);
-      }
-      canvas.drawPath(arrow, stroke(Palette.ink, 14));
-      canvas.drawPath(arrow, stroke(color, 7));
-      canvas.restore();
-    }
+    if (!content.images.containsKey(art)) return;
+    final image = content.images.fromCache(art);
+    final source =
+        Offset.zero & Size(image.width.toDouble(), image.height.toDouble());
+    final paint = Paint()..filterQuality = FilterQuality.medium;
+    // The drawing is 60 x 60, its arrow running from x 8 to 50.
+    final y = size.height / 2 - 30;
+    canvas.drawImageRect(
+      image,
+      source,
+      Rect.fromLTWH(size.width - 58, y, 60, 60),
+      paint,
+    );
+    canvas.save();
+    canvas.translate(size.width, 0);
+    canvas.scale(-1, 1);
+    canvas.drawImageRect(
+      image,
+      source,
+      Rect.fromLTWH(size.width - 58, y, 60, 60),
+      paint,
+    );
+    canvas.restore();
   }
 }

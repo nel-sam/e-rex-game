@@ -84,9 +84,13 @@ class PigComponent extends Component with HasGameReference<FlightGame> {
       tilt: _tilt,
     );
     if (_beat.active) {
+      final images = game.content.images;
       paintAirLines(
         canvas,
         Offset(round.flight.x, round.flight.y),
+        images.containsKey('flap_lines.webp')
+            ? images.fromCache('flap_lines.webp')
+            : null,
         opacity: _beat.amount,
       );
     }
@@ -181,36 +185,40 @@ class PigComponent extends Component with HasGameReference<FlightGame> {
   }
 }
 
-/// The short white curves the mockups show under beating wings.
-void paintAirLines(Canvas canvas, Offset pig, {required double opacity}) {
-  final (x, y) = (pig.dx, pig.dy);
-  final paint = Paint()
-    ..color = const Color(0xFFFFFFFF).withValues(alpha: opacity)
-    ..style = PaintingStyle.stroke
-    ..strokeCap = StrokeCap.round
-    ..strokeWidth = 5;
-  for (final side in const [-1.0, 1.0]) {
-    canvas.drawPath(
-      Path()
-        ..moveTo(x + side * 82, y + 62)
-        ..quadraticBezierTo(x + side * 72, y + 80, x + side * 53, y + 83)
-        ..moveTo(x + side * 63, y + 58)
-        ..quadraticBezierTo(x + side * 56, y + 69, x + side * 43, y + 72),
-      paint,
-    );
-  }
+/// The short white curves the mockups show under beating wings, from
+/// effects/flap_lines. Nothing is drawn until the image is loaded.
+void paintAirLines(
+  Canvas canvas,
+  Offset pig,
+  Image? lines, {
+  required double opacity,
+}) {
+  if (lines == null) return;
+  // The drawing is 208 x 44, centred under the pig's body.
+  canvas.drawImageRect(
+    lines,
+    Offset.zero & Size(lines.width.toDouble(), lines.height.toDouble()),
+    Rect.fromLTWH(pig.dx - 104, pig.dy + 50, 208, 44),
+    Paint()
+      ..filterQuality = FilterQuality.medium
+      ..color = Color.fromRGBO(0, 0, 0, opacity),
+  );
 }
 
-/// The dotted line showing where the pig came from.
+/// The dotted line showing where the pig came from: round dots 7 units
+/// wide, 19 units apart.
 class TrailComponent extends Component with HasGameReference<FlightGame> {
   TrailComponent() : super(priority: 25);
 
-  static const _interval = 0.13;
+  static const spacing = 19.0;
+  static const diameter = 7.0;
   static const _driftSpeed = 130.0;
 
   final _dots = <Offset>[];
+
+  /// Where the dots are now, oldest first.
+  List<Offset> get dots => List.unmodifiable(_dots);
   final _paint = Paint()..color = const Color(0xFFFFFFFF);
-  double _sinceLast = 0;
 
   void clear() => _dots.clear();
 
@@ -225,20 +233,25 @@ class TrailComponent extends Component with HasGameReference<FlightGame> {
       _dots[i] = _dots[i].translate(0, _driftSpeed * dt);
     }
     _dots.removeWhere((dot) => dot.dy > game.layout.height);
-    _sinceLast += dt;
-    if (_sinceLast >= _interval) {
-      _sinceLast = 0;
-      _dots.add(Offset(round.flight.x, round.flight.y + 84));
+    final tail = Offset(round.flight.x, round.flight.y + 84);
+    if (_dots.isEmpty) {
+      _dots.add(tail);
+      return;
+    }
+    // Lay dots along the way from the last one, each a step further.
+    var last = _dots.last;
+    var gap = tail - last;
+    while (gap.distance >= spacing) {
+      last += gap / gap.distance * spacing;
+      _dots.add(last);
+      gap = tail - last;
     }
   }
 
   @override
   void render(Canvas canvas) {
     for (final dot in _dots) {
-      canvas.drawOval(
-        Rect.fromCenter(center: dot, width: 8, height: 7),
-        _paint,
-      );
+      canvas.drawCircle(dot, diameter / 2, _paint);
     }
   }
 }

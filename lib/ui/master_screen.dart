@@ -46,7 +46,7 @@ class MasterScreen extends StatelessWidget {
         LogicalKeyboardKey.escape: onBack,
       },
       child: SunburstBackground(
-        confetti: true,
+        confetti: content.images,
         builder: (context, rays) => Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [

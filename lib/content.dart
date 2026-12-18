@@ -46,6 +46,9 @@ class GameContent {
     'food_tonkatsu.webp',
     'food_curry.webp',
     'baby_card.webp',
+    'steer_arrow_white.webp',
+    'steer_arrow_yellow.webp',
+    'flap_lines.webp',
     'pilot_card.webp',
     'butterfly_card.webp',
     'origami_card.webp',
@@ -53,8 +56,10 @@ class GameContent {
 
   /// Loaded when a stage starts: its sky and obstacles.
   static const stageImages = {
-    2: ['gust.webp', 'leaf.webp'],
+    2: ['gust.webp', 'leaf.webp', 'steer_arrow_green.webp', 'sun.webp'],
     3: [
+      'stars_night.webp',
+      'fall_arrow.webp',
       'moon.webp',
       'bird.webp',
       'bird_bumped.webp',
@@ -62,6 +67,9 @@ class GameContent {
       'star.webp',
     ],
     4: [
+      'stars_space.webp',
+      'fall_arrow.webp',
+      'steer_arrow_green.webp',
       'planet.webp',
       'gust.webp',
       'leaf.webp',
@@ -87,6 +95,22 @@ class GameContent {
       '${look.id}_card.webp',
     ],
   ]);
+
+  /// The cut guide's star field.
+  Future<void> loadGuide() => images.loadAll(const ['stars_cut_guide.webp']);
+
+  /// Confetti for the master screen: the still arrangement for reduced
+  /// motion and the pieces that fall otherwise.
+  static const confettiPieces = [
+    'confetti_piece_1.webp',
+    'confetti_piece_2.webp',
+    'confetti_piece_3.webp',
+    'confetti_piece_4.webp',
+    'confetti_piece_5.webp',
+  ];
+
+  Future<void> loadMaster() =>
+      images.loadAll(['confetti.webp', ...confettiPieces]);
 
   Future<void> loadStage(int stage) =>
       images.loadAll(stageImages[stage] ?? const []);

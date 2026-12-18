@@ -130,6 +130,9 @@ class _ScreensState extends State<_Screens> {
   /// Where Escape leaves the master screen to.
   _Screen _masterBack = _Screen.stages;
 
+  /// The look on the unlocked screen. Kept while the next screen loads.
+  Look? _unlockedShown;
+
   late final _sound = widget.sound ?? Sound(widget.store);
 
   Progress get _progress => widget.store.progress;
@@ -180,6 +183,7 @@ class _ScreensState extends State<_Screens> {
       await widget.content.loadLook(look.id);
       if (!mounted) return;
       _sound.play(Sfx.levelUp);
+      _unlockedShown = look;
       _show(_Screen.unlocked);
       return;
     }
@@ -200,10 +204,15 @@ class _ScreensState extends State<_Screens> {
   }
 
   Future<void> _openMaster({required _Screen back}) async {
-    await widget.content.loadLook('gold');
+    await (widget.content.loadLook('gold'), widget.content.loadMaster()).wait;
     if (!mounted) return;
     _masterBack = back;
     _show(_Screen.master);
+  }
+
+  Future<void> _openGuide() async {
+    await widget.content.loadGuide();
+    if (mounted && _screen == _Screen.title) _show(_Screen.guide);
   }
 
   Future<void> _openCloset() async {
@@ -241,7 +250,7 @@ class _ScreensState extends State<_Screens> {
         height: height,
         insets: insets,
         onStart: _openStages,
-        onGuide: () => _show(_Screen.guide),
+        onGuide: _openGuide,
         onCloset: _openCloset,
         onSettings: () => _show(_Screen.settings),
       ),
@@ -286,7 +295,7 @@ class _ScreensState extends State<_Screens> {
       _Screen.unlocked => LevelUpScreen(
         content: content,
         levels: null,
-        look: _newLook!,
+        look: _unlockedShown!,
         isNew: true,
         height: height,
         insets: insets,

@@ -32,26 +32,6 @@ class GuideScreen extends StatelessWidget {
   static const _box = Offset(20, 97);
   static const _chartScale = 0.928;
   static const _shadow = Color(0xFF162C20);
-  static const _star = Color(0xFFF3E6A0);
-
-  /// Stars on the night sky, from the mockup.
-  static const _stars = [
-    Offset(375, 121),
-    Offset(205, 131),
-    Offset(35, 141),
-    Offset(221, 151),
-    Offset(92, 182),
-    Offset(19, 252),
-    Offset(36, 274),
-    Offset(359, 232),
-    Offset(75, 294),
-    Offset(326, 324),
-    Offset(343, 345),
-    Offset(172, 356),
-    Offset(213, 375),
-    Offset(42, 385),
-    Offset(382, 365),
-  ];
 
   final GameContent content;
   final Progress progress;
@@ -156,11 +136,17 @@ class GuideScreen extends StatelessWidget {
     );
   }
 
+  /// The supplied star field, drawn for the whole 390 x 844 screen.
   void _paintStars(Canvas canvas) {
-    final paint = Paint()..color = _star;
-    for (final star in _stars) {
-      canvas.drawCircle(star - _box, 3, paint);
-    }
+    const name = 'stars_cut_guide.webp';
+    if (!content.images.containsKey(name)) return;
+    final stars = content.images.fromCache(name);
+    canvas.drawImageRect(
+      stars,
+      Offset.zero & Size(stars.width.toDouble(), stars.height.toDouble()),
+      Rect.fromLTWH(-_box.dx, -_box.dy, 390, 844),
+      Paint()..filterQuality = FilterQuality.medium,
+    );
   }
 
   void _paintChart(Canvas canvas, Set<String> found, String language) {
