@@ -84,11 +84,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get nextQuestion => 'つぎの問題へ';
 
   @override
-  String seeProduct(String cut) {
-    return 'E-REXの$cutを見る';
-  }
-
-  @override
   String get close => 'おしい！';
 
   @override
@@ -208,9 +203,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get masterLine => 'おぼえた部位を、\n食卓で。';
-
-  @override
-  String get seeProducts => 'E-REXの商品を見る';
 
   @override
   String get playAgain => 'もう一度あそぶ';
@@ -378,4 +370,19 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get furiganaSetting => 'ふりがな';
+
+  @override
+  String get erexSite => 'E-REXのサイトへ';
+
+  @override
+  String get leaveTitle => 'ゲームの そとへ でるよ';
+
+  @override
+  String get leaveBody => 'おうちのひとと いっしょに みてね。';
+
+  @override
+  String get leaveOpen => 'ひらく';
+
+  @override
+  String get leaveCancel => 'やめる';
 }

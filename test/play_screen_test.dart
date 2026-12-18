@@ -8,6 +8,7 @@ import 'package:tonde_buibui/core/round.dart';
 import 'package:tonde_buibui/game/flight_game.dart';
 import 'package:tonde_buibui/game/pig_component.dart';
 import 'package:tonde_buibui/platform/line/line_service.dart';
+import 'package:tonde_buibui/platform/links.dart';
 import 'package:tonde_buibui/platform/progress_store.dart';
 import 'package:tonde_buibui/platform/sound.dart';
 import 'package:tonde_buibui/ui/app.dart';
@@ -37,6 +38,7 @@ void main() {
     Progress? progress,
     String language = 'ja',
     Sound Function(ProgressStore store)? sound,
+    Links? links,
   }) async {
     tester.platformDispatcher.localesTestValue = [Locale(language)];
     addTearDown(tester.platformDispatcher.clearLocalesTestValue);
@@ -63,6 +65,7 @@ void main() {
         line: LineService(),
         store: store,
         sound: sound?.call(store),
+        links: links ?? RecordingLinks(),
       ),
     );
     await tester.pump();
@@ -740,6 +743,65 @@ void main() {
     expect(seen, hasLength(9));
     await tester.pumpWidget(const SizedBox());
   });
+
+  for (final canOpen in [true, false]) {
+    testWidgets('the master screen links to e-rex.jp after asking '
+        '${canOpen ? '' : '(hidden where pages cannot open)'}', (tester) async {
+      final links = RecordingLinks(canOpen: canOpen);
+      await open(
+        tester,
+        const Size(390, 844),
+        progress: Progress(
+          masterShown: true,
+          foundCuts: {
+            'neck',
+            'kata_rosu',
+            'kata',
+            'rosu',
+            'hire',
+            'bara',
+            'momo',
+            'soto_momo',
+          },
+        ),
+        links: links,
+      );
+      await tester.runAsync(() async {
+        await content.loadGuide();
+        await content.loadMaster();
+        await content.loadLook('gold');
+      });
+      await tapAndSettle(tester, find.text('ずかん'));
+      await tester.ensureVisible(find.text('部位マスター！'));
+      await tapAndSettle(tester, find.text('部位マスター！'));
+      expect(find.byType(MasterScreen), findsOneWidget);
+      final link = find.text('E-REXのサイトへ');
+      if (!canOpen) {
+        expect(link, findsNothing);
+        await tester.pumpWidget(const SizedBox());
+        return;
+      }
+      // Asks first. Cancelling opens nothing.
+      await tapAndSettle(tester, link);
+      expect(find.text('ゲームの そとへ でるよ'), findsOneWidget);
+      expect(find.text('e-rex.jp'), findsOneWidget);
+      await tapAndSettle(tester, find.text('やめる'));
+      expect(find.text('ゲームの そとへ でるよ'), findsNothing);
+      expect(links.opened, isEmpty);
+      // Escape cancels too.
+      await tapAndSettle(tester, link);
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pump();
+      expect(find.text('ゲームの そとへ でるよ'), findsNothing);
+      expect(find.byType(MasterScreen), findsOneWidget, reason: 'stays');
+      expect(links.opened, isEmpty);
+      await tapAndSettle(tester, link);
+      await tapAndSettle(tester, find.text('ひらく'));
+      expect(links.opened, [Uri.parse('https://e-rex.jp/')]);
+      expect(find.text('ゲームの そとへ でるよ'), findsNothing);
+      await tester.pumpWidget(const SizedBox());
+    });
+  }
 
   testWidgets('the trail is dots 7 units wide, 19 units apart', (tester) async {
     await open(

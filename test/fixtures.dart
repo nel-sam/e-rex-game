@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:tonde_buibui/core/chart.dart';
 import 'package:tonde_buibui/core/layout.dart';
 import 'package:tonde_buibui/core/tuning.dart';
+import 'package:tonde_buibui/platform/links.dart';
 import 'package:tonde_buibui/platform/sound.dart';
 
 Map<String, dynamic> readJson(String path) =>
@@ -41,4 +42,16 @@ class RecordingPlayer implements SoundPlayer {
 
   @override
   void stopMusic() => heard.add('music off');
+}
+
+/// Records the pages the game would open.
+class RecordingLinks implements Links {
+  RecordingLinks({this.canOpen = true});
+
+  @override
+  final bool canOpen;
+  final opened = <Uri>[];
+
+  @override
+  void open(Uri url) => opened.add(url);
 }

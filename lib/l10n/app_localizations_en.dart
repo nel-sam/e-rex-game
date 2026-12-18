@@ -84,11 +84,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get nextQuestion => 'Next question';
 
   @override
-  String seeProduct(String cut) {
-    return 'See E-REX $cut';
-  }
-
-  @override
   String get close => 'So close!';
 
   @override
@@ -208,9 +203,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get masterLine => 'The cuts you learned,\non your table.';
-
-  @override
-  String get seeProducts => 'See E-REX products';
 
   @override
   String get playAgain => 'Play again';
@@ -381,4 +373,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get furiganaSetting => 'Furigana';
+
+  @override
+  String get erexSite => 'Visit e-rex.jp';
+
+  @override
+  String get leaveTitle => 'You\'re leaving the game';
+
+  @override
+  String get leaveBody => 'Ask a grown-up before you go.';
+
+  @override
+  String get leaveOpen => 'Open';
+
+  @override
+  String get leaveCancel => 'Cancel';
 }

@@ -239,12 +239,6 @@ abstract class AppLocalizations {
   /// **'つぎの問題へ'**
   String get nextQuestion;
 
-  /// No description provided for @seeProduct.
-  ///
-  /// In ja, this message translates to:
-  /// **'E-REXの{cut}を見る'**
-  String seeProduct(String cut);
-
   /// No description provided for @close.
   ///
   /// In ja, this message translates to:
@@ -466,12 +460,6 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'おぼえた部位を、\n食卓で。'**
   String get masterLine;
-
-  /// No description provided for @seeProducts.
-  ///
-  /// In ja, this message translates to:
-  /// **'E-REXの商品を見る'**
-  String get seeProducts;
 
   /// No description provided for @playAgain.
   ///
@@ -784,6 +772,36 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'ふりがな'**
   String get furiganaSetting;
+
+  /// Link to E-REX's website, e-rex.jp. Draft text.
+  ///
+  /// In ja, this message translates to:
+  /// **'E-REXのサイトへ'**
+  String get erexSite;
+
+  /// No description provided for @leaveTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'ゲームの そとへ でるよ'**
+  String get leaveTitle;
+
+  /// Asked before leaving the game for a web page. Draft text.
+  ///
+  /// In ja, this message translates to:
+  /// **'おうちのひとと いっしょに みてね。'**
+  String get leaveBody;
+
+  /// No description provided for @leaveOpen.
+  ///
+  /// In ja, this message translates to:
+  /// **'ひらく'**
+  String get leaveOpen;
+
+  /// No description provided for @leaveCancel.
+  ///
+  /// In ja, this message translates to:
+  /// **'やめる'**
+  String get leaveCancel;
 }
 
 class _AppLocalizationsDelegate

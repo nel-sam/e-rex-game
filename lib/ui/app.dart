@@ -5,11 +5,13 @@ import '../core/looks.dart';
 import '../core/progress.dart';
 import '../l10n/app_localizations.dart';
 import '../platform/line/line_service.dart';
+import '../platform/links.dart';
 import '../platform/progress_store.dart';
 import '../platform/sound.dart';
 import 'closet_screen.dart';
 import 'guide_screen.dart';
 import 'how_to_screen.dart';
+import 'leave_game.dart';
 import 'level_up_screen.dart';
 import 'master_screen.dart';
 import 'play_screen.dart';
@@ -20,6 +22,8 @@ import 'stage_select_screen.dart';
 import 'style.dart';
 import 'title_screen.dart';
 
+final _platformLinks = Links();
+
 class BuiBuiApp extends StatelessWidget {
   const BuiBuiApp({
     super.key,
@@ -27,6 +31,7 @@ class BuiBuiApp extends StatelessWidget {
     required this.line,
     required this.store,
     this.sound,
+    this.links,
   });
 
   final GameContent content;
@@ -35,6 +40,9 @@ class BuiBuiApp extends StatelessWidget {
 
   /// Made from [store] when not given.
   final Sound? sound;
+
+  /// Opens web pages. The platform's own when not given.
+  final Links? links;
 
   /// ?lang=ja or ?lang=en on the web wins over the language in settings.
   /// Japanese is the default; the device language is not used.
@@ -59,13 +67,16 @@ class BuiBuiApp extends StatelessWidget {
       supportedLocales: AppLocalizations.supportedLocales,
       textStyle: bodyStyle(16),
       builder: (context, _) => PortraitFrame(
-        builder: (context, height, insets) => _Screens(
-          content: content,
-          line: line,
-          store: store,
-          sound: sound,
-          height: height,
-          insets: insets,
+        builder: (context, height, insets) => LeaveGame(
+          links: links ?? _platformLinks,
+          child: _Screens(
+            content: content,
+            line: line,
+            store: store,
+            sound: sound,
+            height: height,
+            insets: insets,
+          ),
         ),
       ),
     );

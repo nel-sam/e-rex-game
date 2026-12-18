@@ -7,6 +7,8 @@ import 'package:flutter/widgets.dart';
 import '../content.dart';
 import '../core/layout.dart';
 import '../l10n/app_localizations.dart';
+import '../platform/links.dart';
+import 'leave_game.dart';
 import 'rewards.dart';
 import 'style.dart';
 import 'widgets.dart';
@@ -14,8 +16,8 @@ import 'widgets.dart';
 /// Mockup 21: every stage done and every cut found. Shown once, then from
 /// the cut guide.
 ///
-/// The product photo, name, text and button of the mockup stay hidden until
-/// E-REX supplies real values (see DECISIONS.md).
+/// The game lists no products: the mockup's product photo, name, text and
+/// button are left out, and a link goes to E-REX's website instead.
 class MasterScreen extends StatelessWidget {
   const MasterScreen({
     super.key,
@@ -132,7 +134,14 @@ class MasterScreen extends StatelessWidget {
                             ),
                         ],
                       ),
-                      SizedBox(height: short ? 16 : 30),
+                      SizedBox(height: short ? 10 : 22),
+                      if (LeaveGame.canOpen(context))
+                        Center(
+                          child: _TextLink(
+                            l10n.erexSite,
+                            () => LeaveGame.ask(context, Links.erexSite),
+                          ),
+                        ),
                       Center(child: _TextLink(l10n.playAgain, onPlayAgain)),
                     ],
                   ),

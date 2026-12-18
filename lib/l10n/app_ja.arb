@@ -31,14 +31,6 @@
   "alsoTasty": "この部位でも、おいしい",
   "nextCut": "つぎの部位へ",
   "nextQuestion": "つぎの問題へ",
-  "seeProduct": "E-REXの{cut}を見る",
-  "@seeProduct": {
-    "placeholders": {
-      "cut": {
-        "type": "String"
-      }
-    }
-  },
   "close": "おしい！",
   "thatWas": "そこは「{cut}」だよ",
   "@thatWas": {
@@ -114,7 +106,6 @@
   "collectAll": "ぜんぶ集めて、部位マスターになろう",
   "master": "部位マスター！",
   "masterLine": "おぼえた部位を、\n食卓で。",
-  "seeProducts": "E-REXの商品を見る",
   "playAgain": "もう一度あそぶ",
   "paused": "ひとやすみ",
   "resume": "つづける",
@@ -217,5 +208,16 @@
   "originFeature3": "ほっぺの線",
   "originFeature4": "E-REXのTシャツ",
   "originFeature5": "ギザギザの ひづめ",
-  "furiganaSetting": "ふりがな"
+  "furiganaSetting": "ふりがな",
+  "erexSite": "E-REXのサイトへ",
+  "leaveTitle": "ゲームの そとへ でるよ",
+  "leaveBody": "おうちのひとと いっしょに みてね。",
+  "leaveOpen": "ひらく",
+  "leaveCancel": "やめる",
+  "@erexSite": {
+    "description": "Link to E-REX's website, e-rex.jp. Draft text."
+  },
+  "@leaveBody": {
+    "description": "Asked before leaving the game for a web page. Draft text."
+  }
 }

@@ -21,8 +21,7 @@
           "ja": "焼き肉",
           "en": "Grilled"
         }
-      ],
-      "productUrl": null
+      ]
     },
     {
       "id": "kata_rosu",
@@ -48,8 +47,7 @@
           "ja": "とんかつ",
           "en": "Tonkatsu"
         }
-      ],
-      "productUrl": null
+      ]
     },
     {
       "id": "kata",
@@ -75,8 +73,7 @@
           "ja": "シチュー",
           "en": "Stew"
         }
-      ],
-      "productUrl": null
+      ]
     },
     {
       "id": "rosu",
@@ -102,8 +99,7 @@
           "ja": "ソテー",
           "en": "Pan-fried"
         }
-      ],
-      "productUrl": null
+      ]
     },
     {
       "id": "hire",
@@ -125,8 +121,7 @@
           "ja": "ヒレカツ",
           "en": "Tenderloin katsu"
         }
-      ],
-      "productUrl": null
+      ]
     },
     {
       "id": "bara",
@@ -152,8 +147,7 @@
           "ja": "スペアリブ",
           "en": "Spare ribs"
         }
-      ],
-      "productUrl": null
+      ]
     },
     {
       "id": "momo",
@@ -175,8 +169,7 @@
           "ja": "ローストポーク",
           "en": "Roast pork"
         }
-      ],
-      "productUrl": null
+      ]
     },
     {
       "id": "soto_momo",
@@ -198,8 +191,7 @@
           "ja": "煮こみ",
           "en": "Simmered dishes"
         }
-      ],
-      "productUrl": null
+      ]
     }
   ]
 }

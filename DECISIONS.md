@@ -128,8 +128,15 @@ Choices made where the brief left room, with the reason for each.
   found, whichever comes last, including after a replayed stage. The guide then
   gets a 部位マスター！ button in place of its "collect them all" line. Its
   もう一度あそぶ link goes to stage select.
-- **The master screen's product photo, name, text and button are left out**
-  until E-REX supplies real values. The sheet then holds only the line and logo.
+- **The game lists no products** (decided 2026-12-19, to keep store review
+  simple). The mockups' product photo, name, text and buttons are left out, and
+  `productUrl` is gone from `cuts.json`. The master screen links to
+  https://e-rex.jp/ instead.
+- **Every web page is asked for first**, because children may play: a card
+  says the player is leaving the game and to look with a grown-up, with ひらく
+  and やめる. The web build opens the page in a new tab (LINE's own browser
+  inside LINE). iOS and Android need a package such as `url_launcher` to open
+  pages; until one is vetted and approved, the link is hidden there.
 - **Pictures of looks are put together from parts** (front, wing) with the
   happy face, as in mockups 18, 19 and 22. Locked looks in the outfit screen are
   `full_front` filled with one flat colour, as the brief says.

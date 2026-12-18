@@ -70,7 +70,6 @@ In the LINE Developers Console, set the LIFF endpoint URL to the site root.
 
 - Final game title. 「とんで！ブイブイ」 is a working title.
 - E-REX's approval of `cuts.json` and `questions.json`, which are drafts.
-- Product photo, product name, description and links.
 - Audio files. Sound is wired and switched by settings; an audio package is
   added (and vetted) when the files arrive.
 - E-REX's approval of the English cut names and chart labels.

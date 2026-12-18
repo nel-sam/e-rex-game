@@ -10,7 +10,7 @@ import 'widgets.dart';
 
 /// What the player sees after landing: mockup 05 or 11 for the best answer,
 /// mockup 07 for a wrong cut, and a similar sheet for an also-correct cut.
-/// Product links stay hidden until real ones exist.
+/// The game lists no products, so the mockups' product buttons are left out.
 class ResultSheet extends StatelessWidget {
   const ResultSheet({
     super.key,
