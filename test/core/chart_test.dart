@@ -78,4 +78,11 @@ void main() {
       }
     });
   });
+
+  test('distance to a cut is 0 inside and grows outside', () {
+    final rosu = chart['rosu'];
+    expect(rosu.distanceTo(rosu.labelAnchor), 0);
+    final top = rosu.polygon.reduce((a, b) => a.y < b.y ? a : b);
+    expect(rosu.distanceTo(Pt(top.x, top.y - 10)), closeTo(10, 1e-6));
+  });
 }

@@ -85,12 +85,15 @@ Choices made where the brief left room, with the reason for each.
   stars and the moon; space has stars and the planet, and no clouds. Ropes, the
   counter and the tap hint are white on the night and space skies.
 - **"Every part of the chart must be reachable"** is applied to the eight cuts,
-  not the cloud's face and tail. Since `chartEndScale` was raised to 1.9, the
-  left part of ネック (including its label point) is out of reach on phones 390
-  wide or more; the rest of ネック can still be hit. The test now asks for a
-  good part of every cut. Reaching those would push the pig off screen.
+  not the cloud's face and tail. Reaching those would push the pig off screen.
   At the far left and right, its hand tips go about 8 units past the edge so
-  that the outermost cuts can be reached.
+  that the outermost cuts can be reached. When `chartEndScale` makes the chart
+  wider than the pig can reach, the chart moves further against the pig than
+  `chartPan` says, just enough to keep every cut in reach (0.70 instead of
+  0.25 at 1.9 on a 390-wide phone).
+- **Aim help:** a landing within `targetMargin` chart units (6) of the target
+  cut counts as on it, even if it is in a neighbouring cut or a gap. It helps
+  only with the target, never with a wrong cut. 0 turns it off.
 - **The lock-on warning** is a second reticle that closes in over the last
   2 seconds, plus a small pulse.
 - **Screen fitting:** 390 units wide, with the height following the phone. The

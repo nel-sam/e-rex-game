@@ -40,7 +40,8 @@
     "pointsBest": 2,
     "pointsAlsoCorrect": 1,
     "pointsPerLevel": 10,
-    "maxLevel": 20
+    "maxLevel": 20,
+    "targetMargin": 6
   },
   "wind": {
     "stages": [

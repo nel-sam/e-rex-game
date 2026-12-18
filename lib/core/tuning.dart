@@ -105,6 +105,7 @@ class RulesTuning {
       pointsBest = json['pointsBest'] as int,
       pointsAlsoCorrect = json['pointsAlsoCorrect'] as int,
       pointsPerLevel = json['pointsPerLevel'] as int,
+      targetMargin = (json['targetMargin'] as num? ?? 0).toDouble(),
       maxLevel = json['maxLevel'] as int;
 
   final int livesPerStage;
@@ -115,6 +116,10 @@ class RulesTuning {
   final int pointsAlsoCorrect;
   final int pointsPerLevel;
   final int maxLevel;
+
+  /// A landing this close to the target cut (chart units) counts as on it,
+  /// so small cuts are fair to hit.
+  final double targetMargin;
 }
 
 class FlightTuning {
@@ -214,6 +219,7 @@ class ApproachTuning {
   final double endScale;
 
   /// How far the close-up chart moves against the pig, per unit it steers.
+  /// The game moves it more when needed to keep every cut in reach.
   final double pan;
   final double lockOnSeconds;
 }

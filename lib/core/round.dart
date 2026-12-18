@@ -96,8 +96,9 @@ class Round {
       scale: ChartPlacement.mockupScale * tuning.approach.startScale,
     );
     // Moving against the pig keeps the outer cuts of the large chart in reach.
-    final pan = (GameLayout.width / 2 - flight.x) * tuning.approach.pan;
-    final approached = far.towards(_closeUp, growth).shifted(pan * growth);
+    final closeUp = _closeUp;
+    final pan = (GameLayout.width / 2 - flight.x) * _panFor(closeUp.scale);
+    final approached = far.towards(closeUp, growth).shifted(pan * growth);
     return switch (phase) {
       RoundPhase.ready || RoundPhase.flying => approached,
       // Back to the size in the mockups, so the result shows the whole cloud.
@@ -124,6 +125,19 @@ class Round {
       at: Pt(GameLayout.width / 2, top),
       scale: scale,
     );
+  }
+
+  /// How far the close-up chart moves against the pig, per unit the pig
+  /// moves: the tuned value, or more if the chart is too wide for the pig
+  /// to reach both outer cuts.
+  double _panFor(double scale) {
+    const margin = 4.0;
+    final bounds = flight.bounds;
+    final area = chart.cutArea;
+    final half = area.width / 2 + margin;
+    final centre = GameLayout.width / 2;
+    final reach = min(centre - bounds.minX, bounds.maxX - centre);
+    return max(tuning.approach.pan, half * scale / reach - 1);
   }
 
   Answer? get answer {
@@ -199,8 +213,13 @@ class Round {
   /// Only this moment counts: cuts passed during the approach are ignored.
   void _land() {
     _elapsed = duration;
-    landingPoint = placement.toChart(flight.reticle);
-    landedCut = chart.cutAt(landingPoint!);
+    final point = landingPoint = placement.toChart(flight.reticle);
+    landedCut = chart.cutAt(point);
+    // Close enough to the target counts as on it.
+    if (landedCut != target &&
+        chart[target].distanceTo(point) <= tuning.rules.targetMargin) {
+      landedCut = target;
+    }
     phase = RoundPhase.landing;
   }
 }

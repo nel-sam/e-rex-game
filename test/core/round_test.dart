@@ -6,12 +6,13 @@ import 'package:tonde_buibui/core/layout.dart';
 import 'package:tonde_buibui/core/obstacles.dart';
 import 'package:tonde_buibui/core/round.dart';
 import 'package:tonde_buibui/core/steering.dart';
+import 'package:tonde_buibui/core/tuning.dart';
 
 import '../fixtures.dart';
 
-Round newRound(String target, {GameLayout? layout}) => Round(
+Round newRound(String target, {GameLayout? layout, Tuning? tuned}) => Round(
   chart: chart,
-  tuning: tuning,
+  tuning: tuned ?? tuning,
   layout: layout ?? GameLayout(height: 844),
   target: target,
 );
@@ -111,38 +112,86 @@ void main() {
     expect(round.phase, RoundPhase.result);
   });
 
-  // At a large chartEndScale the outer edge of ネック is out of reach on wide
-  // phones, so this asks for a good part of every cut, not every point.
-  group('a good part of every cut can be reached', () {
-    layouts.forEach((name, layout) {
-      test(name, () {
-        final bounds = layout.flightBounds;
-        final round = newRound('rosu', layout: layout)
-          ..flap()
-          ..update(11, 0);
-        expect(
-          round.placement.scale,
-          greaterThan(1.1 * ChartPlacement.mockupScale),
-        );
-        Pt reach(double x, double y) {
-          round.flight
-            ..x = x
-            ..y = y;
-          return round.placement.toChart(round.flight.reticle);
-        }
+  /// tuning.json with the largest chart size replaced.
+  Tuning withEndScale(double scale) {
+    final json = readJson('assets/data/tuning.json');
+    (json['approach'] as Map<String, dynamic>)['chartEndScale'] = scale;
+    return Tuning.fromJson(json);
+  }
 
-        final first = reach(bounds.minX, bounds.minY);
-        final last = reach(bounds.maxX, bounds.maxY);
-        final cuts = chart.cutArea;
-        expect(first.y, lessThanOrEqualTo(cuts.top));
-        expect(last.y, greaterThanOrEqualTo(cuts.bottom));
-        for (final cut in chart.cuts) {
-          final xs = cut.polygon.map((p) => p.x);
-          final left = max(xs.reduce(min), first.x);
-          final right = min(xs.reduce(max), last.x);
-          expect(right - left, greaterThan(12), reason: cut.id);
-        }
+  // The chart pans further against the pig when it is too wide, so any size
+  // in tuning.json keeps every cut in reach.
+  for (final endScale in [tuning.approach.endScale, 3.0]) {
+    group('every point of every cut can be reached at size $endScale', () {
+      final tuned = withEndScale(endScale);
+      layouts.forEach((name, layout) {
+        test(name, () {
+          final bounds = layout.flightBounds;
+          final round = newRound('rosu', layout: layout, tuned: tuned)
+            ..flap()
+            ..update(11, 0);
+          expect(
+            round.placement.scale,
+            greaterThan(1.1 * ChartPlacement.mockupScale),
+          );
+          Pt reach(double x, double y) {
+            round.flight
+              ..x = x
+              ..y = y;
+            return round.placement.toChart(round.flight.reticle);
+          }
+
+          final first = reach(bounds.minX, bounds.minY);
+          final last = reach(bounds.maxX, bounds.maxY);
+          final cuts = chart.cutArea;
+          expect(first.x, lessThanOrEqualTo(cuts.left));
+          expect(first.y, lessThanOrEqualTo(cuts.top));
+          expect(last.x, greaterThanOrEqualTo(cuts.right));
+          expect(last.y, greaterThanOrEqualTo(cuts.bottom));
+        });
       });
+    });
+  }
+
+  test('a small chart keeps the tuned pan', () {
+    final round = newRound('rosu', tuned: withEndScale(1))
+      ..flap()
+      ..update(11, 0);
+    final middle = round.placement.toScreen(chart.center).x;
+    round.flight.x -= 40;
+    final moved = round.placement.toScreen(chart.center).x;
+    expect(moved - middle, closeTo(40 * tuning.approach.pan, 1e-9));
+  });
+
+  group('landing close to the target counts as on it', () {
+    final margin = tuning.rules.targetMargin;
+    // ヒレ: just outside its left edge, in ばら or between cuts.
+    final hire = chart['hire'];
+    final left = hire.polygon.reduce((a, b) => a.x < b.x ? a : b);
+
+    test('within the margin', () {
+      final near = Pt(left.x - margin * 0.6, left.y);
+      expect(chart.cutAt(near), isNot('hire'));
+      expect(hire.distanceTo(near), lessThanOrEqualTo(margin));
+      final round = newRound('hire');
+      landOn(round, near);
+      expect(round.answer, Answer.best);
+      expect(round.landedCut, 'hire');
+    });
+
+    test('but not further away', () {
+      final far = Pt(left.x - margin * 2, left.y);
+      final round = newRound('hire');
+      landOn(round, far);
+      expect(round.answer, isNot(Answer.best));
+      expect(round.landedCut, chart.cutAt(far));
+    });
+
+    test('and only for the target', () {
+      final near = Pt(left.x - margin * 0.6, left.y);
+      final round = newRound('rosu');
+      landOn(round, near);
+      expect(round.landedCut, chart.cutAt(near));
     });
   });
 

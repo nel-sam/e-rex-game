@@ -36,6 +36,25 @@ class CutRegion {
 
   double get top => polygon.map((p) => p.y).reduce(min);
 
+  /// How far [p] is from this cut, in chart units: 0 inside it.
+  double distanceTo(Pt p) {
+    if (contains(p)) return 0;
+    var best = double.infinity;
+    for (var i = 0, j = polygon.length - 1; i < polygon.length; j = i++) {
+      final a = polygon[j], b = polygon[i];
+      final ab = b - a;
+      final length = ab.x * ab.x + ab.y * ab.y;
+      final t = length == 0
+          ? 0.0
+          : (((p.x - a.x) * ab.x + (p.y - a.y) * ab.y) / length).clamp(
+              0.0,
+              1.0,
+            );
+      best = min(best, p.distanceTo(Pt(a.x + ab.x * t, a.y + ab.y * t)));
+    }
+    return best;
+  }
+
   /// Even-odd ray test in chart coordinates.
   bool contains(Pt p) {
     var inside = false;
