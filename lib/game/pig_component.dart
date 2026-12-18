@@ -172,7 +172,11 @@ class PigComponent extends Component with HasGameReference<FlightGame> {
       body: images.fromCache(image),
       wing: images.fromCache('${game.look.id}_wing.webp'),
       view: view,
-    ).paint(canvas, wingAngle: wingAngle ?? _beat.angle);
+    ).paint(
+      canvas,
+      wingAngle: wingAngle ?? _beat.angle,
+      halo: PigPainter.haloFor(game.look.id, darkBackground: game.stage >= 3),
+    );
     canvas.restore();
   }
 }

@@ -28,6 +28,12 @@ class PigPainter {
   /// Feet, measured down from [origin].
   static const feet = 94.0;
 
+  /// A light outline for a look whose dark clothes would vanish against a
+  /// dark sky: the golden pig's black T-shirt and wings at night and in
+  /// space.
+  static Color? haloFor(String look, {required bool darkBackground}) =>
+      darkBackground && look == 'gold' ? const Color(0xF2FFFFFF) : null;
+
   static const _wingSize = Size(110, 150);
   static const _wingPivot = Offset(24, 94);
   static final _paint = Paint()..filterQuality = FilterQuality.medium;
@@ -37,8 +43,23 @@ class PigPainter {
   final PigView view;
 
   /// Paints on the character canvas. Positive [wingAngle] (radians) swings
-  /// both wings down; 0 is the rest pose.
-  void paint(Canvas canvas, {double wingAngle = 0}) {
+  /// both wings down; 0 is the rest pose. A [halo] colour draws an outline
+  /// of that colour around the whole character.
+  void paint(Canvas canvas, {double wingAngle = 0, Color? halo}) {
+    if (halo != null) {
+      canvas.saveLayer(
+        null,
+        Paint()
+          ..imageFilter = ImageFilter.dilate(radiusX: 5, radiusY: 5)
+          ..colorFilter = ColorFilter.mode(halo, BlendMode.srcIn),
+      );
+      _layers(canvas, wingAngle);
+      canvas.restore();
+    }
+    _layers(canvas, wingAngle);
+  }
+
+  void _layers(Canvas canvas, double wingAngle) {
     if (view == PigView.back) _image(canvas, body, Offset.zero & canvasSize);
     _wing(canvas, view.rightPivot, wingAngle, mirrored: false);
     _wing(canvas, view.leftPivot, wingAngle, mirrored: true);

@@ -181,7 +181,7 @@ class ClosetScreen extends StatelessWidget {
             color: wearing
                 ? Palette.paleGreen
                 : unlocked
-                ? Palette.white
+                ? (look.id == 'gold' ? Palette.paleGold : Palette.white)
                 : _lockedCard,
             borderRadius: BorderRadius.circular(24),
             border: Border.all(color: Palette.ink, width: 4),

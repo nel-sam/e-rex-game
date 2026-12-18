@@ -4,6 +4,11 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 src=handoff/assets
+# Phase 2 replaced the golden pig and origami artwork.
+src2=handoff-phase2/assets
+look_src() { # look: the folder holding its artwork
+  case $1 in gold | origami) echo $src2/png/characters/$1 ;; *) echo $src/png/characters/$1 ;; esac
+}
 
 convert() { # source png, output name, extra cwebp options
   cwebp -quiet -lossless -z 9 -m 6 -metadata none "${@:3}" "$1" -o "$2"
@@ -21,7 +26,7 @@ convert $src/png/ui/tap_hand.png $out/tap_hand.webp
 # Parts of every look, put together by lib/game/pig_painter.dart.
 for look in baby fluffy pilot butterfly origami gold; do
   for part in back wing front_happy front_oops; do
-    convert $src/png/characters/$look/$part.png $out/${look}_$part.webp
+    convert "$(look_src $look)/$part.png" $out/${look}_$part.webp
   done
 done
 convert $src/brand/erex_mark.png $out/erex_mark.webp -resize 204 0
@@ -34,7 +39,7 @@ convert $src/png/food/tonkatsu.png $out/food_tonkatsu.webp
 convert $src/png/food/curry.png $out/food_curry.webp
 # Small pictures for the stage and outfit cards: 140 units wide at 3x.
 for look in baby fluffy pilot butterfly origami gold; do
-  convert $src/png/characters/$look/full_front.png $out/${look}_card.webp -resize 420 0
+  convert "$(look_src $look)/full_front.png" $out/${look}_card.webp -resize 420 0
 done
 # Obstacles and the skies of stages 2 to 4.
 for name in bird bird_bumped bird_helmet gust leaf star warning; do

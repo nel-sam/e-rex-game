@@ -9,6 +9,9 @@ abstract final class Palette {
   static const greenText = Color(0xFF2B7312);
   static const paleGreen = Color(0xFFDDF1D3);
 
+  /// Card behind the golden pig, so its black T-shirt stands out.
+  static const paleGold = Color(0xFFFFF3C4);
+
   /// Sky of each stage, from stage 1 to 4.
   static const stageSkies = [
     Color(0xFFA9E0EC),

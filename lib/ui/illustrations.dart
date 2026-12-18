@@ -34,6 +34,7 @@ void drawPig(
   double wingAngle = 0,
   bool oops = false,
   String look = 'baby',
+  bool darkBackground = false,
 }) {
   final body = view == PigView.back
       ? '${look}_back.webp'
@@ -49,7 +50,11 @@ void drawPig(
     body: content.images.fromCache(body),
     wing: content.images.fromCache('${look}_wing.webp'),
     view: view,
-  ).paint(canvas, wingAngle: wingAngle);
+  ).paint(
+    canvas,
+    wingAngle: wingAngle,
+    halo: PigPainter.haloFor(look, darkBackground: darkBackground),
+  );
   canvas.restore();
 }
 

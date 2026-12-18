@@ -167,6 +167,7 @@ class _StageEndScreenState extends State<StageEndScreen>
       at: Offset(size.width / 2, size.height / 2 + wave * 6),
       scale: scale,
       oops: !widget.cleared,
+      darkBackground: widget.stage >= 3,
       tiltDegrees: widget.cleared || !_float.isAnimating ? 0 : -8,
       wingAngle: _float.isAnimating && widget.cleared
           ? (1 - cos(_float.value * 8 * pi)) * 0.12
