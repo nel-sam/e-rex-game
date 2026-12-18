@@ -9,7 +9,17 @@ import 'style.dart';
 class DebugReadout extends StatelessWidget {
   const DebugReadout({super.key, required this.game, required this.line});
 
-  static final enabled = Uri.base.queryParameters['debug'] == '1';
+  static final enabled = isRequested(Uri.base);
+
+  /// True for ?debug=1, also when LINE wraps it as ?liff.state=%3Fdebug%3D1
+  /// on the first load through `https://liff.line.me/<id>?debug=1`.
+  static bool isRequested(Uri address) {
+    final query = address.queryParameters;
+    if (query['debug'] == '1') return true;
+    final state = query['liff.state'];
+    if (state == null) return false;
+    return Uri.tryParse(state)?.queryParameters['debug'] == '1';
+  }
 
   /// When the title first appeared. Set once by main().
   static double? readyMilliseconds;
