@@ -1,0 +1,58 @@
+{
+  "@@locale": "ja",
+  "obstaclesTitle": "空の おじゃまもの",
+  "windBody": "ふくと、横に ながされる。\nはんたいに うごいて もどろう。",
+  "birdName": "鳥（シマエナガ）",
+  "birdBody": "ぶつかると、少し落ちる。\nライフは へらないよ。",
+  "noObstacles": "なし",
+  "helpsBirds": "鳥を よけやすい",
+  "helpsWind": "風に ながされにくい",
+  "perfectFor": "{dish}にぴったり",
+  "@perfectFor": {
+    "placeholders": {
+      "dish": {
+        "type": "String"
+      }
+    }
+  },
+  "cutIntro": "{cut}は、",
+  "@cutIntro": {
+    "placeholders": {
+      "cut": {
+        "type": "String"
+      }
+    }
+  },
+  "unknownCut": "？？？",
+  "growthTitle": "ブイちゃんの成長",
+  "a11yPause": "一時停止",
+  "a11yWarning": "ちゅうい",
+  "a11yLivesLeft": "のこり{n}回",
+  "@a11yLivesLeft": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "a11yLevelProgress": "つぎのレベルまで{percent}パーセント",
+  "@a11yLevelProgress": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "a11yChart": "ぶたの形をした部位図の雲",
+  "a11yDrawing": "オーナーのお嬢さまが描いたブイちゃんの原画",
+  "a11yLocked": "まだ つかえない",
+  "originTitle": "ブイちゃんは、この絵から",
+  "originLink": "ブイちゃんの原画",
+  "originCredit": "原画：オーナーのお嬢さま",
+  "originFeature1": "まるい めがね",
+  "originFeature2": "大きな たれ耳",
+  "originFeature3": "ほっぺの線",
+  "originFeature4": "E-REXのTシャツ",
+  "originFeature5": "ギザギザの ひづめ",
+  "furiganaSetting": "ふりがな"
+}
