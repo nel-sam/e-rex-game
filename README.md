@@ -4,10 +4,10 @@ A small learning game for E-REX. Players fly a winged pig, ブイちゃん, into
 right part of a cloud shaped like a butcher's chart. Built with Flutter and
 Flame for iOS, Android and the web, including as a LINE Mini App.
 
-Status: **phase 2.** All four stages, levels, outfits, the master screen,
+Status: **milestone 6, release preparation.** All four stages, levels, outfits, the master screen,
 settings (sound, Japanese or English, furigana, credits), the origin page,
 the obstacles page, screen-reader labels and the supplied phase 2 artwork.
-Release preparation (milestone 6) comes next.
+Store steps are in [RELEASE.md](RELEASE.md).
 The brief is in `handoff/PROMPT.md`, and phase 2's in
 `handoff-phase2/PROMPT-PHASE-2.md`. Choices they left open are in
 [DECISIONS.md](DECISIONS.md).
@@ -47,6 +47,7 @@ frame rate and LINE status on a phone.
 | Japanese text with kanji | Add its reading to `assets/data/furigana_ja.json` (screen text) or `furigana_data_ja.json` (cuts and questions), written ｜漢字《かんじ》. A test fails if a kanji has no reading. |
 | Artwork | `tools/prepare_images.sh` (needs `cwebp`; reads `handoff/` and `handoff-phase2/`) |
 | Game feel | Edit `assets/data/tuning.json` |
+| App icon or launch screen | `tools/make_icons.sh` (needs `ffmpeg`, macOS) |
 | Store app ID | Edit `config/app_id.xcconfig`, the only place it is set |
 
 ## Code
@@ -70,7 +71,6 @@ In the LINE Developers Console, set the LIFF endpoint URL to the site root.
 
 ## Open items
 
-- Final game title. 「とんで！ブイブイ」 is a working title.
 - E-REX's approval of `cuts.json` and `questions.json`, which are drafts.
 - Audio files. Sound is wired and switched by settings; an audio package is
   added (and vetted) when the files arrive.
@@ -80,4 +80,4 @@ In the LINE Developers Console, set the LIFF endpoint URL to the site root.
   `questions.json`, and the readings added for 日本語, 作りました,
   しょうが焼き and 角煮.
 - iOS and Android were built (iOS unsigned) but not run in phase 2.
-- Final app ID, LIFF IDs and Azure details.
+- LIFF IDs from E-REX's own LINE business account.

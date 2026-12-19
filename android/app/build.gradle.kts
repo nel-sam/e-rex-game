@@ -12,6 +12,10 @@ val appId: String = Properties()
     .getProperty("APP_ID")
     ?: error("APP_ID is missing from config/app_id.xcconfig")
 
+// Upload key for Google Play. Never committed; see RELEASE.md.
+val keyFile = rootProject.file("key.properties")
+val uploadKey = Properties().apply { if (keyFile.exists()) keyFile.inputStream().use { load(it) } }
+
 android {
     namespace = "jp.erex.tonde_buibui"
     compileSdk = flutter.compileSdkVersion
@@ -36,11 +40,22 @@ android {
         versionName = flutter.versionName
     }
 
+    signingConfigs {
+        if (keyFile.exists()) {
+            create("upload") {
+                storeFile = file(uploadKey.getProperty("storeFile"))
+                storePassword = uploadKey.getProperty("storePassword")
+                keyAlias = uploadKey.getProperty("keyAlias")
+                keyPassword = uploadKey.getProperty("keyPassword")
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            // Without key.properties, the debug key keeps `flutter run --release`
+            // working. Google Play refuses builds signed with it.
+            signingConfig = signingConfigs.getByName(if (keyFile.exists()) "upload" else "debug")
         }
     }
 }

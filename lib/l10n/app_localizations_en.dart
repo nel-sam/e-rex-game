@@ -378,6 +378,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get erexSite => 'Visit e-rex.jp';
 
   @override
+  String get privacyPolicy => 'Privacy policy';
+
+  @override
   String get leaveTitle => 'You\'re leaving the game';
 
   @override

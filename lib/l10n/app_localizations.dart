@@ -779,6 +779,12 @@ abstract class AppLocalizations {
   /// **'E-REXのサイトへ'**
   String get erexSite;
 
+  /// No description provided for @privacyPolicy.
+  ///
+  /// In ja, this message translates to:
+  /// **'プライバシーポリシー'**
+  String get privacyPolicy;
+
   /// No description provided for @leaveTitle.
   ///
   /// In ja, this message translates to:

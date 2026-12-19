@@ -284,6 +284,13 @@ class _Credits extends StatelessWidget {
             ),
           ],
           const SizedBox(height: 26),
+          if (LeaveGame.canOpen(context))
+            Center(
+              child: _SmallLink(
+                l10n.privacyPolicy,
+                () => LeaveGame.ask(context, Links.privacyPolicy),
+              ),
+            ),
           Center(child: _SmallLink(l10n.licenses, onLicenses)),
         ],
       ),

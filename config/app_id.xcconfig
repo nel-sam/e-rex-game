@@ -1,5 +1,4 @@
 // The one place the store app ID is set. Android (android/app/build.gradle.kts)
 // and iOS (ios/Flutter/*.xcconfig) both read this file.
-// NOT CONFIRMED: E-REX must approve this ID before the first store upload,
-// because it can never change afterwards.
-APP_ID = jp.erex.tondebuibui
+// It can never change after the first store upload.
+APP_ID = com.nrsdev.tondebuibui
