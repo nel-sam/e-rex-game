@@ -69,6 +69,20 @@ Pushes to `main` deploy to `development`. The others are started by hand.
 
 In the LINE Developers Console, set the LIFF endpoint URL to the site root.
 
+## Audio files needed
+
+The game has no sound yet. These six files are needed. MP3 is fine for the
+effects; use WAV for the music, because MP3 often leaves a gap when it loops.
+
+| File | When it plays | Suggested length |
+|---|---|---|
+| `flap` | Every tap | Under 0.2 s, soft, since it repeats constantly |
+| `correct` | Right answer | About 1 s |
+| `wrong` | Miss | About 1 s, gentle |
+| `bump` | Hitting a bird | Under 0.5 s |
+| `level_up` | Level up | 1 to 2 s |
+| `music` | During flights | 30 to 60 s, loops cleanly |
+
 ## Open items
 
 - E-REX's approval of `cuts.json` and `questions.json`, which are drafts.
