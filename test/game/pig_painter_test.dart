@@ -37,7 +37,10 @@ Future<double> _difference(PigPainter painter, Image full) async {
 }
 
 void main() {
-  const root = 'handoff/assets/png/characters';
+  // The shipped parts, checked against the supplied full pictures. The normal
+  // face is not shipped, so it sits with the full pictures.
+  const parts = 'assets/images';
+  const art = 'test/art';
   // The supplied full_front art shows the normal face for some looks and the
   // happy face for others.
   const faces = {
@@ -53,18 +56,20 @@ void main() {
       tester,
     ) async {
       await tester.runAsync(() async {
-        final wing = await _load('$root/$look/wing.png');
+        final wing = await _load('$parts/${look}_wing.webp');
         for (final (view, body, full) in [
-          (PigView.front, face, 'full_front'),
-          (PigView.back, 'back', 'full_back'),
+          (
+            PigView.front,
+            face == 'front_normal'
+                ? '$art/${look}_$face.png'
+                : '$parts/${look}_$face.webp',
+            'full_front',
+          ),
+          (PigView.back, '$parts/${look}_back.webp', 'full_back'),
         ]) {
           final difference = await _difference(
-            PigPainter(
-              body: await _load('$root/$look/$body.png'),
-              wing: wing,
-              view: view,
-            ),
-            await _load('$root/$look/$full.png'),
+            PigPainter(body: await _load(body), wing: wing, view: view),
+            await _load('$art/${look}_$full.png'),
           );
           printOnFailure('$look ${view.name}: $difference');
           expect(difference, lessThan(0.001), reason: view.name);

@@ -17,7 +17,7 @@ from fontTools.ttLib import TTFont
 from fontTools.ttLib.tables._g_l_y_f import Glyph, GlyphComponent
 
 ROOT = Path(__file__).resolve().parent.parent
-SOURCE = ROOT / "handoff/assets/fonts"
+SOURCE = ROOT / "tools/fonts"
 OUTPUT = ROOT / "assets/fonts"
 FONTS = ["MochiyPopOne-Regular.ttf", "ZenMaruGothic-Bold.ttf"]
 

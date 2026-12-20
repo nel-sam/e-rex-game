@@ -8,8 +8,7 @@ Status: **milestone 6, release preparation.** All four stages, levels, outfits, 
 settings (sound, Japanese or English, furigana, credits), the origin page,
 the obstacles page, screen-reader labels and the supplied phase 2 artwork.
 Store steps are in [RELEASE.md](RELEASE.md).
-The brief is in `handoff/PROMPT.md`, and phase 2's in
-`handoff-phase2/PROMPT-PHASE-2.md`. Choices they left open are in
+Choices the briefs left open are in
 [DECISIONS.md](DECISIONS.md).
 
 ## Set up
@@ -45,7 +44,7 @@ frame rate and LINE status on a phone.
 |---|---|
 | Text in `lib/l10n/*.arb` or `assets/data/*.json` | `.venv/bin/python tools/subset_fonts.py`. It fails if a font lacks a character. |
 | Japanese text with kanji | Add its reading to `assets/data/furigana_ja.json` (screen text) or `furigana_data_ja.json` (cuts and questions), written ｜漢字《かんじ》. A test fails if a kanji has no reading. |
-| Artwork | `tools/prepare_images.sh` (needs `cwebp`; reads `handoff/` and `handoff-phase2/`) |
+| Artwork | Convert the 3x PNG with `cwebp -lossless -z 9 -metadata none in.png -o assets/images/name.webp`. The original artwork, briefs and mockups are in git history at commit `0d3a650`. |
 | Game feel | Edit `assets/data/tuning.json` |
 | App icon or launch screen | `tools/make_icons.sh` (needs `ffmpeg`, macOS) |
 | Store app ID | Edit `config/app_id.xcconfig`, the only place it is set |

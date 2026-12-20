@@ -3,7 +3,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-pig=handoff/assets/png/characters/baby/full_front.png
+pig=test/art/baby_full_front.png
 res=android/app/src/main/res
 ios=ios/Runner/Assets.xcassets
 green=0x61BD38

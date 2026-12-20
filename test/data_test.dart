@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:flutter_test/flutter_test.dart';
 
 import 'fixtures.dart';
@@ -98,19 +96,5 @@ void main() {
             .where((k) => !k.startsWith('@'))
             .toSet();
     expect(keys('en'), keys('ja'));
-  });
-
-  test('shipped code and assets never refer to the handoff folders', () {
-    final files = [
-      File('pubspec.yaml'),
-      File('web/index.html'),
-      ...Directory('lib').listSync(recursive: true).whereType<File>(),
-    ];
-    for (final file in files) {
-      expect(
-        file.readAsStringSync(),
-        isNot(contains(RegExp(r'handoff(-phase2)?/'))),
-      );
-    }
   });
 }
