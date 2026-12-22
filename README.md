@@ -73,14 +73,19 @@ In the LINE Developers Console, set the LIFF endpoint URL to the site root.
 The game has no sound yet. These six files are needed. MP3 is fine for the
 effects; use WAV for the music, because MP3 often leaves a gap when it loops.
 
-| File | When it plays | Suggested length |
-|---|---|---|
-| `flap` | Every tap | Under 0.2 s, soft, since it repeats constantly |
-| `correct` | Right answer | About 1 s |
-| `wrong` | Miss | About 1 s, gentle |
-| `bump` | Hitting a bird | Under 0.5 s |
-| `level_up` | Level up | 1 to 2 s |
-| `music` | During flights | 30 to 60 s, loops cleanly |
+| File | When it plays | Suggested length | Hook in code |
+|---|---|---|---|
+| `flap` | Every tap | Under 0.2 s, soft, since it repeats constantly | `FlightGame.flap`, [lib/game/flight_game.dart:133](lib/game/flight_game.dart#L133) |
+| `correct` | Right answer | About 1 s | `_PlayScreenState._onPhase`, [lib/ui/play_screen.dart:176](lib/ui/play_screen.dart#L176) |
+| `wrong` | Miss | About 1 s, gentle | Same call as `correct`, [lib/ui/play_screen.dart:176](lib/ui/play_screen.dart#L176) |
+| `bump` | Hitting a bird | Under 0.5 s | `FlightGame._updateHints`, [lib/game/flight_game.dart:183](lib/game/flight_game.dart#L183) |
+| `level_up` | Level up | 1 to 2 s | `_PlayScreenState._next`, [lib/ui/play_screen.dart:206](lib/ui/play_screen.dart#L206); new look after a stage, `_ScreensState._leaveStageEnd`, [lib/ui/app.dart:216](lib/ui/app.dart#L216) |
+| `music` | During flights | 30 to 60 s, loops cleanly | Starts in `_PlayScreenState.initState`, [lib/ui/play_screen.dart:123](lib/ui/play_screen.dart#L123); stops in `dispose`, [lib/ui/play_screen.dart:152](lib/ui/play_screen.dart#L152) |
+
+Every hook calls `Sound` in [lib/platform/sound.dart](lib/platform/sound.dart).
+That class checks the mute setting, then passes the call to a `SoundPlayer`.
+Today the player is `SilentPlayer`, which does nothing. To add sound, write a
+real `SoundPlayer` and pass it to `Sound` where it is created, [lib/ui/app.dart:167](lib/ui/app.dart#L167).
 
 ## Open items
 
